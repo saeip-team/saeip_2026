@@ -1,22 +1,25 @@
 /*
   디자인 토큰 — 색·모서리·폰트는 전부 여기서만 정한다.
   디자이너는 이 파일의 값만 바꾸면 앱 전체 색이 바뀐다.
-  (현재 값은 임시 초록 팔레트. 그린테라피 로고·색상 자료가 오면 교체)
+  (색은 그린테라피 브랜드 가이드라인 값. 폰트는 가이드라인에 지정이 없어 시스템 폰트 유지)
 
   컴포넌트에서는 Tailwind 클래스로 쓴다: bg-primary, text-muted, rounded-card 등
   (연결은 src/index.css 의 @theme inline 블록)
 */
 :root {
-  /* 색 */
-  --app-primary: #2e6b4f;
-  --app-primary-soft: #e3efe8;
+  /* 색 — 그린테라피 브랜드 가이드라인(2022.12) 컬러시스템 기준
+     Primary "Nature and Live" #046e3d / Sub "Sun and Sunshine" #ffde7a,
+     "Land and Soil" #897d6c, "Shade and Cloud" #cccccc, "Black" #333333 */
+  --app-primary: #046e3d;
+  --app-primary-soft: #e4f1e9;
   --app-on-primary: #ffffff;
-  --app-accent: #f2b544;
-  --app-bg: #f6f8f5;
+  --app-accent: #ffde7a;
+  --app-earth: #897d6c;
+  --app-bg: #f8f7f2;
   --app-surface: #ffffff;
-  --app-text: #1f2a24;
-  --app-text-muted: #6b7a71;
-  --app-border: #dfe6e1;
+  --app-text: #333333;
+  --app-text-muted: #7a7266;
+  --app-border: #e3e0d8;
   --app-danger: #c0392b;
 
   /* 모서리 */

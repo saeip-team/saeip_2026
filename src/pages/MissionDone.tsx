@@ -1,12 +1,14 @@
+// 활동 인증 + 활동 후 편안함·의미도 기록 (워크시트 MVP "활동 후 감정·의미도 기록")
 // TODO(디자인): 인증 화면 레이아웃, 사진 미리보기 틀, 완료 축하 연출
 // TODO(개발): 사진 원본 업로드(스토리지 연결), 공유 범위 선택(전체/워크숍 참여자만 등)
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import Button from '../components/Button'
-import EmotionPicker from '../components/EmotionPicker'
+import ScorePicker from '../components/ScorePicker'
 import PageHeader from '../components/PageHeader'
+import { CALM, calmEmoji, MEANING_LABELS } from '../data/emotions'
 import { addMissionLog, addPost, getMission, getPlant, getTodayCheckIn, getUser } from '../data/store'
-import type { Emotion } from '../data/types'
+import type { Score } from '../data/types'
 
 const MAX_PHOTO_CHARS = 150_000 // 약 110KB. 넘으면 사진은 저장하지 않음 (localStorage 용량 보호)
 
@@ -39,7 +41,9 @@ export default function MissionDone() {
   const mission = getMission(id)
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
-  const [emotionAfter, setEmotionAfter] = useState<Emotion | null>(null)
+  const [calmAfter, setCalmAfter] = useState<Score | null>(null)
+  const [meaning, setMeaning] = useState<Score | null>(null)
+  const calmBefore = getTodayCheckIn()?.calm ?? null
   const [memo, setMemo] = useState('')
   const [share, setShare] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -54,14 +58,15 @@ export default function MissionDone() {
   if (!mission) return <Navigate to="/missions" replace />
 
   const save = async () => {
-    if (!emotionAfter || saving) return
+    if (!calmAfter || !meaning || saving) return
     setSaving(true)
     const photo = file ? await shrinkPhoto(file) : null
     const before = getPlant().points
     const log = addMissionLog({
       missionId: mission.id,
-      emotionBefore: getTodayCheckIn()?.emotion ?? null,
-      emotionAfter,
+      calmBefore,
+      calmAfter,
+      meaning,
       photo,
       memo: memo.trim(),
     })
@@ -87,14 +92,24 @@ export default function MissionDone() {
         </label>
 
         <div className="flex flex-col gap-2">
-          <span className="font-semibold">해보고 난 지금 마음은 어떤가요?</span>
-          <EmotionPicker value={emotionAfter} onChange={setEmotionAfter} />
+          <span className="font-semibold">해보고 난 지금, 마음은 얼마나 편안한가요?</span>
+          {calmBefore && (
+            <span className="text-xs text-muted">
+              활동 전 체크인: {calmEmoji(calmBefore)} {CALM[calmBefore - 1].label}
+            </span>
+          )}
+          <ScorePicker value={calmAfter} onChange={setCalmAfter} labels={CALM.map((c) => c.label)} emojis={CALM.map((c) => c.emoji)} />
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <span className="font-semibold">이 활동은 나에게 의미 있었나요?</span>
+          <ScorePicker value={meaning} onChange={setMeaning} labels={MEANING_LABELS} />
         </div>
 
         <input
           value={memo}
           onChange={(e) => setMemo(e.target.value)}
-          placeholder="한 줄 메모 (선택)"
+          placeholder="무엇을 느꼈나요? 한 줄 메모 (선택)"
           maxLength={80}
           className="rounded-button border border-line bg-surface px-3 py-3"
         />
@@ -104,7 +119,7 @@ export default function MissionDone() {
           <span>커뮤니티에 공유</span>
         </label>
 
-        <Button full disabled={!emotionAfter || saving} onClick={save}>
+        <Button full disabled={!calmAfter || !meaning || saving} onClick={save}>
           기록 저장
         </Button>
       </div>

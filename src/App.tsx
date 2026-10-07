@@ -12,6 +12,7 @@ import MissionDetail from './pages/MissionDetail'
 import MissionDone from './pages/MissionDone'
 import Missions from './pages/Missions'
 import Onboarding from './pages/Onboarding'
+import Reflect from './pages/Reflect'
 
 /** 저장된 사용자가 없으면 어디서든 온보딩으로 */
 function RequireUser({ children }: { children: ReactNode }) {
@@ -39,6 +40,7 @@ export default function App() {
         <Route path="/journal" element={<Journal />} />
         <Route path="/community" element={<Community />} />
         <Route path="/me" element={<Me />} />
+        <Route path="/reflect" element={<Reflect />} />
         <Route path="/admin" element={<Admin />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

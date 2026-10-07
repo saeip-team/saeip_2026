@@ -2,9 +2,12 @@
 // TODO(개발): 진행 상태 저장(현재는 화면 안에서만 기억), 미션별 가이드 콘텐츠
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
 import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
+import { ENERGY } from '../data/emotions'
+import { typeInfo } from '../data/mockData'
 import { getMission } from '../data/store'
 
 export default function MissionDetail() {
@@ -14,12 +17,20 @@ export default function MissionDetail() {
   const mission = getMission(id)
 
   if (!mission) return <Navigate to="/missions" replace />
+  const t = typeInfo(mission.type)
 
   return (
     <div>
       <PageHeader title={mission.title} back />
       <div className="flex flex-col gap-4 p-4">
-        <span className="w-fit rounded-pill bg-primary-soft px-3 py-1 text-sm text-primary">{mission.category}</span>
+        <div className="flex flex-col items-center gap-2 rounded-card bg-primary-soft py-6">
+          <BrandIcon src={t.icon} className="size-20 bg-primary" />
+          <div className="flex gap-2 text-xs">
+            <span className="rounded-pill bg-surface px-3 py-1 text-primary">{t.label}</span>
+            <span className="rounded-pill bg-surface px-3 py-1 text-muted">약 {mission.minutes}분</span>
+            <span className="rounded-pill bg-surface px-3 py-1 text-muted">에너지 {ENERGY[mission.effort - 1].label}</span>
+          </div>
+        </div>
         <Card>
           <p className="leading-relaxed">{mission.description}</p>
         </Card>

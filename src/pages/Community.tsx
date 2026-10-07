@@ -3,7 +3,7 @@
 import { useState } from 'react'
 import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
-import { emotionEmoji } from '../data/emotions'
+import { calmEmoji } from '../data/emotions'
 import { listPosts, toggleEmpathy } from '../data/store'
 
 export default function Community() {
@@ -27,7 +27,7 @@ export default function Community() {
             <div className="text-sm text-primary">{p.missionTitle}</div>
             {p.photo && <img src={p.photo} alt="" className="w-full rounded-card object-cover" />}
             <div>
-              {emotionEmoji(p.emotionAfter)} {p.memo}
+              {calmEmoji(p.calmAfter)} {p.memo}
             </div>
             <button
               onClick={() => onEmpathy(p.id)}

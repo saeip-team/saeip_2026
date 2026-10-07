@@ -3,18 +3,23 @@
   나중에 Supabase 등으로 바꿀 때 이 파일만 교체.
   (화면 코드는 아래 export 함수만 부르므로, 함수 이름·반환 타입만 유지하면 된다.
    DB로 바꾸면 반환값을 Promise 로 바꾸는 작업은 화면 쪽에서도 필요)
+  v2: 데이터 모양이 바뀌어 키 접두어를 saeip.v2 로 올림 (v1 기록은 읽지 않음)
 */
+import { todayKey } from './dateKey'
 import { CURRENT_WEEK, MISSIONS, MOCK_POSTS } from './mockData'
 import { stageFromPoints } from './plant'
-import type { CheckIn, Emotion, Mission, MissionLog, Plant, Post, User } from './types'
+import type { CheckIn, Mission, MissionLog, Plant, Post, Reflection, ReflectionKind, Score, User } from './types'
+
+export { todayKey } from './dateKey'
 
 const KEYS = {
-  user: 'saeip.user',
-  checkIns: 'saeip.checkIns',
-  missionLogs: 'saeip.missionLogs',
-  plantPoints: 'saeip.plantPoints',
-  posts: 'saeip.posts', // 내가 쓴 게시글
-  empathy: 'saeip.empathy', // { [postId]: true } 내가 공감한 글
+  user: 'saeip.v2.user',
+  checkIns: 'saeip.v2.checkIns',
+  missionLogs: 'saeip.v2.missionLogs',
+  plantPoints: 'saeip.v2.plantPoints',
+  reflections: 'saeip.v2.reflections',
+  posts: 'saeip.v2.posts', // 내가 쓴 게시글
+  empathy: 'saeip.v2.empathy', // { [postId]: true } 내가 공감한 글
 }
 
 function read<T>(key: string, fallback: T): T {
@@ -40,12 +45,6 @@ function newId(prefix: string): string {
   return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 7)}`
 }
 
-/** 로컬 기준 YYYY-MM-DD */
-export function todayKey(d: Date = new Date()): string {
-  const p = (n: number) => String(n).padStart(2, '0')
-  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
-}
-
 // ---------- User ----------
 export function getUser(): User | null {
   return read<User | null>(KEYS.user, null)
@@ -60,14 +59,8 @@ export function listCheckIns(): CheckIn[] {
   return read<CheckIn[]>(KEYS.checkIns, [])
 }
 
-export function addCheckIn(emotion: Emotion, memo: string): CheckIn {
-  const checkIn: CheckIn = {
-    id: newId('c'),
-    date: todayKey(),
-    emotion,
-    memo,
-    createdAt: new Date().toISOString(),
-  }
+export function addCheckIn(input: Omit<CheckIn, 'id' | 'date' | 'createdAt'>): CheckIn {
+  const checkIn: CheckIn = { ...input, id: newId('c'), date: todayKey(), createdAt: new Date().toISOString() }
   write(KEYS.checkIns, [...listCheckIns(), checkIn])
   return checkIn
 }
@@ -111,6 +104,21 @@ export function getPlant(): Plant {
   return { points, stage: stageFromPoints(points) }
 }
 
+// ---------- Reflection (마음 돌아보기) ----------
+export function listReflections(): Reflection[] {
+  return read<Reflection[]>(KEYS.reflections, [])
+}
+
+export function getReflection(kind: ReflectionKind): Reflection | undefined {
+  return listReflections().find((r) => r.kind === kind)
+}
+
+/** 같은 종류는 하나만 유지 (다시 응답하면 덮어씀) */
+export function saveReflection(kind: ReflectionKind, answers: Record<string, Score>): void {
+  const rest = listReflections().filter((r) => r.kind !== kind)
+  write(KEYS.reflections, [...rest, { id: newId('r'), kind, answers, createdAt: new Date().toISOString() }])
+}
+
 // ---------- Post (커뮤니티) ----------
 export function listPosts(): Post[] {
   const mine = read<Omit<Post, 'empathizedByMe'>[]>(KEYS.posts, [])
@@ -131,7 +139,7 @@ export function addPost(log: MissionLog, author: string, missionTitle: string): 
     missionLogId: log.id,
     author,
     missionTitle,
-    emotionAfter: log.emotionAfter,
+    calmAfter: log.calmAfter,
     memo: log.memo,
     photo: log.photo,
     createdAt: log.completedAt,
