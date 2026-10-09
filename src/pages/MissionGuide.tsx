@@ -134,6 +134,11 @@ export default function MissionGuide() {
             {'\n'}편지 한 통 보내볼래?
           </Speech>
           <StampMark stamp={invite.stamp} className="anim-grow size-28 [&>*]:h-16 [&>*]:max-w-20" />
+          <p className="text-center text-[20px] leading-snug text-muted">
+            오늘 네가 듣고 싶었던 말을
+            <br />
+            누군가한테 대신 해주는 거야.
+          </p>
         </main>
         <footer className="sticky bottom-0 flex flex-col gap-1 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
           <Button full onClick={() => navigate(`/mail/write?stamp=${invite.stamp}`, { replace: true, state: { grown: invite.grown } })}>
