@@ -1,11 +1,9 @@
 // 타이머 장면: 손으로 그린 동그라미가 줄어들고, 힌트(cues)가 시간에 맞춰 하나씩 바뀜
 // - 끝나는 "시각"을 저장해서 앱을 나갔다 와도(산책 등) 정확히 이어짐
 // - 눈 감는 미션: 화면 꺼짐 방지 + 끝나면 진동 / 주머니 미션: 화면 꺼져도 됨 + 끝나면 진동
-// - 아래 작은 새 잎이 같이 기다림 (가끔 꾸벅), 끝나면 신나함
 // - 시간은 안내일 뿐. 언제든 "다 했음"으로 넘어갈 수 있음 (화면 아래 버튼은 부모가 그림)
 import { useEffect, useRef, useState } from 'react'
 import type { GuideStep } from '../../data/types'
-import Buddy from './Buddy'
 
 type TimerStep = Extract<GuideStep, { kind: 'timer' }>
 export interface TimerValue {
@@ -125,11 +123,7 @@ export default function GuideTimer({ step, value, onChange, onFinish }: Props) {
         </span>
       </button>
 
-      <span key={done ? 'done' : 'wait'} className={done ? 'anim-grow mt-3 inline-flex' : `mt-3 inline-flex ${running ? 'anim-nod' : ''}`}>
-        <Buddy face={done ? 'excited' : running ? 'sleepy' : null} />
-      </span>
-
-      <p aria-live="polite" key={cue} className="anim-fade-up mt-3 min-h-9 text-center text-[26px] font-bold">
+      <p aria-live="polite" key={cue} className="anim-fade-up mt-6 min-h-9 text-center text-[26px] font-bold">
         {!started ? (step.eyesClosed ? '끝나면 살짝 진동할게. 눈 감아도 돼' : step.pocket ? '폰은 주머니에 넣어도 돼. 끝나면 진동할게' : step.cues[0]) : done ? (step.eyesClosed ? '천천히 눈 떠도 돼' : '수고했어!') : cue}
       </p>
     </div>

@@ -10,7 +10,7 @@ import Speech from '../components/Speech'
 import PlantCharacter from '../components/PlantCharacter'
 import { type PatLine, patLine, rubLine } from '../data/voice'
 import PictureBox, { Caption } from '../components/diary/PictureBox'
-import { ACTIVITIES, CATEGORY_META } from '../data/mockData'
+import { ACTIVITIES, CATEGORY_META, PLANT_KINDS } from '../data/mockData'
 import { STAGE_ICON, STAGE_THRESHOLDS } from '../data/plant'
 import Sticker from '../components/Sticker'
 import { currentMood, getMission, getPlant, getUser, listMissionLogs, resetAll, saveUser, todayKey, usedDays } from '../data/store'
@@ -134,7 +134,6 @@ export default function Me() {
   )
 }
 
-const KINDS: PlantKind[] = ['다육', '허브', '관엽', '꽃', '모르겠어']
 const KIND_ICON = { 다육: 'seed', 허브: 'sprout', 관엽: 'tree', 꽃: 'flower', 모르겠어: 'sprout' } as const
 
 /** 내 식물 등록: 이름·종류·데려온 날. 등록하면 돌봄 문구에 이름이 들어감 ("초록이 흙 한번 만져볼까?") */
@@ -185,7 +184,7 @@ function MyPlantSection({ plant, onSave }: { plant: MyPlant | null; onSave: (p: 
       </label>
       <p className="mt-4 text-[19px] text-muted">어떤 식물이야?</p>
       <div className="flex flex-wrap gap-x-1">
-        {KINDS.map((k) => (
+        {PLANT_KINDS.map((k) => (
           <Chip key={k} selected={kind === k} onClick={() => setKind(k)}>
             {k}
           </Chip>

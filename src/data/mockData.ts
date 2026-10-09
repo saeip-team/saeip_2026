@@ -25,6 +25,7 @@ export const MISSIONS: Mission[] = [
     week: 1,
     minutes: 5,
     needsPlant: false,
+    bestAt: 'night',
     programId: 'PG007',
     description: '집이든 길가든, 잎 하나 골라서 가까이 들여다보자.\n내 식물 아니어도 돼',
     prep: '잎 하나',
@@ -48,6 +49,7 @@ export const MISSIONS: Mission[] = [
     week: 1,
     minutes: 10,
     needsPlant: false,
+    times: ['morning', 'day'],
     programId: 'PG016',
     description: '딱 10분만 걷자.\n빨리 안 걸어도 돼',
     prep: '편한 신발',
@@ -73,6 +75,7 @@ export const MISSIONS: Mission[] = [
     week: 1,
     minutes: 5,
     needsPlant: true,
+    bestAt: 'morning',
     programId: 'PG003',
     description: '워크숍에서 데려온 그 식물 돌보기.\n흙이 말랐을 때만 물 주면 돼',
     prep: '내 식물, 물',
@@ -91,6 +94,7 @@ export const MISSIONS: Mission[] = [
     week: 1,
     minutes: 10,
     needsPlant: false,
+    times: ['morning', 'day'],
     programId: 'PG005',
     description: '눈에 띈 꽃잎 하나 주워서 책 사이에 끼워두자.\n며칠 뒤에 열어보는 거야',
     prep: '두꺼운 책',
@@ -110,6 +114,8 @@ export const MISSIONS: Mission[] = [
     week: 1,
     minutes: 5,
     needsPlant: false,
+    times: ['morning', 'day'],
+    bestAt: 'morning',
     programId: 'PG022',
     description: '창가든 밖이든 5분만.\n아무것도 안 해도 돼',
     place: '햇빛 드는 창가',
@@ -134,6 +140,7 @@ export const MISSIONS: Mission[] = [
     week: 1,
     minutes: 3,
     needsPlant: false,
+    bestAt: 'night',
     programId: 'PG001',
     description: '허브, 차, 귤껍질…\n향 나는 거 하나 골라서 천천히 맡아보자',
     prep: '향 나는 것',
@@ -229,3 +236,6 @@ export const MOCK_LETTERS: { text: string; stamp: import('./types').Stamp; weath
   { text: '오늘 너처럼 흐린 사람이 여기 있어. 너 혼자 아니야.', stamp: 'flower', weather: 2 },
 ]
 
+
+// 내 식물 종류 (온보딩, 나 탭에서 같이 씀)
+export const PLANT_KINDS: import('./types').PlantKind[] = ['다육', '허브', '관엽', '꽃', '모르겠어']

@@ -6,6 +6,7 @@
 */
 import { CATEGORY_META, CURRENT_WEEK, MISSIONS, MOCK_LETTERS, MOCK_POSTS } from './mockData'
 import { replyOptions } from './replies'
+import { type TimeOfDay, timeOfDay } from './time'
 import { stageFromPoints } from './plant'
 import type {
   InboxLetter,
@@ -110,6 +111,14 @@ export function addCheckIn(emotion: Emotion, feelings: string[], memo: string): 
   return checkIn
 }
 
+/** 같은 화면에서 다시 고치기 (날씨를 바꾸거나 낱말, 한 줄을 덧붙일 때). 방금 적은 걸로 치게 시각도 갱신 */
+export function updateCheckIn(id: string, patch: Partial<Pick<CheckIn, 'emotion' | 'feelings' | 'memo'>>): void {
+  write(
+    KEYS.checkIns,
+    listCheckIns().map((c) => (c.id === id ? { ...c, ...patch, createdAt: new Date().toISOString() } : c)),
+  )
+}
+
 /** 안전망: 오늘 '비'(1)거나, 최근 7일 중 '비'인 날이 3일 이상 */
 export function needsSupport(): { show: boolean; repeated: boolean } {
   const week = new Set(Array.from({ length: 7 }, (_, i) => todayKey(new Date(Date.now() - i * 86400000))))
@@ -189,6 +198,11 @@ export interface Recommendation {
  * 기준: ① 마음이 무거운 날(1~2)은 짧고 가벼운 감각 활동 ② 선호 활동 ③ 이번 주 아직 안 해본 것
  * ④ 식물이 없으면 식물 필요 미션은 뒤로
  */
+/** 지금 시간대엔 안 맞는 미션 (예: 밤에 햇빛 쬐기) */
+export function isOffTime(m: Mission, now: TimeOfDay = timeOfDay()): boolean {
+  return !!m.times && !m.times.includes(now)
+}
+
 export function recommendMissions(): { top: Recommendation | null; rest: Mission[] } {
   const user = getUser()
   const preferred = user?.preferredActivities ?? []
@@ -196,8 +210,12 @@ export function recommendMissions(): { top: Recommendation | null; rest: Mission
   const mood = getTodayCheckIn()?.emotion ?? null
   const done = new Set(listMissionLogs().map((l) => l.missionId))
 
+  const now = timeOfDay()
   const score = (m: Mission) => {
     let s = 0
+    // 시간대: 밤에 햇빛 쬐기, 산책 같은 건 권하지 않음 / 그 시간에 잘 맞는 건 조금 앞으로
+    if (isOffTime(m, now)) s -= 20
+    if (m.bestAt === now) s += 1.5
     if (mood !== null && mood <= 2) s += (m.minutes <= 5 ? 3 : 0) + (m.category === '감각' ? 2 : 0)
     if (preferred.includes(m.category)) s += 2
     if (!done.has(m.id)) s += 1.5
@@ -209,6 +227,7 @@ export function recommendMissions(): { top: Recommendation | null; rest: Mission
   if (!top) return { top: null, rest: [] }
 
   let reason = '이번 주에 아직 안 해본 거야'
+  if (top.bestAt === now) reason = now === 'night' ? '밤에 하기 좋은 거야' : now === 'morning' ? '아침에 하기 좋은 거야' : reason
   if (mood !== null && mood <= 2) reason = `마음 무거운 날엔 ${top.minutes}분짜리 가벼운 것부터 하자`
   else if (preferred.includes(top.category)) reason = `네가 끌린다고 한 '${top.category}'`
   else if (done.has(top.id)) reason = '해봤던 거라 익숙할 거야'

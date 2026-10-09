@@ -7,7 +7,7 @@ import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
 import PictureBox from '../components/diary/PictureBox'
 import { CATEGORY_META } from '../data/mockData'
-import { clearGuideProgress, currentMood, getGuideProgress, getMission, getUser, inviteFor } from '../data/store'
+import { clearGuideProgress, currentMood, getGuideProgress, getMission, getUser, inviteFor, isOffTime } from '../data/store'
 
 export default function MissionDetail() {
   const { id = '' } = useParams()
@@ -55,6 +55,7 @@ export default function MissionDetail() {
             ))}
         </dl>
         {noPlant && <p className="mt-4 text-[19px] text-soil">식물이 있어야 하는 미션이야</p>}
+        {isOffTime(mission) && <p className="mt-4 text-[19px] text-soil">낮에 하기 좋은 미션이야</p>}
       </div>
 
       <div className="sticky bottom-0 flex flex-col gap-2 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">

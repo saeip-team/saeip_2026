@@ -1,3 +1,4 @@
+import type { TimeOfDay } from './time'
 // 데이터 모델 (플랜 v1 3절 = 진행보고서 "수집할 데이터 항목" 초안)
 // 그린테라피 측정체계(01.gt_참여자변화 측정도구, 02.gt_운영자대시보드) 필드와 맞춤
 
@@ -65,6 +66,10 @@ export interface Mission {
   minutes: number
   /** 식물이 있어야 할 수 있는 미션 */
   needsPlant: boolean
+  /** 이 시간대에만 권함 (밖에 나가거나 해가 필요한 미션). 없으면 언제든 */
+  times?: TimeOfDay[]
+  /** 이 시간대에 특히 잘 맞음 (추천할 때 조금 앞으로) */
+  bestAt?: TimeOfDay
   description: string
   /** 준비물, 장소: 시작 전에 "지금 할 수 있나" 판단용. 필요 없으면 비워둠 (장소는 정해진 곳이 있을 때만) */
   prep?: string

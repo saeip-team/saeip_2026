@@ -8,7 +8,7 @@ import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
 import PictureBox, { Caption } from '../components/diary/PictureBox'
 import { CATEGORY_META, CURRENT_WEEK } from '../data/mockData'
-import { currentMood, getUser, inviteFor, recommendMissions } from '../data/store'
+import { currentMood, getUser, inviteFor, isOffTime, recommendMissions } from '../data/store'
 import { missionSays } from '../data/voice'
 
 export default function Missions() {
@@ -42,8 +42,8 @@ export default function Missions() {
             <MissionCard
               key={m.id}
               mission={m}
-              dim={m.needsPlant && !hasPlant}
-              note={m.needsPlant && !hasPlant ? '식물과 함께' : undefined}
+              dim={(m.needsPlant && !hasPlant) || isOffTime(m)}
+              note={m.needsPlant && !hasPlant ? '식물과 함께' : isOffTime(m) ? '낮에 하기 좋아' : undefined}
             />
           ))}
         </section>

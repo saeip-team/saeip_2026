@@ -11,7 +11,7 @@ import PlantCharacter from '../components/PlantCharacter'
 import Speech from '../components/Speech'
 import PictureBox from '../components/diary/PictureBox'
 import { emotionMeta, feelingsFor } from '../data/emotions'
-import { addCheckIn, getPlant } from '../data/store'
+import { addCheckIn, getPlant, updateCheckIn } from '../data/store'
 import { CHECKIN_SAYS, type PatLine, patLine } from '../data/voice'
 import type { Emotion } from '../data/types'
 
@@ -23,6 +23,8 @@ export default function CheckIn() {
   const [feelings, setFeelings] = useState<string[]>([])
   const [memo, setMemo] = useState('')
   const [pat, setPat] = useState<PatLine | null>(null)
+  // 날씨를 고르는 순간 바로 저장 (그림 칸이 바로 바뀌어서 저장된 줄 알고 뒤로 가도 안 날아가게)
+  const [savedId, setSavedId] = useState<string | null>(null)
   const stage = getPlant().stage
   const react = CHECKIN_SAYS[emotion ?? 0]
 
@@ -30,13 +32,17 @@ export default function CheckIn() {
     setEmotion(e)
     setPat(null)
     setFeelings([]) // 날씨가 바뀌면 낱말 목록도 바뀌므로 초기화
+    if (savedId) updateCheckIn(savedId, { emotion: e, feelings: [] })
+    else setSavedId(addCheckIn(e, [], '').id)
   }
   const toggle = (f: string) =>
     setFeelings((prev) => (prev.includes(f) ? prev.filter((x) => x !== f) : prev.length < 3 ? [...prev, f] : prev))
 
   const save = () => {
     if (!emotion) return
-    addCheckIn(emotion, feelings, memo.trim())
+    // 낱말, 한 줄은 이미 저장된 오늘 날씨에 덧붙임
+    if (savedId) updateCheckIn(savedId, { emotion, feelings, memo: memo.trim() })
+    else addCheckIn(emotion, feelings, memo.trim())
     navigate('/missions', { replace: true, state: { fromCheckIn: true } })
   }
 

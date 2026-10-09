@@ -7,10 +7,10 @@ import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
 import Chip from '../components/Chip'
 import CheckBox from '../components/CheckBox'
-import { ACTIVITIES, CATEGORY_META } from '../data/mockData'
+import { ACTIVITIES, CATEGORY_META, PLANT_KINDS } from '../data/mockData'
 import { STAGE_ICON, STAGE_THRESHOLDS } from '../data/plant'
 import { getUser, saveUser, todayKey } from '../data/store'
-import type { Activity } from '../data/types'
+import type { Activity, PlantKind } from '../data/types'
 
 const STEPS = 4
 
@@ -21,6 +21,8 @@ export default function Onboarding() {
   const [activities, setActivities] = useState<Activity[]>([])
   const [hasPlant, setHasPlant] = useState<boolean | null>(null)
   const [plantName, setPlantName] = useState('')
+  const [plantKind, setPlantKind] = useState<PlantKind>('모르겠어')
+  const [plantSince, setPlantSince] = useState(todayKey())
   const [workshopCode, setWorkshopCode] = useState('')
   const [consent, setConsent] = useState(false)
 
@@ -34,7 +36,7 @@ export default function Onboarding() {
       nickname: nickname.trim(),
       preferredActivities: activities,
       hasPlant: hasPlant ?? false,
-      plant: hasPlant ? { name: plantName.trim() || '내 식물', kind: '모르겠어', since: todayKey() } : null,
+      plant: hasPlant ? { name: plantName.trim() || '내 식물', kind: plantKind, since: plantSince || todayKey() } : null,
       workshopCode: workshopCode.trim(),
       shareConsent: consent,
       largeText: false,
@@ -141,15 +143,30 @@ export default function Onboarding() {
                 아직 없어
               </Chip>
             </div>
+            {/* 식물이 있으면: 이름, 종류, 데려온 날 (나 탭 "내 식물"과 같은 항목) */}
             {hasPlant === true && (
-              <input
-                value={plantName}
-                onChange={(e) => setPlantName(e.target.value)}
-                placeholder="이름 붙여줄래? (예: 초록이)"
-                maxLength={10}
-                aria-label="내 식물 이름"
-                className="blank anim-fade-up mt-3 w-full py-1 text-[22px]"
-              />
+              <div className="anim-fade-up mt-3 flex flex-col">
+                <input
+                  value={plantName}
+                  onChange={(e) => setPlantName(e.target.value)}
+                  placeholder="이름 붙여줄래? (예: 초록이)"
+                  maxLength={10}
+                  aria-label="내 식물 이름"
+                  className="blank w-full py-1 text-[22px]"
+                />
+                <p className="mt-4 text-[19px] text-muted">어떤 식물이야?</p>
+                <div className="flex flex-wrap gap-x-1">
+                  {PLANT_KINDS.map((k) => (
+                    <Chip key={k} selected={plantKind === k} onClick={() => setPlantKind(k)}>
+                      {k}
+                    </Chip>
+                  ))}
+                </div>
+                <label className="mt-4 block">
+                  <span className="text-[19px] text-muted">데려온 날</span>
+                  <input type="date" value={plantSince} max={todayKey()} onChange={(e) => setPlantSince(e.target.value)} className="blank mt-1 w-full py-1 text-[22px]" />
+                </label>
+              </div>
             )}
           </>
         )}
