@@ -167,7 +167,7 @@ export function calendarSays(checkIns: CheckIn[], now = new Date()): string {
 /** 마음 키 재기(주간 돌아보기, GT-C01~04) 화면 맨 위 말. 날씨(매일 기분)와 다른 점을 식물 키 재기로 */
 export function reflectionSays(first: boolean): string {
   return first
-    ? '날씨는 매일 적고,\n키는 한 달에 한 번 재.\n오늘 재두고 다음 달에 비교해보자.'
+    ? '키는 한 달에 한 번 재.\n오늘 재두고\n다음 달에 비교해보자!'
     : '한 달 만에 마음 키 재는 날!\n지난달 표시도 같이 보여줄게.'
 }
 

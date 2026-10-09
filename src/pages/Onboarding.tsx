@@ -63,7 +63,7 @@ export default function Onboarding() {
         <ol className="mt-auto flex items-end justify-between pb-2" aria-label="성장 단계">
           {STAGE_THRESHOLDS.map((t) => (
             <li key={t.stage} className="flex flex-col items-center gap-1">
-              <BrandIcon name={STAGE_ICON[t.stage]} className="h-12 bg-primary" />
+              <BrandIcon name={STAGE_ICON[t.stage]} className="h-12 w-14 max-w-none bg-primary" />
               <span className="text-[18px] text-muted">{t.stage}</span>
             </li>
           ))}

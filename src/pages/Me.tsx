@@ -81,7 +81,7 @@ export default function Me() {
               const idx = STAGE_THRESHOLDS.findIndex((x) => x.stage === plant.stage)
               return (
                 <li key={t.stage} className="flex flex-col items-center gap-1">
-                  <BrandIcon name={STAGE_ICON[t.stage]} className={`h-8 max-w-12 ${i <= idx ? 'bg-primary' : 'bg-cloud'}`} />
+                  <BrandIcon name={STAGE_ICON[t.stage]} className={`h-9 w-11 max-w-none ${i <= idx ? 'bg-primary' : 'bg-cloud'}`} />
                   <span className={`text-[16px] ${i === idx ? 'underline underline-offset-4' : 'text-muted'}`}>{t.stage}</span>
                 </li>
               )

@@ -186,10 +186,11 @@ export default function PlantCharacter({
       {/* 기울기 (손가락 쪽) */}
       <span className="inline-flex w-full origin-bottom justify-center transition-transform duration-300 ease-out" style={{ transform: `rotate(${lean}deg)` }}>
         {/* 살랑 / 바람 / 간지러워 파르르 */}
-        <span className={`relative inline-flex justify-center ${stage === '새싹' ? size.sprout : size.other} ${rubbing ? 'anim-flutter' : windy ? 'anim-sway' : 'anim-wiggle'}`}>
+        {/* 크기: 새싹은 폭 기준(감싼 칸에), 나머지는 높이 기준(그림 자체에). Safari 는 부모 높이 % 로 크기를 정하면 그림이 안 보여서 */}
+        <span className={`relative inline-flex justify-center ${stage === '새싹' ? size.sprout : ''} ${rubbing ? 'anim-flutter' : windy ? 'anim-sway' : 'anim-wiggle'}`}>
           {/* 호흡 + 톡 했을 때 찌그러짐 */}
-          <span ref={body} className={`relative inline-flex origin-bottom ${stage === '새싹' ? 'w-full' : 'h-full'} ${popIn ? 'anim-grow' : 'anim-breathe'}`}>
-            <BrandIcon name={STAGE_ICON[stage]} className={`${stage === '새싹' ? 'w-full' : 'h-full'} max-w-full bg-primary`} />
+          <span ref={body} className={`relative inline-flex origin-bottom ${stage === '새싹' ? 'w-full' : ''} ${popIn ? 'anim-grow' : 'anim-breathe'}`}>
+            <BrandIcon name={STAGE_ICON[stage]} className={`${stage === '새싹' ? 'w-full max-w-full' : `${size.other} max-w-none`} bg-primary`} />
             {(rubbing || face || blink || idleFace) && <PlantFace stage={stage} face={rubbing ? 'giggle' : (face ?? (blink ? 'blink' : idleFace!))} />}
           </span>
         </span>
