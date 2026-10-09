@@ -1,7 +1,6 @@
 // 첫 화면 새싹: 땅 → 줄기 → 잎 두 장 → 반짝이 순서로 한 획씩 그려짐 (흰 크레파스 느낌)
-// 다 그려지면 선 새싹이 진짜 새 잎 캐릭터(흰색)로 바뀜 → 오늘 화면의 초록 새 잎과 이어짐. 누르면 통 튕김
-import { useEffect, useRef, useState } from 'react'
-import BrandIcon from '../BrandIcon'
+// 다 그려지면 잎이 살랑거리고, 누르면 통 튕김 (선으로 그린 새싹 그대로 둠)
+import { useRef } from 'react'
 
 // [path, 지연ms, 걸리는ms]
 const LINES: [string, number, number][] = [
@@ -24,12 +23,6 @@ export const SPROUT_DRAW_MS = 2150
 
 export default function SproutDoodle({ className = '' }: { className?: string }) {
   const ref = useRef<HTMLSpanElement>(null)
-  // 선으로 다 그린 뒤 잠깐 있다가 캐릭터로 채워짐
-  const [filled, setFilled] = useState(false)
-  useEffect(() => {
-    const t = setTimeout(() => setFilled(true), SPROUT_DRAW_MS + 250)
-    return () => clearTimeout(t)
-  }, [])
   const boing = () =>
     ref.current?.animate([{ transform: 'scale(1)' }, { transform: 'scale(0.86, 1.1)' }, { transform: 'scale(1.08, 0.94)' }, { transform: 'scale(1)' }], {
       duration: 480,
@@ -51,23 +44,12 @@ export default function SproutDoodle({ className = '' }: { className?: string })
           style={{ filter: 'url(#wobble)' }}
           aria-hidden
         >
-          {stroke(LINES[0])}
-          {/* 줄기와 잎 선은 캐릭터가 나타나면 스르르 사라짐 */}
-          <g className="transition-opacity duration-500" style={{ opacity: filled ? 0 : 1 }}>
-            {stroke(LINES[1])}
-            <g className="anim-wiggle" style={{ transformBox: 'fill-box', transformOrigin: '50% 100%', animationDelay: `${SPROUT_DRAW_MS}ms` }}>
-              {LEAVES.map(stroke)}
-            </g>
+          {LINES.map(stroke)}
+          <g className="anim-wiggle" style={{ transformBox: 'fill-box', transformOrigin: '50% 100%', animationDelay: `${SPROUT_DRAW_MS}ms` }}>
+            {LEAVES.map(stroke)}
           </g>
           <g className="text-sun">{SPARKS.map(stroke)}</g>
         </svg>
-        {filled && (
-          <span className="anim-grow absolute bottom-[12%] left-[13%] inline-flex w-[74%]">
-            <span className="anim-wiggle inline-flex w-full">
-              <BrandIcon name="sprout" className="w-full max-w-full bg-on-primary" />
-            </span>
-          </span>
-        )}
       </span>
     </button>
   )
