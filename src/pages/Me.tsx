@@ -173,7 +173,6 @@ function MyPlantSection({ plant, onSave }: { plant: MyPlant | null; onSave: (p: 
           <BrandIcon name="seed" className="h-9 bg-cloud" />
           <span className="flex-1 text-[21px]">워크숍에서 데려온 식물 등록하기</span>
         </button>
-        <p className="mt-2 text-[18px] text-muted">아직 없어도 괜찮아. 식물 없이 하는 미션부터 보여줄게.</p>
       </section>
     )
   }

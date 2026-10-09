@@ -134,11 +134,6 @@ export default function MissionGuide() {
             {'\n'}편지 한 통 보내볼래?
           </Speech>
           <StampMark stamp={invite.stamp} className="anim-grow size-28 [&>*]:h-16 [&>*]:max-w-20" />
-          <p className="text-center text-[20px] leading-snug text-muted">
-            오늘 네가 듣고 싶었던 말을
-            <br />
-            누군가한테 대신 해주는 거야.
-          </p>
         </main>
         <footer className="sticky bottom-0 flex flex-col gap-1 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
           <Button full onClick={() => navigate(`/mail/write?stamp=${invite.stamp}`, { replace: true, state: { grown: invite.grown } })}>
@@ -207,8 +202,7 @@ export default function MissionGuide() {
       <main key={scene} className="anim-fade-up flex flex-1 flex-col items-center px-5 pb-4 pt-3">
         {cur.kind === 'before' && (
           <>
-            <h1 className="self-start text-[30px] font-bold leading-snug">시작 전, 지금 날씨는?</h1>
-            <p className="mb-6 self-start text-[19px] text-muted">끝나고 한 번 더 물어볼게. 달라졌나 보려고</p>
+            <h1 className="mb-6 self-start text-[30px] font-bold leading-snug">시작 전, 지금 날씨는?</h1>
             <EmotionPicker value={before} onChange={setBefore} />
           </>
         )}

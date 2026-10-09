@@ -108,7 +108,6 @@ export default function Onboarding() {
               aria-label="닉네임"
               className="blank mt-6 py-2 text-[34px] font-bold"
             />
-            <p className="mt-3 text-[18px] text-muted">나눔에서 이 이름으로 보여</p>
           </>
         )}
 
@@ -152,9 +151,6 @@ export default function Onboarding() {
                 className="blank anim-fade-up mt-3 w-full py-1 text-[22px]"
               />
             )}
-            {hasPlant === false && (
-              <p className="anim-fade-up mt-2 text-[18px] text-muted">괜찮아. 길가 나무, 햇빛, 향기 같은 거부터 보여줄게</p>
-            )}
           </>
         )}
 
@@ -168,14 +164,10 @@ export default function Onboarding() {
               aria-label="워크숍 코드"
               className="blank mt-6 py-2 text-[28px] font-bold tracking-wide"
             />
-            <p className="mt-3 text-[18px] text-muted">없으면 비워둬</p>
 
             <CheckBox checked={consent} onChange={setConsent} className="mt-10">
-              <span className="block text-[22px] font-bold">그린테라피랑 기록 나누기 (선택)</span>
-              <span className="mt-1 block text-[18px] leading-relaxed text-muted">
-                날씨랑 점수만 이름 없이 보내. 프로그램을 더 좋게 만드는 데 써. 일기 글, 그림, 사진은 절대 안 보내.
-                언제든 끌 수 있어
-              </span>
+              <span className="block text-[22px] font-bold">그린테라피랑 날씨랑 점수만 공유하기</span>
+              <span className="text-[18px] text-muted">(일기 글, 그림, 사진 제외)</span>
             </CheckBox>
           </>
         )}

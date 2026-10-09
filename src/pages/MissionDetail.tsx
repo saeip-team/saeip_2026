@@ -54,7 +54,7 @@ export default function MissionDetail() {
               </div>
             ))}
         </dl>
-        {noPlant && <p className="mt-4 text-[19px] text-soil">식물과 함께 하는 미션이야. 지금은 다른 것도 좋아</p>}
+        {noPlant && <p className="mt-4 text-[19px] text-soil">식물이 있어야 하는 미션이야</p>}
       </div>
 
       <div className="sticky bottom-0 flex flex-col gap-2 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
