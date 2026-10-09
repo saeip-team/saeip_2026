@@ -1,5 +1,6 @@
 import type { HTMLAttributes } from 'react'
 
+/** 펜으로 대충 그은 네모 칸 */
 export default function Card({ className = '', ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`rounded-card border border-line bg-surface p-4 ${className}`} {...rest} />
+  return <div className={`sketch p-5 ${className}`} {...rest} />
 }

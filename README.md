@@ -41,6 +41,10 @@ npm run build   # 배포용 빌드 (타입 검사 포함)
 
 그 밖에: 기록 모아보기 `/journal`, 마이/설정 `/me`, 운영자(사회혁신가) 화면 `/admin` (마이 탭 하단 링크, 탭바에는 없음).
 
+## 디자인
+
+그린테라피 브랜드 가이드라인·측정체계·피드백을 근거로 한 디자인 결정은 [`DESIGN.md`](DESIGN.md). 색·폰트는 `src/styles/tokens.css`, 브랜드 아이콘은 `<BrandIcon name="..." className="h-8 bg-primary" />`.
+
 ## 폴더 구조 지도
 
 ```

@@ -1,29 +1,30 @@
 /*
-  디자인 토큰 — 색·모서리·폰트는 전부 여기서만 정한다.
-  디자이너는 이 파일의 값만 바꾸면 앱 전체 색이 바뀐다.
-  (현재 값은 임시 초록 팔레트. 그린테라피 로고·색상 자료가 오면 교체)
+  디자인 토큰 — 색·선·폰트는 전부 여기서만 정한다.
+  콘셉트: "종이에 펜으로 쓰는 투박한 마음 일기" (참고: grug, Apple Design Award 2026)
+  기준색: 그린테라피 브랜드 가이드라인 (2022.12)
+    Primary  Nature and Live   #046e3d  → 식물·주 버튼에만
+    Sub      Sun and Sunshine  #ffde7a  → 형광펜 밑줄에만
+             Land and Soil     #897d6c  → 연필 메모(보조 글씨)
+             Shade and Cloud   #cccccc  → 아직 안 온 것(흐린 선)
+             Black             #333333  → 잉크. 모든 선과 글씨
+  바탕은 일기장 종이(미세한 결 + 옅은 공책 줄). 그림자·그라데이션·파스텔 칸은 쓰지 않는다.
 
-  컴포넌트에서는 Tailwind 클래스로 쓴다: bg-primary, text-muted, rounded-card 등
+  컴포넌트에서는 Tailwind 클래스로 쓴다: text-text, bg-primary, text-muted 등
   (연결은 src/index.css 의 @theme inline 블록)
 */
 :root {
-  /* 색 */
-  --app-primary: #2e6b4f;
-  --app-primary-soft: #e3efe8;
+  --app-primary: #046e3d;
   --app-on-primary: #ffffff;
-  --app-accent: #f2b544;
-  --app-bg: #f6f8f5;
-  --app-surface: #ffffff;
-  --app-text: #1f2a24;
-  --app-text-muted: #6b7a71;
-  --app-border: #dfe6e1;
-  --app-danger: #c0392b;
+  --app-sun: #ffde7a;
+  --app-soil: #897d6c;
+  --app-cloud: #cccccc;
 
-  /* 모서리 */
-  --app-radius-card: 16px;
-  --app-radius-button: 12px;
-  --app-radius-pill: 999px;
+  --app-bg: #fbf7ee; /* 그림일기장 종이: 흰색과 베이지 사이 (아래 .paper 가 결을 얹음) */
+  --app-text: #333333; /* 잉크 */
+  --app-text-muted: #5b564e; /* 연필. 흰 바탕 대비 7:1 */
+  --app-border: #e6e6e6; /* 공책 줄 */
+  --app-danger: #b3412e;
 
-  /* 폰트 */
-  --app-font: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Noto Sans KR", sans-serif;
+  /* 펜 한 자루. 제목부터 설명까지 전부 손글씨 (가독성은 크기·굵기·대비로 챙김) */
+  --app-font: "Gaegu", "Apple SD Gothic Neo", sans-serif;
 }
