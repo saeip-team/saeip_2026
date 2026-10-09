@@ -70,8 +70,15 @@ export default function Welcome() {
     // 처음 한 번만
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
+  // 종이 높이를 계속 잼: 손글씨 폰트가 늦게 오면 종이가 커져서, 처음 잰 값만 쓰면 새싹, 글씨가 종이에 붙음
   useLayoutEffect(() => {
-    if (sheet.current) setSheetH(sheet.current.offsetHeight)
+    const el = sheet.current
+    if (!el) return
+    const measure = () => setSheetH(el.offsetHeight)
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
   }, [])
 
   if (getUser() && !preview) return <Navigate to="/" replace />
@@ -85,7 +92,7 @@ export default function Welcome() {
       <ChalkCanvas className="absolute inset-0 size-full" />
       <div
         className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center transition-transform duration-700 ease-[cubic-bezier(.2,.8,.2,1)]"
-        style={{ transform: open ? `translateY(${-sheetH / 2 + 14}px) scale(0.8)` : 'none' }}
+        style={{ transform: open ? `translateY(${-sheetH / 2 - 6}px) scale(0.8)` : 'none' }}
       >
         <Mark />
       </div>
