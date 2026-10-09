@@ -1,38 +1,78 @@
-// TODO(디자인): 미션 상세 일러스트, 진행 중 화면(타이머·가이드 등) 연출
-// TODO(개발): 진행 상태 저장(현재는 화면 안에서만 기억), 미션별 가이드 콘텐츠
-import { useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+// 미션 소개: 시작 전에 "지금 할 수 있나"만 판단하게 소요시간, 준비물, 장소
+// 단계 목록은 보여주지 않음. "해볼게요"를 누르면 가이드(MissionGuide)가 한 장면씩 안내
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
-import Card from '../components/Card'
 import PageHeader from '../components/PageHeader'
-import { getMission } from '../data/store'
+import Speech from '../components/Speech'
+import PictureBox from '../components/diary/PictureBox'
+import { CATEGORY_META } from '../data/mockData'
+import { clearGuideProgress, currentMood, getGuideProgress, getMission, getUser, inviteFor } from '../data/store'
 
 export default function MissionDetail() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
-  const [started, setStarted] = useState(false)
   const mission = getMission(id)
 
   if (!mission) return <Navigate to="/missions" replace />
+  const noPlant = mission.needsPlant && !(getUser()?.hasPlant ?? true)
+  const progress = getGuideProgress(mission.id)
+  const totalScenes = mission.guide.length + 3
+
+  const start = () => {
+    clearGuideProgress()
+    navigate(`/missions/${mission.id}/go`)
+  }
 
   return (
-    <div>
-      <PageHeader title={mission.title} back />
-      <div className="flex flex-col gap-4 p-4">
-        <span className="w-fit rounded-pill bg-primary-soft px-3 py-1 text-sm text-primary">{mission.category}</span>
-        <Card>
-          <p className="leading-relaxed">{mission.description}</p>
-        </Card>
-        {started ? (
+    <div className="flex min-h-dvh flex-col">
+      <PageHeader title="" back />
+      <div className="flex flex-1 flex-col px-5 pb-4">
+        {/* 그림 칸: 새 잎이 이 미션을 권하는 말 + 미션 그림이 숨 쉼 */}
+        <PictureBox mood={currentMood()} className="pb-4 pt-10">
+          <Speech className="max-w-full" typing>
+            {inviteFor(mission)}
+          </Speech>
+          <span className="anim-wiggle mt-5 inline-flex">
+            <BrandIcon name={CATEGORY_META[mission.category].icon} className="anim-breathe h-24 max-w-36 bg-primary" />
+          </span>
+        </PictureBox>
+        <h1 className="mt-6 text-[34px] font-bold leading-tight">{mission.title}</h1>
+        <p className="mt-3 whitespace-pre-line text-[22px] leading-relaxed">{mission.description}</p>
+
+        <dl className="mt-8 flex flex-col text-[21px]">
+          {[
+            ['소요시간', `${mission.minutes}분`],
+            ['준비물', mission.prep],
+            ['어디서', mission.place],
+          ]
+            .filter(([, v]) => v)
+            .map(([k, v]) => (
+              <div key={k} className="flex gap-4 border-dashed border-line py-3 not-last:border-b-2">
+                <dt className="w-24 shrink-0 text-muted">{k}</dt>
+                <dd className="font-bold">{v}</dd>
+              </div>
+            ))}
+        </dl>
+        {noPlant && <p className="mt-4 text-[19px] text-soil">식물과 함께 하는 미션이야. 지금은 다른 것도 좋아</p>}
+      </div>
+
+      <div className="sticky bottom-0 flex flex-col gap-2 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
+        {progress ? (
           <>
-            <p className="text-center text-sm text-muted">천천히 해도 괜찮아요.</p>
-            <Button full onClick={() => navigate(`/missions/${mission.id}/done`)}>
-              완료했어요
+            <Link
+              to={`/missions/${mission.id}/go`}
+              className="sketch flex min-h-14 items-center justify-center text-[22px] font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]"
+            >
+              하던 거 이어서 ({progress.scene + 1}/{totalScenes})
+            </Link>
+            <Button full variant="ghost" onClick={start}>
+              처음부터 할래
             </Button>
           </>
         ) : (
-          <Button full onClick={() => setStarted(true)}>
-            시작
+          <Button full onClick={start}>
+            해볼래
           </Button>
         )}
       </div>

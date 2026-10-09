@@ -1,40 +1,52 @@
-// TODO(디자인): 미션 카드 디자인, 카테고리별 아이콘·색
-// TODO(개발): 추천 로직 고도화(감정 상태·완료 이력 반영), 주차 전환, 완료 여부 표시 정책
+// 미션: 새 잎이 오늘 권하는 미션 하나 + 이번 주 나머지
+// 추천 기준은 store.recommendMissions (마음 날씨·선호 활동·완료 이력·식물 유무). 이유 설명 대신 새 잎이 권하는 말로
+// TODO(개발): 주차 전환
 import { Link } from 'react-router-dom'
-import Card from '../components/Card'
+import BrandIcon from '../components/BrandIcon'
+import MissionCard from '../components/MissionCard'
 import PageHeader from '../components/PageHeader'
-import { CURRENT_WEEK } from '../data/mockData'
-import { getUser, listMissionLogs, listMissions } from '../data/store'
-import type { Category } from '../data/types'
+import Speech from '../components/Speech'
+import PictureBox, { Caption } from '../components/diary/PictureBox'
+import { CATEGORY_META, CURRENT_WEEK } from '../data/mockData'
+import { currentMood, getUser, inviteFor, recommendMissions } from '../data/store'
+import { missionSays } from '../data/voice'
 
 export default function Missions() {
-  const preferred: Category[] = getUser()?.preferredActivities ?? []
-  const doneIds = new Set(listMissionLogs().map((l) => l.missionId))
-  // 선호 카테고리 미션을 앞으로 (같은 그룹 안에서는 원래 순서 유지)
-  const missions = [...listMissions()].sort(
-    (a, b) => Number(preferred.includes(b.category)) - Number(preferred.includes(a.category)),
-  )
+  const hasPlant = getUser()?.hasPlant ?? true
+  const mood = currentMood()
+  const { top, rest } = recommendMissions()
 
   return (
     <div>
       <PageHeader title={`${CURRENT_WEEK}주차 미션`} />
-      <div className="flex flex-col gap-3 p-4">
-        <p className="text-sm text-muted">마음이 가는 것 하나만 골라서 해볼까요?</p>
-        {missions.map((m) => (
-          <Link key={m.id} to={`/missions/${m.id}`}>
-            <Card className="flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <div className="flex items-center gap-2 text-xs text-muted">
-                  <span className="rounded-pill bg-primary-soft px-2 py-0.5 text-primary">{m.category}</span>
-                  {preferred.includes(m.category) && <span>추천</span>}
-                  {doneIds.has(m.id) && <span>· 해봤어요</span>}
-                </div>
-                <div className="mt-1 font-semibold">{m.title}</div>
-              </div>
-              <span className="shrink-0 text-sm text-primary">해볼까요? →</span>
-            </Card>
+      <div className="flex flex-col gap-6 px-5 pb-8 pt-2">
+        {/* 그림 칸: 새 잎이 권하는 오늘 미션 (오늘 화면과 같은 그림일기 한 칸) */}
+        {top && (
+          <Link to={`/missions/${top.mission.id}`} className="block" aria-label={`${top.mission.title} 해보기`}>
+            <PictureBox mood={mood}>
+              <Speech className="max-w-full" typing>
+                {missionSays(mood, inviteFor(top.mission))}
+              </Speech>
+              <span className="anim-wiggle mt-6 inline-flex">
+                <BrandIcon name={CATEGORY_META[top.mission.category].icon} className="anim-breathe h-24 max-w-32 bg-primary" />
+              </span>
+              <span className="mt-3 text-[20px] font-bold">{top.mission.title}</span>
+            </PictureBox>
+            <Caption className="font-bold text-primary decoration-primary">좋아, 해볼래 →</Caption>
           </Link>
-        ))}
+        )}
+
+        <section className="mt-4">
+          <h2 className="text-[20px] text-muted">이런 것도 있어</h2>
+          {rest.map((m) => (
+            <MissionCard
+              key={m.id}
+              mission={m}
+              dim={m.needsPlant && !hasPlant}
+              note={m.needsPlant && !hasPlant ? '식물과 함께' : undefined}
+            />
+          ))}
+        </section>
       </div>
     </div>
   )

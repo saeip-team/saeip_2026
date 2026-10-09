@@ -4,17 +4,40 @@
   (화면 코드는 아래 export 함수만 부르므로, 함수 이름·반환 타입만 유지하면 된다.
    DB로 바꾸면 반환값을 Promise 로 바꾸는 작업은 화면 쪽에서도 필요)
 */
-import { CURRENT_WEEK, MISSIONS, MOCK_POSTS } from './mockData'
+import { CATEGORY_META, CURRENT_WEEK, MISSIONS, MOCK_LETTERS, MOCK_POSTS } from './mockData'
+import { replyOptions } from './replies'
 import { stageFromPoints } from './plant'
-import type { CheckIn, Emotion, Mission, MissionLog, Plant, Post, User } from './types'
+import type {
+  InboxLetter,
+  LetterReply,
+  ReplyOption,
+  SelfLetter,
+  SentLetter,
+  Stamp,
+  CheckIn,
+  Emotion,
+  Likert,
+  Mission,
+  MissionLog,
+  Plant,
+  Post,
+  User,
+  WeeklyReflection,
+} from './types'
 
 const KEYS = {
   user: 'saeip.user',
   checkIns: 'saeip.checkIns',
   missionLogs: 'saeip.missionLogs',
-  plantPoints: 'saeip.plantPoints',
   posts: 'saeip.posts', // 내가 쓴 게시글
   empathy: 'saeip.empathy', // { [postId]: true } 내가 공감한 글
+  reflections: 'saeip.reflections', // 주간 마음 돌아보기
+  guide: 'saeip.guide',
+  lettersSent: 'saeip.letters.sent', // 내가 보낸 바람 편지
+  inbox: 'saeip.letters.inbox', // 받은 편지 상태 (읽음·답장·숨김)
+  selfLetters: 'saeip.letters.self', // 30일 뒤의 나에게
+  visits: 'saeip.visits', // 앱을 연 날들 (나 탭의 D+)
+ // 진행 중인 미션 가이드 (앱을 나갔다 와도 이어서)
 }
 
 function read<T>(key: string, fallback: T): T {
@@ -46,25 +69,40 @@ export function todayKey(d: Date = new Date()): string {
   return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}`
 }
 
+/** 이번 주 월~일 날짜 키 */
+export function thisWeekKeys(d: Date = new Date()): string[] {
+  const monday = new Date(d)
+  monday.setDate(d.getDate() - ((d.getDay() + 6) % 7))
+  return Array.from({ length: 7 }, (_, i) => {
+    const x = new Date(monday)
+    x.setDate(monday.getDate() + i)
+    return todayKey(x)
+  })
+}
+
 // ---------- User ----------
 export function getUser(): User | null {
-  return read<User | null>(KEYS.user, null)
+  const u = read<Partial<User> | null>(KEYS.user, null)
+  return u ? ({ hasPlant: true, largeText: false, plant: null, ...u } as User) : null // 이전 버전 데이터 호환
 }
 
 export function saveUser(user: User): boolean {
-  return write(KEYS.user, user)
+  const ok = write(KEYS.user, user)
+  window.dispatchEvent(new Event('saeip:user')) // 글씨 크기 등 바로 반영
+  return ok
 }
 
 // ---------- CheckIn ----------
 export function listCheckIns(): CheckIn[] {
-  return read<CheckIn[]>(KEYS.checkIns, [])
+  return read<CheckIn[]>(KEYS.checkIns, []).map((c) => ({ ...c, feelings: c.feelings ?? [] }))
 }
 
-export function addCheckIn(emotion: Emotion, memo: string): CheckIn {
+export function addCheckIn(emotion: Emotion, feelings: string[], memo: string): CheckIn {
   const checkIn: CheckIn = {
     id: newId('c'),
     date: todayKey(),
     emotion,
+    feelings,
     memo,
     createdAt: new Date().toISOString(),
   }
@@ -72,11 +110,59 @@ export function addCheckIn(emotion: Emotion, memo: string): CheckIn {
   return checkIn
 }
 
+/** 안전망: 오늘 '비'(1)거나, 최근 7일 중 '비'인 날이 3일 이상 */
+export function needsSupport(): { show: boolean; repeated: boolean } {
+  const week = new Set(Array.from({ length: 7 }, (_, i) => todayKey(new Date(Date.now() - i * 86400000))))
+  const lastByDay = new Map<string, Emotion>()
+  for (const c of listCheckIns()) if (week.has(c.date)) lastByDay.set(c.date, c.emotion)
+  const rainyDays = [...lastByDay.values()].filter((e) => e === 1).length
+  const today = lastByDay.get(todayKey())
+  return { show: today === 1 || rainyDays >= 3, repeated: rainyDays >= 3 }
+}
+
+/** 오늘 앱을 열었다고 적어둠 (하루 한 번만 쌓임) */
+export function recordVisit(): void {
+  const days = read<string[]>(KEYS.visits, [])
+  const today = todayKey()
+  if (!days.includes(today)) write(KEYS.visits, [...days, today])
+}
+
+/** 앱을 쓴 날 수 (연 날 + 기록이 남은 날, 겹치는 날은 한 번). 나 탭의 D+ */
+export function usedDays(): number {
+  const days = new Set([
+    ...read<string[]>(KEYS.visits, []),
+    ...listCheckIns().map((c) => c.date),
+    ...listMissionLogs().map((l) => todayKey(new Date(l.completedAt))),
+  ])
+  return Math.max(1, days.size)
+}
+
+/** 마지막으로 기록한 날 (오늘 제외). 오랜만에 온 사람을 맞이할 때 씀 */
+export function daysSinceLastVisit(): number | null {
+  const today = todayKey()
+  const days = [...listCheckIns().map((c) => c.date), ...listMissionLogs().map((l) => todayKey(new Date(l.completedAt)))]
+    .filter((d) => d < today)
+    .sort()
+  if (!days.length) return null
+  return Math.round((Date.parse(today) - Date.parse(days[days.length - 1])) / 86400000)
+}
+
 /** 오늘 가장 최근 체크인 (없으면 null) */
 export function getTodayCheckIn(): CheckIn | null {
   const today = todayKey()
   const list = listCheckIns().filter((c) => c.date === today)
   return list.length ? list[list.length - 1] : null
+}
+
+/** 지금 날씨: 오늘 날씨 적기와 미션 끝 "지금 날씨" 중 가장 나중에 적은 것 (다시 적으면 바로 바뀜) */
+export function currentMood(): Emotion | null {
+  const today = todayKey()
+  const c = getTodayCheckIn()
+  const logs = listMissionLogs().filter((l) => todayKey(new Date(l.completedAt)) === today)
+  const l = logs[logs.length - 1]
+  if (!c) return l?.emotionAfter ?? null
+  if (!l) return c.emotion
+  return Date.parse(l.completedAt) > Date.parse(c.createdAt) ? l.emotionAfter : c.emotion
 }
 
 // ---------- Mission ----------
@@ -88,12 +174,59 @@ export function getMission(id: string): Mission | undefined {
   return MISSIONS.find((m) => m.id === id)
 }
 
-// ---------- MissionLog ----------
-export function listMissionLogs(): MissionLog[] {
-  return read<MissionLog[]>(KEYS.missionLogs, [])
+/** 미션 권유 문장에 내 식물 이름 넣기 (없으면 "내 식물") */
+export function inviteFor(m: Mission): string {
+  return m.invite.replace('{plant}', getUser()?.plant?.name || '내 식물')
 }
 
-/** 기록 저장 + 식물 포인트 +1. 사진 때문에 저장이 실패하면 사진 없이 다시 저장 */
+export interface Recommendation {
+  mission: Mission
+  reason: string
+}
+
+/**
+ * 오늘의 추천 1개 + 나머지 정렬.
+ * 기준: ① 마음이 무거운 날(1~2)은 짧고 가벼운 감각 활동 ② 선호 활동 ③ 이번 주 아직 안 해본 것
+ * ④ 식물이 없으면 식물 필요 미션은 뒤로
+ */
+export function recommendMissions(): { top: Recommendation | null; rest: Mission[] } {
+  const user = getUser()
+  const preferred = user?.preferredActivities ?? []
+  const hasPlant = user?.hasPlant ?? true
+  const mood = getTodayCheckIn()?.emotion ?? null
+  const done = new Set(listMissionLogs().map((l) => l.missionId))
+
+  const score = (m: Mission) => {
+    let s = 0
+    if (mood !== null && mood <= 2) s += (m.minutes <= 5 ? 3 : 0) + (m.category === '감각' ? 2 : 0)
+    if (preferred.includes(m.category)) s += 2
+    if (!done.has(m.id)) s += 1.5
+    if (m.needsPlant && !hasPlant) s -= 10
+    return s
+  }
+  const sorted = [...listMissions()].sort((a, b) => score(b) - score(a))
+  const top = sorted[0]
+  if (!top) return { top: null, rest: [] }
+
+  let reason = '이번 주에 아직 안 해본 거야'
+  if (mood !== null && mood <= 2) reason = `마음 무거운 날엔 ${top.minutes}분짜리 가벼운 것부터 하자`
+  else if (preferred.includes(top.category)) reason = `네가 끌린다고 한 '${top.category}'`
+  else if (done.has(top.id)) reason = '해봤던 거라 익숙할 거야'
+
+  return { top: { mission: top, reason }, rest: sorted.slice(1) }
+}
+
+// ---------- MissionLog ----------
+export function listMissionLogs(): MissionLog[] {
+  return read<MissionLog[]>(KEYS.missionLogs, []).map((l) => ({
+    ...l,
+    reflection: l.reflection ?? '',
+    shared: l.shared ?? false,
+    steps: l.steps ?? [],
+  }))
+}
+
+/** 기록 저장. 사진 때문에 저장이 실패하면 사진 없이 다시 저장 (식물은 돌본 날 수로 자람: getPlant) */
 export function addMissionLog(input: Omit<MissionLog, 'id' | 'completedAt'>): MissionLog {
   let log: MissionLog = { ...input, id: newId('l'), completedAt: new Date().toISOString() }
   const logs = listMissionLogs()
@@ -101,36 +234,87 @@ export function addMissionLog(input: Omit<MissionLog, 'id' | 'completedAt'>): Mi
     log = { ...log, photo: null }
     write(KEYS.missionLogs, [...logs, log])
   }
-  write(KEYS.plantPoints, getPlant().points + 1)
   return log
+}
+
+// ---------- 미션 가이드 진행 상태 ----------
+export interface GuideProgress {
+  missionId: string
+  scene: number
+  /** 타이머: 끝나는 시각(진행 중) 또는 남은 ms(멈춤). 둘 다 null 이면 아직 시작 전 */
+  endAt: number | null
+  pausedLeft: number | null
+  reflection: string
+  updatedAt: number
+}
+
+const GUIDE_TTL = 12 * 60 * 60 * 1000 // 12시간 지나면 새로 시작
+
+export function getGuideProgress(missionId?: string): GuideProgress | null {
+  const p = read<GuideProgress | null>(KEYS.guide, null)
+  if (!p || Date.now() - p.updatedAt > GUIDE_TTL) return null
+  return !missionId || p.missionId === missionId ? p : null
+}
+
+export function saveGuideProgress(p: Omit<GuideProgress, 'updatedAt'>): void {
+  write(KEYS.guide, { ...p, updatedAt: Date.now() })
+}
+
+export function clearGuideProgress(): void {
+  try {
+    localStorage.removeItem(KEYS.guide)
+  } catch {
+    // 무시
+  }
+}
+
+// ---------- WeeklyReflection (주간 마음 돌아보기) ----------
+export function listReflections(): WeeklyReflection[] {
+  return read<WeeklyReflection[]>(KEYS.reflections, [])
+}
+
+export function addReflection(answers: Record<string, Likert>): WeeklyReflection {
+  const r: WeeklyReflection = { id: newId('r'), date: todayKey(), answers, createdAt: new Date().toISOString() }
+  write(KEYS.reflections, [...listReflections(), r])
+  return r
+}
+
+/** 마음 키는 한 달에 한 번 (매월 1일부터 그달 안에 재면 됨). 한 번도 안 했거나, 이번 달에 아직 안 쟀으면 true */
+export function isReflectionDue(): boolean {
+  const list = listReflections()
+  if (!list.length) return true
+  return list[list.length - 1].date.slice(0, 7) !== todayKey().slice(0, 7)
 }
 
 // ---------- Plant ----------
 export function getPlant(): Plant {
-  const points = read<number>(KEYS.plantPoints, 0)
+  // 돌본 날 수 = 활동한 날(중복 없이). 하루에 몇 개를 하든 하루는 하루
+  const points = new Set(listMissionLogs().map((l) => todayKey(new Date(l.completedAt)))).size
   return { points, stage: stageFromPoints(points) }
 }
 
-// ---------- Post (커뮤니티) ----------
+// ---------- Post (나눔) ----------
 export function listPosts(): Post[] {
   const mine = read<Omit<Post, 'empathizedByMe'>[]>(KEYS.posts, [])
   const empathy = read<Record<string, boolean>>(KEYS.empathy, {})
   return [...mine, ...MOCK_POSTS]
     .map((p) => ({
       ...p,
+      category: p.category ?? '식물',
       empathizedByMe: !!empathy[p.id],
       empathyCount: p.empathyCount + (empathy[p.id] ? 1 : 0),
     }))
     .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
 }
 
-export function addPost(log: MissionLog, author: string, missionTitle: string): void {
+export function addPost(log: MissionLog, author: string, mission: Mission): void {
   const mine = read<Omit<Post, 'empathizedByMe'>[]>(KEYS.posts, [])
   const post: Omit<Post, 'empathizedByMe'> = {
     id: newId('p'),
     missionLogId: log.id,
     author,
-    missionTitle,
+    missionTitle: mission.title,
+    category: mission.category,
     emotionAfter: log.emotionAfter,
     memo: log.memo,
     photo: log.photo,
@@ -148,6 +332,127 @@ export function toggleEmpathy(postId: string): void {
   if (empathy[postId]) delete empathy[postId]
   else empathy[postId] = true
   write(KEYS.empathy, empathy)
+}
+
+// ---------- 우체통 (바람 편지) ----------
+// 참고: Kind Words(낯선 이에게 응원, 스티커로 답례) · Slowly(편지가 시간 걸려 도착) · 온기우편함(익명 손편지)
+// 프로토타입이라 배달·답장을 분 단위로 짧게 둠. 실제 서비스에선 몇 시간 (기다림이 곧 기대) + 서버 매칭
+export const LETTER_TRAVEL_MS = 2 * 60 * 1000
+const REPLY_AFTER_MS = 5 * 60 * 1000
+const DAY_MS = 24 * 60 * 60 * 1000
+
+const hash = (t: string) => [...t].reduce((a, c) => (a * 31 + c.charCodeAt(0)) >>> 0, 7)
+
+export function listSentLetters(): SentLetter[] {
+  const list = read<SentLetter[]>(KEYS.lettersSent, [])
+  let changed = false
+  const now = Date.now()
+  for (const l of list) {
+    // 프로토타입: 시간이 지나면 받은 누군가의 답장이 돌아옴
+    if (!l.reply && now - Date.parse(l.sentAt) > REPLY_AFTER_MS) {
+      // 받은 사람도 내 편지에 맞는 답장 중 하나를 골랐다고 침
+      const opts = replyOptions(l.text, l.id)
+      const r = opts[hash(l.id) % opts.length]
+      l.reply = { mark: r.text, icon: r.icon, at: new Date(Date.parse(l.sentAt) + REPLY_AFTER_MS).toISOString() }
+      changed = true
+    }
+  }
+  if (changed) write(KEYS.lettersSent, list)
+  return [...list].reverse()
+}
+
+export function sendLetter(text: string, stamp: Stamp): SentLetter {
+  const l: SentLetter = { id: newId('w'), text, stamp, sentAt: new Date().toISOString(), weather: getTodayCheckIn()?.emotion ?? null }
+  write(KEYS.lettersSent, [...read<SentLetter[]>(KEYS.lettersSent, []), l])
+  return l
+}
+
+/** 날아가는 중 / 도착 / 답장 옴 */
+export function letterStatus(l: SentLetter): 'flying' | 'arrived' | 'replied' {
+  if (l.reply) return 'replied'
+  return Date.now() - Date.parse(l.sentAt) < LETTER_TRAVEL_MS ? 'flying' : 'arrived'
+}
+
+export function sentLetterToday(): boolean {
+  return read<SentLetter[]>(KEYS.lettersSent, []).some((l) => todayKey(new Date(l.sentAt)) === todayKey())
+}
+
+type InboxState = Record<string, Pick<InboxLetter, 'read' | 'myReply' | 'hidden'>>
+
+/** 받은 편지: 시작한 날부터 하루 한 통씩 도착 (프로토타입은 목 데이터) */
+export function listInbox(): InboxLetter[] {
+  const start = Date.parse(todayKey(new Date(getUser()?.createdAt ?? Date.now())))
+  const days = Math.floor((Date.parse(todayKey()) - start) / DAY_MS)
+  const state = read<InboxState>(KEYS.inbox, {})
+  return MOCK_LETTERS.slice(0, Math.min(MOCK_LETTERS.length, days + 1))
+    .map((m, i) => {
+      const id = `in-${i}`
+      return { id, ...m, arrivedAt: new Date(start + i * DAY_MS + 8 * 60 * 60 * 1000).toISOString(), ...state[id] }
+    })
+    .filter((l) => !l.hidden)
+    .reverse()
+}
+
+function patchInbox(id: string, patch: Partial<InboxState[string]>) {
+  const state = read<InboxState>(KEYS.inbox, {})
+  state[id] = { ...state[id], ...patch }
+  write(KEYS.inbox, state)
+}
+export const markLetterRead = (id: string) => patchInbox(id, { read: true })
+export const replyToLetter = (id: string, r: ReplyOption) =>
+  patchInbox(id, { myReply: { mark: r.text, icon: r.icon, at: new Date().toISOString() } as LetterReply, read: true })
+
+/** 신고·숨김 (TODO(개발): 서버에 신고 전달, 보낸 사람 제한) */
+export const hideLetter = (id: string) => patchInbox(id, { hidden: true })
+
+export function unreadLetter(): InboxLetter | undefined {
+  return listInbox().find((l) => !l.read)
+}
+
+// 느린 편지: 30일 뒤의 나에게 (느린 우체통 참고). 프로그램 30일이 끝날 때 도착
+export function listSelfLetters(): SelfLetter[] {
+  return read<SelfLetter[]>(KEYS.selfLetters, [])
+}
+export function writeSelfLetter(text: string): SelfLetter {
+  const now = new Date()
+  const l: SelfLetter = { id: newId('s'), text, writtenAt: now.toISOString(), openAt: new Date(now.getTime() + 30 * DAY_MS).toISOString() }
+  write(KEYS.selfLetters, [...listSelfLetters(), l])
+  return l
+}
+
+/** 쓸 수 있는 우표: 기본 새싹 + 해본 미션 종류만큼 (Slowly 우표 수집처럼). 꽃은 꽃이 피면 */
+export function availableStamps(): Stamp[] {
+  const got = new Set<Stamp>(['sprout'])
+  for (const l of listMissionLogs()) {
+    const m = getMission(l.missionId)
+    if (m) got.add(CATEGORY_META[m.category].icon as Stamp)
+  }
+  if (getPlant().points >= 5) got.add('flower')
+  return [...got]
+}
+
+/** 보내기 전 확인: 위기 신호면 편지 대신 도움 연락처를 먼저 (TODO(그린테라피 협의): 단어 목록·운영자 알림) */
+const CRISIS = ['죽고 싶', '죽고싶', '자살', '사라지고 싶', '끝내고 싶', '살기 싫', '자해']
+export function hasCrisisWords(text: string): boolean {
+  return CRISIS.some((w) => text.replace(/\s/g, '').includes(w.replace(/\s/g, '')))
+}
+
+// ---------- 첫 화면 (초록 인트로) ----------
+// 앱을 새로 열 때 한 번만 보여줌 (같은 탭에서 새로고침, 화면 이동 땐 다시 안 나옴)
+const INTRO_KEY = 'saeip.introSeen'
+export function introSeen(): boolean {
+  try {
+    return sessionStorage.getItem(INTRO_KEY) === '1'
+  } catch {
+    return false
+  }
+}
+export function markIntroSeen(): void {
+  try {
+    sessionStorage.setItem(INTRO_KEY, '1')
+  } catch {
+    /* 저장 못 해도 다음에 한 번 더 보일 뿐 */
+  }
 }
 
 // ---------- 초기화 ----------

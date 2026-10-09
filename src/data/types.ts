@@ -1,35 +1,84 @@
 // 데이터 모델 (플랜 v1 3절 = 진행보고서 "수집할 데이터 항목" 초안)
+// 그린테라피 측정체계(01.gt_참여자변화 측정도구, 02.gt_운영자대시보드) 필드와 맞춤
 
 export type Category = '식물' | '대화' | '감각' | '산책'
 
-/** 온보딩에서 고르는 선호 활동 (플랜 기준 3개) */
-export type Activity = '식물' | '대화' | '감각'
+/** 온보딩에서 고르는 선호 활동 */
+export type Activity = Category
 
 /** 감정 1(많이 힘듦) ~ 5(아주 좋음) */
 export type Emotion = 1 | 2 | 3 | 4 | 5
 
+/** 1~5 리커트 응답 */
+export type Likert = 1 | 2 | 3 | 4 | 5
+
+export type PlantKind = '다육' | '허브' | '관엽' | '꽃' | '모르겠어'
+
+export interface MyPlant {
+  name: string
+  kind: PlantKind
+  since: string // YYYY-MM-DD 데려온 날
+}
+
 export interface User {
   nickname: string
   preferredActivities: Activity[]
+  /** 지금 돌보는 식물이 있는지. 없으면 식물 필요 미션을 뒤로 (내 식물을 등록하면 true) */
+  hasPlant: boolean
+  /** 내 식물 (워크숍에서 데려온 식물 등). 미션 문구에 이름이 들어감 */
+  plant?: MyPlant | null
   workshopCode: string
   shareConsent: boolean
+  /** 글씨 크게 보기 (화면 전체 약 1.15배) */
+  largeText: boolean
   createdAt: string // ISO
 }
 
+/** ① 감정체크인 (GT 공통 진입 경험) */
 export interface CheckIn {
   id: string
   date: string // YYYY-MM-DD (로컬 날짜)
   emotion: Emotion
+  /** 감정에 붙인 이름 (현재 감정 알아차림) */
+  feelings: string[]
   memo: string
   createdAt: string // ISO
 }
+
+/** GT 5단계 경험: 발견하기 → 돌아보기 → 나누기 → 표현하기 → 이어가기 */
+export type ExperienceStep = '발견하기' | '돌아보기' | '나누기' | '표현하기' | '이어가기'
+
+/** 미션 가이드의 한 장면 (시작 후 한 장씩 넘김) */
+export type GuideStep =
+  /** 숨 고르기 (워크숍 앞단 감정체크인처럼 잠깐 멈추기) */
+  | { kind: 'breathe'; text: string; breaths: number }
+  /** 시간 재며 하기. cues 가 시간에 맞춰 하나씩 바뀜 */
+  | { kind: 'timer'; text: string; seconds: number; cues: string[]; eyesClosed?: boolean; pocket?: boolean }
+  /** 시간 없이 하는 일. 체크리스트는 도움용(안 눌러도 넘어감) */
+  | { kind: 'do'; text: string; checklist?: string[]; copyText?: string }
 
 export interface Mission {
   id: string
   title: string
   category: Category
   week: number
+  minutes: number
+  /** 식물이 있어야 할 수 있는 미션 */
+  needsPlant: boolean
   description: string
+  /** 준비물, 장소: 시작 전에 "지금 할 수 있나" 판단용. 필요 없으면 비워둠 (장소는 정해진 곳이 있을 때만) */
+  prep?: string
+  place?: string
+  /** 발견하기 단계 안내 */
+  guide: GuideStep[]
+  /** 새 잎이 권하는 한 마디 ({plant} = 내 식물 이름) */
+  invite: string
+  /** 돌아보기: 스스로에게 던지는 질문 */
+  reflect: string
+  /** 그림 칸에서 뭘 그릴지 (뜬금없지 않게 미션과 이어지는 한 마디) */
+  draw?: string
+  /** 연결된 그린테라피 프로그램 (PG ID) */
+  programId?: string
 }
 
 export interface MissionLog {
@@ -37,12 +86,26 @@ export interface MissionLog {
   missionId: string
   emotionBefore: Emotion | null // 그날 체크인이 없으면 null
   emotionAfter: Emotion
+  /** 돌아보기 질문에 대한 답 */
+  reflection: string
   photo: string | null // 작은 data URL, 너무 크면 저장하지 않음
   memo: string
+  shared: boolean
+  /** 실제로 거친 GT 경험 단계 (운영자 화면 "단계별 참여") */
+  steps: ExperienceStep[]
   completedAt: string // ISO
 }
 
-export type PlantStage = '씨앗' | '새싹' | '잎' | '꽃'
+/** 주간 마음 돌아보기 — GT 공통 핵심성과 문항(GT-C01~C04) 반복 측정. 첫 응답이 사전값 */
+export interface WeeklyReflection {
+  id: string
+  date: string
+  answers: Record<string, Likert>
+  createdAt: string
+}
+
+/** 그린테라피 Growth Icon 5단계 */
+export type PlantStage = '씨앗' | '새싹' | '꽃' | '나무' | '열매'
 
 export interface Plant {
   stage: PlantStage
@@ -54,10 +117,62 @@ export interface Post {
   missionLogId: string | null // 가짜 게시글은 null
   author: string
   missionTitle: string
+  category: Category
   emotionAfter: Emotion
   memo: string
   photo: string | null
   createdAt: string // ISO
   empathyCount: number
   empathizedByMe: boolean
+}
+
+/** 우체통 바람 편지 (Kind Words, Slowly, 온기우편함 참고). 오늘 내가 듣고 싶었던 말을 비슷한 날씨의 누군가에게 대신 해주기 */
+export type Stamp = 'sprout' | 'sun' | 'water' | 'cloud' | 'wind' | 'flower'
+
+/** 답장 아이콘 (그린테라피 아이콘 중) */
+export type ReplyIcon = 'sprout' | 'seed' | 'water' | 'sun' | 'sun2' | 'cloud' | 'mist' | 'wind' | 'flower' | 'tree' | 'fruit'
+/** 답장 하나: 편지 내용을 보고 고른 짧은 한 마디 + 아이콘 (data/replies.ts) */
+export interface ReplyOption {
+  text: string
+  icon: ReplyIcon
+}
+
+/** 답장은 고른 한 마디만 (말로 번지지 않게) */
+export interface LetterReply {
+  /** 고른 한 마디 */
+  mark: string
+  icon?: ReplyIcon
+  at: string
+}
+
+/** 내가 보낸 바람 편지 */
+export interface SentLetter {
+  id: string
+  text: string
+  stamp: Stamp
+  sentAt: string
+  /** 쓴 날의 날씨: 같은 날씨인 누군가한테 감 */
+  weather?: Emotion | null
+  reply?: LetterReply
+}
+
+/** 바람이 데려온 편지 (비슷한 날씨를 보낸 누군가) */
+export interface InboxLetter {
+  id: string
+  text: string
+  stamp: Stamp
+  /** 보낸 사람이 그날 고른 날씨 */
+  weather: Emotion
+  arrivedAt: string
+  read?: boolean
+  myReply?: LetterReply
+  hidden?: boolean
+}
+
+/** 느린 편지: 30일 뒤의 나에게 */
+export interface SelfLetter {
+  id: string
+  text: string
+  writtenAt: string
+  openAt: string
 }

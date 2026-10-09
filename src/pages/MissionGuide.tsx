@@ -1,0 +1,296 @@
+// 미션 가이드: "해볼게요" 누른 뒤 한 장면씩 넘기며 진행
+//   (활동 전 날씨) → 미션별 장면(숨 고르기·타이머·할 일) → 돌아보기 → 표현하기 → 지금 날씨·나누기
+// 장면 위 라벨은 그린테라피 5단계 이름. 실제로 거친 단계는 MissionLog.steps 로 저장(운영자 "단계별 참여")
+// 앱을 나갔다 와도 같은 장면에서 이어짐(store.saveGuideProgress). 언제든 그만둘 수 있고 벌점 없음
+// TODO(개발): 사진·그림 원본 업로드(스토리지 연결), 그림 진행 중 저장
+import { useCallback, useEffect, useState } from 'react'
+import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import BrandIcon from '../components/BrandIcon'
+import Button from '../components/Button'
+import ConfirmSheet from '../components/ConfirmSheet'
+import EmotionPicker from '../components/EmotionPicker'
+import { StampMark } from '../components/LetterPaper'
+import MoodIcon from '../components/MoodIcon'
+import SketchPad from '../components/SketchPad'
+import Speech from '../components/Speech'
+import BreathGuide from '../components/guide/BreathGuide'
+import DoStep from '../components/guide/DoStep'
+import GuideTimer, { type TimerValue } from '../components/guide/GuideTimer'
+import { CATEGORY_META } from '../data/mockData'
+import {
+  addCheckIn,
+  addMissionLog,
+  availableStamps,
+  clearGuideProgress,
+  getGuideProgress,
+  getMission,
+  getPlant,
+  getTodayCheckIn,
+  saveGuideProgress,
+  sentLetterToday,
+} from '../data/store'
+import type { Emotion, ExperienceStep, GuideStep, Stamp } from '../data/types'
+
+type Scene =
+  | { kind: 'before'; label: string }
+  | { kind: 'guide'; label: string; step: GuideStep }
+  | { kind: 'reflect'; label: string }
+  | { kind: 'express'; label: string }
+  | { kind: 'finish'; label: string }
+
+export default function MissionGuide() {
+  const { id = '' } = useParams()
+  const navigate = useNavigate()
+  const mission = getMission(id)
+  const saved = getGuideProgress(id)
+
+  // 오늘 체크인이 없으면 맨 앞에 "활동 전 날씨"를 붙여 전후 비교가 되게 함
+  const [needsBefore] = useState(() => !getTodayCheckIn())
+  const [scene, setScene] = useState(saved?.scene ?? 0)
+  const [timer, setTimer] = useState<TimerValue>({ endAt: saved?.endAt ?? null, pausedLeft: saved?.pausedLeft ?? null })
+  const [stepDone, setStepDone] = useState(false)
+  const [before, setBefore] = useState<Emotion | null>(getTodayCheckIn()?.emotion ?? null)
+  const [reflection, setReflection] = useState(saved?.reflection ?? '')
+  const [drawing, setDrawing] = useState<string | null>(null)
+  const [after, setAfter] = useState<Emotion | null>(null)
+  const [askQuit, setAskQuit] = useState(false)
+  const [saving, setSaving] = useState(false)
+  // 다 끝나면: 이 미션 우표로 편지 한 통 써보자고 권함 (오늘 아직 안 보냈을 때만)
+  const [invite, setInvite] = useState<{ stamp: Stamp; isNew: boolean; grown: { before: number; after: number } } | null>(null)
+
+  const scenes: Scene[] = mission
+    ? [
+        ...(needsBefore ? [{ kind: 'before' as const, label: '시작 전 날씨' }] : []),
+        ...mission.guide.map((step) => ({ kind: 'guide' as const, label: step.kind === 'breathe' ? '숨 고르기' : '해보기', step })),
+        { kind: 'reflect', label: '느낀 점' },
+        { kind: 'express', label: '그림' },
+        { kind: 'finish', label: '지금 날씨' },
+      ]
+    : []
+  const cur = scenes[Math.min(scene, scenes.length - 1)]
+
+  // 진행 상태 저장 (앱을 나갔다 와도 이어서)
+  useEffect(() => {
+    if (!mission) return
+    saveGuideProgress({ missionId: mission.id, scene, endAt: timer.endAt, pausedLeft: timer.pausedLeft, reflection })
+  }, [mission, scene, timer, reflection])
+
+  const markDone = useCallback(() => setStepDone(true), [setStepDone])
+
+  if (!mission) return <Navigate to="/missions" replace />
+
+  const go = (n: number) => {
+    setScene(n)
+    setStepDone(false)
+    setTimer({ endAt: null, pausedLeft: null })
+    window.scrollTo(0, 0)
+  }
+  const next = () => {
+    if (cur.kind === 'before' && before) addCheckIn(before, [], '')
+    go(scene + 1)
+  }
+
+
+  const quit = () => {
+    clearGuideProgress()
+    navigate(`/missions/${mission.id}`, { replace: true })
+  }
+
+  const save = async () => {
+    if (!after || saving) return
+    setSaving(true)
+    const photo = drawing
+    const points = getPlant().points
+    const stamp = CATEGORY_META[mission.category].icon as Stamp
+    const isNew = !availableStamps().includes(stamp)
+    const steps: ExperienceStep[] = ['발견하기']
+    if (reflection.trim()) steps.push('돌아보기')
+    if (photo) steps.push('표현하기')
+    steps.push('이어가기')
+    addMissionLog({
+      missionId: mission.id,
+      emotionBefore: getTodayCheckIn()?.emotion ?? before,
+      emotionAfter: after,
+      reflection: reflection.trim(),
+      photo,
+      memo: '',
+      shared: false,
+      steps,
+    })
+    clearGuideProgress()
+    const grown = { before: points, after: getPlant().points }
+    if (sentLetterToday()) return navigate('/', { replace: true, state: { grown } })
+    setInvite({ stamp, isNew, grown })
+    window.scrollTo(0, 0)
+  }
+
+  if (invite) {
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <main className="anim-fade-up flex flex-1 flex-col items-center justify-center gap-8 px-5 pb-6 pt-[max(env(safe-area-inset-top),24px)]">
+          <Speech className="max-w-[90%]">
+            {invite.isNew ? '새 우표 생겼다!\n' : ''}
+            이 우표 붙여서
+            {'\n'}편지 한 통 보내볼래?
+          </Speech>
+          <StampMark stamp={invite.stamp} className="anim-grow size-28 [&>*]:h-16 [&>*]:max-w-20" />
+          <p className="text-center text-[20px] leading-snug text-muted">
+            오늘 네가 듣고 싶었던 말을
+            <br />
+            누군가한테 대신 해주는 거야.
+          </p>
+        </main>
+        <footer className="sticky bottom-0 flex flex-col gap-1 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
+          <Button full onClick={() => navigate(`/mail/write?stamp=${invite.stamp}`, { replace: true, state: { grown: invite.grown } })}>
+            편지 쓰러 가기
+          </Button>
+          <button onClick={() => navigate('/', { replace: true, state: { grown: invite.grown } })} className="min-h-11 text-[18px] text-muted">
+            다음에 할래
+          </button>
+        </footer>
+      </div>
+    )
+  }
+
+  // ---------- 아래 버튼 ----------
+  let primary: { label: string; onClick: () => void; disabled?: boolean } = { label: '다음', onClick: next }
+  let secondary: { label: string; onClick: () => void } | null = null
+  if (cur.kind === 'before') primary = { label: '다음', onClick: next, disabled: !before }
+  if (cur.kind === 'guide') {
+    const s = cur.step
+    if (s.kind === 'breathe') {
+      primary = { label: stepDone ? '다음' : '숨 다 쉬었어', onClick: next }
+    } else if (s.kind === 'timer') {
+      const started = timer.endAt !== null || timer.pausedLeft !== null
+      if (!started) {
+        primary = { label: '시작', onClick: () => setTimer({ endAt: Date.now() + s.seconds * 1000, pausedLeft: null }) }
+        secondary = { label: '타이머 없이 할래', onClick: next }
+      } else primary = { label: stepDone ? '다음' : '다 했어!', onClick: next }
+    } else primary = { label: '다 했어!', onClick: next }
+  }
+  if (cur.kind === 'reflect') {
+    primary = { label: reflection.trim() ? '다음' : '마음속으로만 생각할래', onClick: next }
+  }
+  if (cur.kind === 'express') {
+    const has = !!drawing
+    primary = { label: has ? '다음' : '안 남기고 넘어가기', onClick: next }
+  }
+  if (cur.kind === 'finish') {
+    primary = { label: after ? '적어두고 새 잎 키우기' : '지금 날씨 고르기', onClick: save, disabled: !after || saving }
+  }
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      {/* 머리: 닫기 · 진행 점 · 단계 이름 */}
+      <header className="sticky top-0 z-10 paper px-5 pt-[max(env(safe-area-inset-top),12px)]">
+        <div className="flex min-h-12 items-center gap-3">
+          <button onClick={() => setAskQuit(true)} className="-ml-2 flex size-11 items-center justify-center text-[28px]" aria-label="그만하기">
+            ✕
+          </button>
+          <ol className="flex flex-1 items-center justify-center gap-2" aria-label={`${scene + 1} / ${scenes.length} 장면`}>
+            {scenes.map((_, i) => (
+              <li
+                key={i}
+                className={`rounded-full ${i === scene ? 'h-3 w-6 bg-primary' : i < scene ? 'size-3 bg-text' : 'size-3 border-2 border-cloud'}`}
+              />
+            ))}
+          </ol>
+          <span className="w-9 text-right text-[18px] text-muted">
+            {scene + 1}/{scenes.length}
+          </span>
+        </div>
+        <p className="pb-1 text-[18px] text-muted">
+          {mission.title}
+        </p>
+      </header>
+
+      <main key={scene} className="anim-fade-up flex flex-1 flex-col items-center px-5 pb-4 pt-3">
+        {cur.kind === 'before' && (
+          <>
+            <h1 className="self-start text-[30px] font-bold leading-snug">시작 전, 지금 날씨는?</h1>
+            <p className="mb-6 self-start text-[19px] text-muted">끝나고 한 번 더 물어볼게. 달라졌나 보려고</p>
+            <EmotionPicker value={before} onChange={setBefore} />
+          </>
+        )}
+
+        {cur.kind === 'guide' && (
+          <>
+            <BrandIcon name={CATEGORY_META[mission.category].icon} className="mb-4 h-12 max-w-20 bg-primary" />
+            <h1 className="mb-8 whitespace-pre-line text-center text-[32px] font-bold leading-snug">{cur.step.text}</h1>
+            {cur.step.kind === 'breathe' && <BreathGuide breaths={cur.step.breaths} onFinish={markDone} />}
+            {cur.step.kind === 'timer' && <GuideTimer step={cur.step} value={timer} onChange={setTimer} onFinish={markDone} />}
+            {cur.step.kind === 'do' && <DoStep step={cur.step} />}
+          </>
+        )}
+
+        {cur.kind === 'reflect' && (
+          <label className="flex w-full flex-col">
+            <span className="whitespace-pre-line text-[32px] font-bold leading-snug">{mission.reflect}</span>
+            <textarea
+              autoFocus
+              value={reflection}
+              onChange={(e) => setReflection(e.target.value)}
+              placeholder="떠오르는 대로!"
+              rows={5}
+              maxLength={300}
+              className="ruled mt-4 resize-none bg-transparent text-[22px] outline-none placeholder:text-muted/60"
+            />
+          </label>
+        )}
+
+        {cur.kind === 'express' && (
+          <section className="w-full">
+            <h1 className="mb-3 whitespace-pre-line text-[28px] font-bold leading-snug">{mission.draw ?? '오늘을\n한 칸에 그려봐'}</h1>
+            <SketchPad onChange={setDrawing} />
+          </section>
+        )}
+
+        {cur.kind === 'finish' && (
+          <div className="flex w-full flex-col gap-8">
+            <section>
+              <h1 className="whitespace-pre-line text-[30px] font-bold leading-snug">{'다 했다!\n해보고 난 지금 날씨는?'}</h1>
+              {(getTodayCheckIn()?.emotion ?? before) && (
+                <p className="mt-2 flex items-center gap-1 text-[18px] text-muted">
+                  해보기 전엔 <MoodIcon emotion={(getTodayCheckIn()?.emotion ?? before)!} size="sm" />
+                </p>
+              )}
+              <div className="mt-3">
+                <EmotionPicker value={after} onChange={setAfter} />
+              </div>
+            </section>
+          </div>
+        )}
+      </main>
+
+      <footer className="sticky bottom-0 flex flex-col gap-1 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
+        <Button full onClick={primary.onClick} disabled={primary.disabled}>
+          {primary.label}
+        </Button>
+        <div className="flex min-h-11 items-center justify-between text-[18px]">
+          {scene > 0 ? (
+            <button onClick={() => go(scene - 1)} className="text-muted">
+              ← 이전
+            </button>
+          ) : (
+            <span />
+          )}
+          {secondary && (
+            <button onClick={secondary.onClick} className="text-muted underline underline-offset-4">
+              {secondary.label}
+            </button>
+          )}
+        </div>
+      </footer>
+
+      <ConfirmSheet
+        open={askQuit}
+        title="여기까지만 할래?"
+        body="여기까지 한 것도 충분해. 다음에 다시 하면 돼"
+        cancelLabel="계속할래"
+        confirmLabel="그만할래"
+        onCancel={() => setAskQuit(false)}
+        onConfirm={quit}
+      />
+    </div>
+  )
+}

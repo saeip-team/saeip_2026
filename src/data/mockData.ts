@@ -1,65 +1,194 @@
-import type { Activity, Mission, Post } from './types'
+import type { BrandIconName } from '../components/BrandIcon'
+import type { Activity, Category, Mission, Post } from './types'
 
 // 온보딩·마이에서 고르는 선호 활동
-export const ACTIVITIES: Activity[] = ['식물', '대화', '감각']
+export const ACTIVITIES: Activity[] = ['식물', '산책', '감각', '대화']
+
+// 카테고리 표현: 그린테라피 Nature Icon (잉크)
+export const CATEGORY_META: Record<Category, { icon: BrandIconName; hint: string }> = {
+  식물: { icon: 'water', hint: '돌보고 들여다보기' },
+  산책: { icon: 'cloud', hint: '걸으면서 환기' },
+  감각: { icon: 'sun', hint: '향, 빛, 촉감' },
+  대화: { icon: 'wind', hint: '누군가랑 얘기' },
+}
 
 export const CURRENT_WEEK = 1
 
-// 이번 주 미션 (실제 목록·주차 편성은 그린테라피와 협의 후 교체)
+// 이번 주 미션 — 그린테라피 프로그램(PG)의 "이어가기"를 일상 크기로 줄인 것.
+// guide = 시작 후 한 장면씩 넘기는 안내. 돌아보기·표현하기·날씨는 모든 미션 공통이라 화면에서 자동으로 붙음
+// 실제 목록·주차 편성은 그린테라피와 협의 후 교체. 질문 DB 등 IP 는 넣지 않고 공개된 프로그램 소개 수준만 참고
 export const MISSIONS: Mission[] = [
   {
     id: 'm1',
-    title: '내 식물 사진 찍기',
+    title: '잎 하나 들여다보기',
     category: '식물',
     week: 1,
-    description: '가까이 있는 식물을 천천히 들여다보고 한 장 찍어볼까요? 잎의 색이나 모양 중 눈에 띄는 것 하나를 메모해도 좋아요.',
+    minutes: 5,
+    needsPlant: false,
+    programId: 'PG007',
+    description: '집이든 길가든, 잎 하나 골라서 가까이 들여다보자.\n내 식물 아니어도 돼',
+    prep: '잎 하나',
+    invite: '오늘은 잎 하나 가만히 들여다볼까?',
+    reflect: '그 잎이랑 나랑\n닮은 데가 있다면?',
+    draw: '아까 본 잎,\n생각나는 대로 따라 그려봐',
+    guide: [
+      { kind: 'breathe', text: '잎 보기 전에,\n숨부터', breaths: 2 },
+      {
+        kind: 'timer',
+        text: '잎 하나만 가만히 봐',
+        seconds: 60,
+        cues: ['잎 하나 손바닥에', '색은 몇 가지?', '손끝으로 결 따라가기', '가장자리는 어떤 모양?', '빛에 비춰보면?'],
+      },
+    ],
   },
   {
     id: 'm2',
-    title: '10분 산책하기',
+    title: '10분 초록산책',
     category: '산책',
     week: 1,
-    description: '가벼운 마음으로 10분만 걸어볼까요? 길에서 만난 나무나 풀을 하나 찾아보는 것도 좋아요.',
+    minutes: 10,
+    needsPlant: false,
+    programId: 'PG016',
+    description: '딱 10분만 걷자.\n빨리 안 걸어도 돼',
+    prep: '편한 신발',
+    place: '밖',
+    invite: '오늘은 10분만 같이 걸을까?',
+    reflect: '걷고 나니\n어디가 좀 풀렸지?',
+    draw: '걷다가 찾은\n초록 하나 그려줘',
+    guide: [
+      { kind: 'do', text: '나가기 전에\n이것만', checklist: ['어제랑 달라진 초록 하나 찾기', '발바닥 느낌', '들리는 소리 세 개'] },
+      {
+        kind: 'timer',
+        text: '천천히 걷고 와',
+        seconds: 600,
+        pocket: true,
+        cues: ['천천히 출발', '초록 하나 찾았나?', '발바닥 느낌', '들리는 소리 세 개', '이제 돌아가는 길'],
+      },
+    ],
   },
   {
     id: 'm3',
-    title: '식물 물 주고 돌보기',
+    title: '흙 만져보고 물 주기',
     category: '식물',
     week: 1,
-    description: '흙을 손가락으로 만져보고, 말라 있으면 물을 주어볼까요? 시든 잎이 있다면 정리해 주어도 좋아요.',
+    minutes: 5,
+    needsPlant: true,
+    programId: 'PG003',
+    description: '워크숍에서 데려온 그 식물 돌보기.\n흙이 말랐을 때만 물 주면 돼',
+    prep: '내 식물, 물',
+    invite: '오늘은 {plant} 흙 한번 만져볼까?',
+    reflect: '식물한테 해준 거 중에\n나한테도 필요한 건?',
+    draw: '오늘 내 식물 얼굴\n그려줘',
+    guide: [
+      { kind: 'breathe', text: '식물 앞에서\n숨 한 번', breaths: 1 },
+      { kind: 'do', text: '손가락 한 마디만큼\n흙에 쏙', checklist: ['말랐으면 화분 밑으로 나올 때까지 물', '축축하면 오늘은 물 패스', '시든 잎 있으면 살살 정리', '새 잎 났나 찾아보기'] },
+    ],
   },
   {
     id: 'm4',
-    title: '압화 만들기',
+    title: '오늘의 순간 간직하기',
     category: '감각',
     week: 1,
-    description: '마음에 드는 꽃잎이나 잎을 책 사이에 끼워볼까요? 며칠 뒤 어떻게 변했는지 확인해 보아요.',
+    minutes: 10,
+    needsPlant: false,
+    programId: 'PG005',
+    description: '눈에 띈 꽃잎 하나 주워서 책 사이에 끼워두자.\n며칠 뒤에 열어보는 거야',
+    prep: '두꺼운 책',
+    place: '산책길',
+    invite: '오늘 마음에 든 꽃잎 하나 간직해볼까?',
+    reflect: '오늘 간직하고 싶은 순간은\n언제였지?',
+    draw: '주운 꽃잎 모양\n따라 그려봐',
+    guide: [
+      { kind: 'do', text: '마음이 머문\n꽃잎 하나 줍기', checklist: ['떨어진 거 위주로', '모양 마음에 드는 걸로', '왜 이게 눈에 띄었는지 생각해보기'] },
+      { kind: 'do', text: '책 사이에 끼우기', checklist: ['종이 한 장 덧대기', '책 덮고 무거운 거 올리기', '며칠 뒤에 열어볼 날 정하기'] },
+    ],
   },
   {
     id: 'm5',
     title: '햇빛 5분 쬐기',
     category: '감각',
     week: 1,
-    description: '창가나 밖에서 5분 동안 햇빛을 느껴볼까요? 따뜻함이 어디에 닿는지 가만히 느껴보아요.',
+    minutes: 5,
+    needsPlant: false,
+    programId: 'PG022',
+    description: '창가든 밖이든 5분만.\n아무것도 안 해도 돼',
+    place: '햇빛 드는 창가',
+    invite: '오늘은 햇빛을 5분만 쬐어볼까?',
+    reflect: '지금 나한테 필요한 쉼은\n어떤 모양?',
+    draw: '햇빛이 닿았던 곳에\n동그라미 쳐봐',
+    guide: [
+      { kind: 'breathe', text: '햇빛 쪽으로 앉아서,\n숨 세 번', breaths: 3 },
+      {
+        kind: 'timer',
+        text: '그냥 가만히 있어봐',
+        seconds: 300,
+        eyesClosed: true,
+        cues: ['눈 감기', '얼굴에 닿는 따뜻함', '어깨 힘 빼기', '숨은 천천히', '딴생각 나면 그냥 두기', '거의 다 왔어'],
+      },
+    ],
   },
   {
     id: 'm6',
+    title: '향으로 마음 환기하기',
+    category: '감각',
+    week: 1,
+    minutes: 3,
+    needsPlant: false,
+    programId: 'PG001',
+    description: '허브, 차, 귤껍질…\n향 나는 거 하나 골라서 천천히 맡아보자',
+    prep: '향 나는 것',
+    invite: '오늘은 좋아하는 향 하나 맡아볼까?',
+    reflect: '향 맡고 나서\n마음이 어디로 갔지?',
+    draw: '그 향을\n색이나 선으로 그린다면?',
+    guide: [
+      {
+        kind: 'timer',
+        text: '향을 느껴봐',
+        seconds: 90,
+        cues: ['첫 숨, 무슨 향이야?', '둘째 숨, 달라졌어?', '셋째 숨, 떠오르는 거 있어?'],
+      },
+    ],
+  },
+  {
+    id: 'm7',
     title: '식물 이야기 나누기',
     category: '대화',
     week: 1,
-    description: '가족이나 친구에게 요즘 키우는 식물이나 좋아하는 꽃 이야기를 한 가지 해볼까요?',
+    minutes: 10,
+    needsPlant: false,
+    programId: 'PG006',
+    description: '좋아하는 식물이나 꽃, 누구한테 한 번 물어보자.\n문자도 괜찮아',
+    prep: '얘기할 사람',
+    invite: '오늘은 누구랑 식물 얘기 해볼까?',
+    reflect: '얘기하면서\n어떤 마음이 들었지?',
+    draw: '그 사람이 좋아한다던\n식물 그려봐',
+    guide: [
+      { kind: 'do', text: '딱 한 명한테\n물어보기', copyText: '갑자기 궁금해서! 요즘 좋아하는 식물이나 꽃 있어? 🌱', checklist: ['답 오면 왜 좋은지도 물어보기'] },
+    ],
   },
 ]
 
-// 다른 참여자의 가짜 게시글 (커뮤니티 피드 채우기용)
+// 주간 마음 돌아보기 — GT 공통 핵심성과 "마음상태" 4문항 (01.gt_참여자변화 측정도구 · 03_참여자설문문항)
+// 매월 1일부터 그달에 한 번 같은 문항을 반복해 첫 응답(사전)과 이후 응답(사후)을 비교
+export const WEEKLY_ITEMS: { id: string; area: string; text: string }[] = [
+  { id: 'GT-C01', area: '편안함', text: '지금 내 마음이 비교적 편안하다.' },
+  { id: 'GT-C02', area: '긴장', text: '지금 내 마음과 몸의 긴장이 조금 풀려 있다.' },
+  { id: 'GT-C03', area: '여유', text: '지금 잠시 멈추어 쉴 수 있는 여유가 있다.' },
+  { id: 'GT-C04', area: '현재 집중', text: '지금 이 순간에 집중할 수 있다.' },
+]
+
+export const LIKERT_LABELS = ['전혀', '별로', '보통', '조금', '완전']
+
+// 다른 참여자의 가짜 게시글 (나눔 피드 채우기용)
 export const MOCK_POSTS: Omit<Post, 'empathizedByMe'>[] = [
   {
     id: 'p-mock-1',
     missionLogId: null,
     author: '초록이',
-    missionTitle: '식물 물 주고 돌보기',
+    missionTitle: '흙 만져보고 물 주기',
+    category: '식물',
     emotionAfter: 4,
-    memo: '새 잎이 하나 올라와 있었어요.',
+    memo: '새 잎 하나 올라와 있었음!!',
     photo: null,
     createdAt: '2026-09-28T09:10:00+09:00',
     empathyCount: 5,
@@ -68,9 +197,10 @@ export const MOCK_POSTS: Omit<Post, 'empathizedByMe'>[] = [
     id: 'p-mock-2',
     missionLogId: null,
     author: '느린걸음',
-    missionTitle: '10분 산책하기',
+    missionTitle: '10분 초록산책',
+    category: '산책',
     emotionAfter: 3,
-    memo: '비가 그친 뒤라 흙냄새가 좋았어요.',
+    memo: '비 그친 뒤라 흙냄새 좋았음',
     photo: null,
     createdAt: '2026-09-27T18:40:00+09:00',
     empathyCount: 3,
@@ -80,10 +210,22 @@ export const MOCK_POSTS: Omit<Post, 'empathizedByMe'>[] = [
     missionLogId: null,
     author: '해바라기',
     missionTitle: '햇빛 5분 쬐기',
+    category: '감각',
     emotionAfter: 5,
-    memo: '오랜만에 창문을 열었어요.',
+    memo: '오랜만에 창문 열었다',
     photo: null,
     createdAt: '2026-09-26T12:05:00+09:00',
     empathyCount: 8,
   },
 ]
+
+// 우체통 프로토타입: 누군가 "오늘 듣고 싶었던 말"을 대신 보낸 바람 편지 (하루 한 통씩 도착). 실제로는 서버가 날씨 비슷한 사람끼리 매칭
+export const MOCK_LETTERS: { text: string; stamp: import('./types').Stamp; weather: import('./types').Emotion }[] = [
+  { text: '오늘 하루 버틴 것만으로도 진짜 잘한 거야. 내일은 조금 더 가벼웠으면.', stamp: 'sun', weather: 2 },
+  { text: '창문 열고 바람 한 번 맞아봐. 나는 그게 꽤 도움이 됐어.', stamp: 'wind', weather: 3 },
+  { text: '천천히 자라도 괜찮대. 우리 둘 다 아직 새싹이잖아.', stamp: 'sprout', weather: 3 },
+  { text: '나도 요즘 좀 지쳤어. 그래도 오늘 물 한 컵은 마셨다! 너도 한 컵 마셔.', stamp: 'water', weather: 1 },
+  { text: '흐린 날엔 흐린 대로. 오늘 뭐 하나라도 맛있는 거 먹어.', stamp: 'cloud', weather: 2 },
+  { text: '오늘 너처럼 흐린 사람이 여기 있어. 너 혼자 아니야.', stamp: 'flower', weather: 2 },
+]
+
