@@ -4,25 +4,196 @@
 /* tokens.css 의 변수를 Tailwind 클래스 이름으로 연결 (값은 tokens.css 에서만 수정) */
 @theme inline {
   --color-primary: var(--app-primary);
-  --color-primary-soft: var(--app-primary-soft);
   --color-on-primary: var(--app-on-primary);
-  --color-accent: var(--app-accent);
+  --color-sun: var(--app-sun);
+  --color-sun-ink: #e9b937; /* 노란 햇빛을 종이 위 크레파스로 그릴 때 (형광 노랑은 흰 종이에서 안 보여서 진하게) */
+  --color-soil: var(--app-soil);
+  --color-cloud: var(--app-cloud);
   --color-bg: var(--app-bg);
-  --color-surface: var(--app-surface);
   --color-text: var(--app-text);
   --color-muted: var(--app-text-muted);
   --color-line: var(--app-border);
   --color-danger: var(--app-danger);
-  --radius-card: var(--app-radius-card);
-  --radius-button: var(--app-radius-button);
-  --radius-pill: var(--app-radius-pill);
   --font-sans: var(--app-font);
 }
 
 html,
 body {
-  background: var(--app-bg);
+  background-color: var(--app-bg);
   color: var(--app-text);
   font-family: var(--app-font);
+  font-size: 20px;
+  line-height: 1.45;
   overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+  word-break: keep-all;
+}
+
+:focus-visible {
+  outline: 2px dashed var(--app-text);
+  outline-offset: 3px;
+}
+/* 글 쓰는 칸은 커서만 (점선 상자 없이). 버튼, 링크는 키보드 사용자를 위해 위 점선 유지 */
+textarea:focus-visible,
+input:not([type='checkbox'], [type='radio']):focus-visible {
+  outline: none;
+}
+
+/* 손글씨 가독성: 얇은 획이 흐려 보이지 않게 기본 굵기를 살짝 올리고 자간을 좁힘 */
+p, span, li, dd, dt, label, input, textarea { font-weight: 400; -webkit-font-smoothing: antialiased; }
+body { letter-spacing: -0.01em; }
+/* 제목, 말풍선은 줄 길이를 고르게 (한 글자만 다음 줄로 떨어지지 않게). 의미 단위 줄바꿈은 문구에 \n 으로 직접 넣음 */
+h1, h2, .whitespace-pre-line { text-wrap: balance; }
+
+/* ---------- 일기장 종이 ----------
+   종이 결(노이즈) + 옅은 공책 줄. 화면에 고정해서 위에 겹치는 머리·바닥 띠와 이음새가 안 보이게 */
+.paper,
+body {
+  background-color: var(--app-bg);
+  background-image:
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.31 0 0 0 0 0.22 0 0 0 0.11 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
+    repeating-linear-gradient(transparent 0 37px, rgba(96, 128, 160, 0.13) 37px 38px);
+  background-attachment: fixed;
+}
+
+/* 그림일기 그림 칸: 줄 없는 무지 종이 (흰색과 베이지 사이, 종이 결만). 오늘 화면 위쪽 */
+.paper-plain {
+  background-color: #fbf7ee;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.31 0 0 0 0 0.22 0 0 0 0.13 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+/* ---------- 손그림 선 ---------- */
+
+/* 펜으로 그린 네모. 채우기·선 색은 --sketch-fill / --sketch-line 으로 */
+.sketch {
+  position: relative;
+  isolation: isolate;
+}
+.sketch::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: var(--sketch-w, 2px) solid var(--sketch-line, var(--app-text));
+  background: var(--sketch-fill, transparent);
+  border-radius: 16px 7px 14px 6px / 7px 14px 6px 16px;
+  filter: url(#wobble);
+  pointer-events: none;
+}
+.sketch-alt::before {
+  border-radius: 7px 15px 6px 13px / 13px 6px 15px 7px;
+}
+
+/* 형광펜 밑줄 */
+.marker {
+  background: linear-gradient(transparent 55%, var(--app-sun) 55%, var(--app-sun) 92%, transparent 92%);
+  padding: 0 0.12em;
+}
+
+/* 연초록 형광펜: 미션 한 날 (오늘의 이번 주, 기록 달력). 탭 동그라미와 같은 브랜드 초록을 옅게 */
+.marker-leaf {
+  --leaf: color-mix(in srgb, var(--app-primary) 22%, transparent);
+  background: linear-gradient(transparent 50%, var(--leaf) 50%, var(--leaf) 92%, transparent 92%);
+  padding: 0 0.15em;
+}
+
+/* 공책 줄 */
+.ruled {
+  background-image: repeating-linear-gradient(transparent 0 33px, var(--app-border) 33px 34px);
+  line-height: 34px;
+}
+
+/* 채워 넣는 빈칸 */
+.blank {
+  border: 0;
+  border-bottom: 2px dashed color-mix(in srgb, var(--app-text) 45%, transparent);
+  background: transparent;
+  border-radius: 0;
+  outline: none;
+}
+.blank:focus {
+  border-bottom-color: var(--app-text);
+  border-bottom-style: solid;
+}
+
+/* ---------- 움직임 ---------- */
+@keyframes grow-in {
+  0% { transform: scale(0.6) translateY(12px); opacity: 0; }
+  60% { transform: scale(1.08) translateY(-4px); opacity: 1; }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes wiggle {
+  0%, 100% { transform: rotate(-2.5deg); }
+  50% { transform: rotate(2.5deg); }
+}
+@keyframes fade-up {
+  from { transform: translateY(6px); opacity: 0; }
+  to { transform: translateY(0); opacity: 1; }
+}
+@keyframes draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+.anim-grow { animation: grow-in 700ms cubic-bezier(.2,.8,.3,1.2) both; }
+.anim-wiggle { animation: wiggle 3.2s ease-in-out infinite; transform-origin: 50% 100%; }
+.anim-fade-up { animation: fade-up 350ms ease-out both; }
+.anim-draw { stroke-dasharray: 1; animation: draw 380ms ease-out both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-grow, .anim-wiggle, .anim-fade-up, .anim-draw { animation: none; }
+}
+
+/* 새 편지가 오면: 바람 줄이 스쳐 지나가고 새 잎이 크게 흔들림 */
+@keyframes gust {
+  0% { transform: translateX(-36px); opacity: 0; stroke-dashoffset: 1; }
+  15% { opacity: 1; }
+  55% { stroke-dashoffset: 0; }
+  100% { transform: translateX(70px); opacity: 0; stroke-dashoffset: 0; }
+}
+.anim-gust { stroke-dasharray: 1; animation: gust 2.6s ease-in-out var(--d, 0ms) infinite both; }
+@keyframes sway {
+  0%, 100% { transform: rotate(-8deg); }
+  50% { transform: rotate(6deg) skewX(-3deg); }
+}
+.anim-sway { animation: sway 1.3s ease-in-out infinite; transform-origin: 50% 100%; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-gust, .anim-sway { animation: none; }
+}
+
+/* 새 편지 봉투가 둥실둥실 */
+@keyframes bob {
+  0%, 100% { transform: translateY(0) rotate(-3deg); }
+  50% { transform: translateY(-6px) rotate(3deg); }
+}
+.anim-bob { animation: bob 2.4s ease-in-out infinite; }
+/* 편지 읽기: 봉투에서 막 꺼낸 듯 아래서 올라옴 */
+@keyframes letter-rise {
+  from { transform: translateY(48px) scale(0.94); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.anim-letter-rise { animation: letter-rise 480ms cubic-bezier(.2,.8,.2,1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .anim-bob, .anim-letter-rise { animation: none; }
+}
+
+/* ---------- 첫 화면: 저절로 그려지는 새싹 ---------- */
+/* 한 획씩 순서대로 그려짐. --d(지연), --t(걸리는 시간)를 획마다 줌 */
+.doodle-line {
+  stroke-dasharray: 1;
+  animation: draw var(--t, 500ms) cubic-bezier(.55, 0, .25, 1) var(--d, 0ms) both;
+}
+/* 글씨는 왼쪽부터 써지듯 드러남 */
+@keyframes write-in {
+  from { clip-path: inset(0 100% 0 0); }
+  to { clip-path: inset(0 -10% 0 0); }
+}
+.anim-write { animation: write-in 650ms cubic-bezier(.4, 0, .2, 1) var(--d, 0ms) both; }
+@keyframes appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+.anim-appear { animation: appear 500ms ease-out var(--d, 0ms) both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .doodle-line, .anim-write, .anim-appear { animation: none; }
 }

@@ -1,58 +1,227 @@
-// TODO(디자인): 식물 성장 일러스트·애니메이션, 성장 축하 연출(현재는 텍스트 배너)
-// TODO(개발): 게임 요소(보상·배지 등), 오늘의 추천 미션 미리보기
+// 오늘: 그림일기 한 장 — 큰 날짜 + 날씨 칸 → 새 잎의 말풍선 → 오늘 할 돌봄 하나 → 이번 주 스티커
+// 말풍선이 안내를 대신함: 날씨 적기 전엔 "날씨부터 알려줄래?", 적고 나면 그 날씨에 맞게, 일주일 되면 돌아보기
+// 레퍼런스: grug(빈칸·손글씨), Bears Gratitude(큰 날짜·스티커 보상), 하루콩(탭 몇 번, 아이콘 달력)
+import { useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
-import Button from '../components/Button'
-import Card from '../components/Card'
-import PlantView from '../components/PlantView'
-import { emotionEmoji } from '../data/emotions'
-import { stageFromPoints } from '../data/plant'
-import { getPlant, getTodayCheckIn, getUser } from '../data/store'
+import BrandIcon from '../components/BrandIcon'
+import MissionCard from '../components/MissionCard'
+import PlantFace from '../components/PlantFace'
+import WindGusts from '../components/WindGusts'
+import MoodIcon from '../components/MoodIcon'
+import Speech from '../components/Speech'
+import { emotionMeta } from '../data/emotions'
+import { STAGE_ICON, STAGE_THRESHOLDS, pointsToNextStage, stageFromPoints } from '../data/plant'
+import {
+  daysSinceLastVisit,
+  getGuideProgress,
+  getMission,
+  getPlant,
+  getTodayCheckIn,
+  isReflectionDue,
+  listCheckIns,
+  listMissionLogs,
+  listReflections,
+  recommendMissions,
+  sentLetterToday,
+  unreadLetter,
+  thisWeekKeys,
+  todayKey,
+} from '../data/store'
+import { PAT_LINES, homeSays, untilNext } from '../data/voice'
 
-interface GrowState {
+interface HomeState {
   grown?: { before: number; after: number }
+  toast?: string
 }
 
+const DAY = ['월', '화', '수', '목', '금', '토', '일']
+
 export default function Home() {
-  const user = getUser()
+  const [pat, setPat] = useState<(typeof PAT_LINES)[number] | null>(null)
+  const [patCount, setPatCount] = useState(0)
   const plant = getPlant()
   const todayCheckIn = getTodayCheckIn()
-  const grown = (useLocation().state as GrowState | null)?.grown
-  const stageChanged = grown && stageFromPoints(grown.before) !== stageFromPoints(grown.after)
+  const state = useLocation().state as HomeState | null
+  const grown = state?.grown
+  const grewTo = grown && stageFromPoints(grown.before) !== stageFromPoints(grown.after) ? stageFromPoints(grown.after) : null
+  const { top } = recommendMissions()
+  const today = todayKey()
+  const logs = listMissionLogs()
+  const doneToday = logs.filter((l) => todayKey(new Date(l.completedAt)) === today)
+  const afterMood = doneToday.length ? doneToday[doneToday.length - 1].emotionAfter : null
+  const mood = afterMood ?? todayCheckIn?.emotion ?? null
+
+  const week = thisWeekKeys()
+  const checked = new Map(listCheckIns().map((c) => [c.date, c.emotion] as const))
+  const missionByDay = new Map(logs.map((l) => [todayKey(new Date(l.completedAt)), l.missionId] as const))
+  const now = new Date()
+  const inProgress = getGuideProgress()
+  const inProgressMission = inProgress ? getMission(inProgress.missionId) : undefined
+  const left = pointsToNextStage(plant.points)
+  const nextStage = STAGE_THRESHOLDS[STAGE_THRESHOLDS.findIndex((t) => t.stage === plant.stage) + 1]?.stage
+
+  const say =
+    state?.toast && !grown
+      ? { text: state.toast }
+      : homeSays({
+          date: today,
+          mood,
+          checkedIn: !!todayCheckIn,
+          doneToday: doneToday.length > 0,
+          grewTo,
+          grewToday: !!grown && grown.after > grown.before && !grewTo,
+          away: daysSinceLastVisit(),
+          reflectionDue: isReflectionDue(),
+          firstReflection: listReflections().length === 0,
+          newLetter: !!unreadLetter(),
+          sentLetterToday: sentLetterToday(),
+        })
+
+  // 바람이 편지를 데려온 날: 바람 줄이 스치고 새 잎이 흔들림 + 우체통 바로 가기
+  const windy = say.to === '/mail' && !pat
 
   return (
-    <div className="flex flex-col gap-4 p-4">
-      <h1 className="pt-2 text-xl font-bold">{user?.nickname}님의 식물</h1>
+    <div className="flex flex-col pb-10">
+      <div className="px-5 pt-[max(env(safe-area-inset-top),16px)]">
+        {/* 그림일기 머리: 큰 날짜 · 날씨 칸 */}
+        <header className="flex items-stretch gap-3 pt-2">
+          <div className="sketch flex flex-1 items-center gap-3 px-4 py-2">
+            <span className="text-[56px] leading-none">{now.getDate()}</span>
+            <span className="text-[21px] leading-tight">
+              {now.getMonth() + 1}월
+              <br />
+              {now.toLocaleDateString('ko-KR', { weekday: 'long' })}
+            </span>
+          </div>
+          <Link
+            to="/checkin"
+            className="sketch sketch-alt flex w-24 flex-col items-center justify-center gap-0.5 py-2"
+            aria-label={todayCheckIn ? `오늘 날씨 ${emotionMeta(todayCheckIn.emotion).weather}, 다시 적기` : '오늘 마음 날씨 적기'}
+          >
+            <span className="text-[17px] text-muted">날씨</span>
+            {todayCheckIn ? <MoodIcon emotion={afterMood ?? todayCheckIn.emotion} /> : <span className="h-9 w-12 border-b-2 border-dashed border-text/40" />}
+          </Link>
+        </header>
 
-      {grown && (
-        <div className="rounded-card bg-accent/30 p-3 text-center font-semibold">
-          {stageChanged ? `식물이 자랐어요! 이제 "${stageFromPoints(grown.after)}" 단계예요 🎉` : '식물이 자랐어요! 포인트 +1'}
-        </div>
-      )}
-
-      <PlantView points={plant.points} />
-
-      <Card className="flex flex-col gap-3">
-        {todayCheckIn ? (
-          <>
-            <div className="text-sm text-muted">오늘의 상태 확인 완료</div>
-            <div className="text-base">
-              {emotionEmoji(todayCheckIn.emotion)} {todayCheckIn.memo || '메모 없음'}
-            </div>
-            <Link to="/missions">
-              <Button full variant="secondary">
-                이번 주 미션 보러 가기
-              </Button>
+        {/* 새 잎의 말풍선 + 쓰다듬기 (정서적 교류) */}
+        <section className="mt-8 flex flex-col items-center">
+          {pat ? (
+            <Speech key={pat.text} className="anim-fade-up max-w-[86%]">
+              {pat.text}
+            </Speech>
+          ) : windy ? (
+            <Link to="/mail" className="max-w-[86%]">
+              <Speech className="[&_.sketch]:[--sketch-line:var(--app-primary)]">
+                {say.text}
+                <span className="mt-1 flex items-center justify-center gap-1 font-bold text-primary underline underline-offset-4">
+                  <MailboxIcon />
+                  우체통 열어볼래?
+                </span>
+              </Speech>
             </Link>
-          </>
-        ) : (
-          <>
-            <div className="text-base">오늘 마음은 어떤가요?</div>
-            <Link to="/checkin">
-              <Button full>오늘의 상태 확인하기</Button>
+          ) : say.to ? (
+            <Link to={say.to} className="max-w-[86%]">
+              <Speech className="[&_.sketch]:[--sketch-line:var(--app-primary)]">{say.text}</Speech>
             </Link>
-          </>
-        )}
-      </Card>
+          ) : (
+            <Speech className="max-w-[86%]">{say.text}</Speech>
+          )}
+          <button
+            onClick={() => {
+              setPat(PAT_LINES[patCount % PAT_LINES.length])
+              setPatCount((n) => n + 1)
+            }}
+            className="relative mt-5 flex w-full flex-col items-center"
+            aria-label="새 잎 쓰다듬기"
+          >
+            {windy && (
+              <span className="pointer-events-none absolute inset-0 overflow-hidden">
+                <WindGusts className="absolute left-0 top-1 w-full text-soil" />
+              </span>
+            )}
+            <span
+              key={`${plant.stage}-${patCount}`}
+              className={`relative inline-flex ${plant.stage === '새싹' ? 'w-[46%]' : 'h-36'} max-w-[46%] ${grown || patCount ? 'anim-grow' : windy ? 'anim-sway' : 'anim-wiggle'}`}
+            >
+              <BrandIcon name={STAGE_ICON[plant.stage]} className={`${plant.stage === '새싹' ? 'w-full' : 'h-full'} max-w-full bg-primary`} />
+              {/* 쓰다듬으면 말에 따라 표정이 바뀜 */}
+              {pat && <PlantFace stage={plant.stage} face={pat.face} />}
+            </span>
+          </button>
+          <svg aria-hidden viewBox="0 0 300 14" className="-mt-1 h-3.5 w-56 text-soil">
+            <path d="M2 8c30-5 55 3 85-1s50-4 80 0 60 4 85-2 30 1 46 1" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" />
+          </svg>
+          <Link to="/me" className="mt-1 text-[18px] text-muted">
+            {untilNext(left, nextStage)}
+          </Link>
+        </section>
+      </div>
+      <div className="flex flex-col px-5">
+        {/* 오늘의 미션 */}
+        <section className="mt-10">
+          {inProgressMission ? (
+            <>
+              <p className="text-[20px] text-muted">이어서 하기</p>
+              <MissionCard mission={inProgressMission} to={`/missions/${inProgressMission.id}/go`} />
+            </>
+          ) : doneToday.length > 0 ? (
+            <>
+              <p className="text-[20px] text-muted">오늘 한 미션</p>
+              {doneToday.map((l) => {
+                const m = getMission(l.missionId)
+                return m ? <MissionCard key={l.id} mission={m} /> : null
+              })}
+              <Link to="/missions" className="mt-1 inline-block text-[19px] text-muted underline underline-offset-4">
+                하나 더 해볼까?
+              </Link>
+            </>
+          ) : (
+            top && (
+              <>
+                <p className="text-[20px] text-muted">오늘의 미션</p>
+                <MissionCard mission={top.mission} />
+              </>
+            )
+          )}
+        </section>
+
+        {/* 이번 주: 날씨 적은 날엔 날씨, 미션 한 날엔 연초록 형광펜, 오늘은 진하게 (기록 달력과 같은 표기) */}
+        <section className="mt-8">
+          <p className="text-[20px] text-muted">이번 주</p>
+          <ol className="mt-2 grid grid-cols-7">
+            {week.map((d, i) => {
+              const m = checked.get(d)
+              const mission = missionByDay.get(d)
+              const mm = mission ? getMission(mission) : undefined
+              return (
+                <li key={d} className="relative flex flex-col items-center gap-1">
+                  <span className={`flex size-11 items-center justify-center ${d === today && !m ? 'sketch' : ''}`}>
+                    {m ? <BrandIcon name={emotionMeta(m).icon} className="h-6 max-w-9 bg-text" /> : <span className="size-1.5 rounded-full bg-cloud" />}
+                  </span>
+                  <span
+                    className={`text-[18px] ${mm ? 'marker-leaf' : ''} ${d === today ? 'font-bold text-text' : mm ? 'text-text' : 'text-muted'}`}
+                    aria-label={mm ? `${DAY[i]}, ${mm.title} 했어` : undefined}
+                  >
+                    {DAY[i]}
+                  </span>
+                </li>
+              )
+            })}
+          </ol>
+        </section>
+      </div>
     </div>
+  )
+}
+
+/** 우체통 (탭 아이콘과 같은 손그림). 새 편지 말풍선 안에 */
+function MailboxIcon() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'url(#wobble)' }} aria-hidden>
+      <path d="M4.5 10.5c0-3 2.4-5.4 5.4-5.4h4.4c2.9 0 5.2 2.4 5.2 5.3v8.3c-5 .3-10 .3-15 0z" />
+      <path d="M9.8 5.2c2.6.1 4.6 2.4 4.5 5.2v8.4M12 4.9V2.8h3.2" />
+      <path d="M7 11.3h4.5" />
+      <path d="M12 19v2.6" />
+    </svg>
   )
 }
