@@ -60,11 +60,17 @@ export default function Onboarding() {
           <br />
           대충 그려두면 끝이야.
         </p>
-        <ol className="mt-auto flex items-end justify-between pb-2" aria-label="성장 단계">
-          {STAGE_THRESHOLDS.map((t) => (
+        {/* 성장 단계: 지금은 씨앗(초록), 나머지는 앞으로 자랄 모습(흐리게). 왜 있는지 한 줄로 */}
+        <p className="mt-auto text-[19px] font-bold">
+          돌본 날이 쌓이면
+          <br />
+          씨앗이 이렇게 자라.
+        </p>
+        <ol className="mt-3 flex items-end justify-between pb-2" aria-label="성장 단계: 지금은 씨앗, 돌본 날이 쌓이면 새싹, 꽃, 나무, 열매로 자람">
+          {STAGE_THRESHOLDS.map((t, i) => (
             <li key={t.stage} className="flex flex-col items-center gap-1">
-              <BrandIcon name={STAGE_ICON[t.stage]} className="h-12 w-14 max-w-none bg-primary" />
-              <span className="text-[18px] text-muted">{t.stage}</span>
+              <BrandIcon name={STAGE_ICON[t.stage]} className={`h-12 w-14 max-w-none ${i === 0 ? 'bg-primary anim-wiggle' : 'bg-cloud'}`} />
+              <span className={`text-[18px] ${i === 0 ? 'font-bold text-primary' : 'text-muted'}`}>{i === 0 ? '지금' : t.stage}</span>
             </li>
           ))}
         </ol>
