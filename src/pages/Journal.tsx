@@ -186,7 +186,7 @@ function DiaryPage({
               {m && <Sticker name={CATEGORY_META[m.category].icon} seed={l.id} className="h-6" />}
               {m?.title ?? '활동'}
             </p>
-            {/* 해보기 전 날씨 → 해본 뒤 날씨: 한 줄 따로, 날씨 이름까지. 개었으면 "개었어!", 흐려졌으면 "흐려졌어" */}
+            {/* 해보기 전 날씨 → 해본 뒤 날씨: 미션 이름 아래 작게 */}
             <WeatherChange before={l.emotionBefore} after={l.emotionAfter} />
             {l.reflection && (
               <p className="ruled text-[20px]">
@@ -250,34 +250,17 @@ function DiaryPage({
 }
 
 
-/** 날씨 아이콘 + 이름 (미션 전후 한 줄에 씀) */
-function WeatherStamp({ e, strong = false }: { e: Emotion; strong?: boolean }) {
-  return (
-    <span className="flex flex-col items-center gap-0.5">
-      <MoodIcon emotion={e} />
-      <span className={`text-[16px] leading-none ${strong ? 'font-bold text-text' : 'text-muted'}`}>{emotionMeta(e).weather}</span>
-    </span>
-  )
-}
-
-/** 미션 전후 날씨 한 줄: [전 날씨] ↷ [후 날씨] 개었어! */
+/** 미션 전후 날씨: 작게 [전] → [후] (같으면 하나만) */
 function WeatherChange({ before, after }: { before: Emotion | null; after: Emotion }) {
-  const changed = before !== null && before !== after
   return (
-    <div className="mt-2 flex items-end gap-3 pl-8">
-      {changed ? (
+    <div className="mt-1 flex items-center gap-1.5 pl-8" aria-label={before && before !== after ? `${emotionMeta(before).weather}에서 ${emotionMeta(after).weather}로` : emotionMeta(after).weather}>
+      {before && before !== after && (
         <>
-          <WeatherStamp e={before!} />
+          <MoodIcon emotion={before} size="sm" />
           <HopArrow />
-          <WeatherStamp e={after} strong />
-          <span className={`mb-1 text-[18px] ${after > before! ? 'font-bold text-primary' : 'text-muted'}`}>{after > before! ? '개었어!' : '흐려졌어'}</span>
-        </>
-      ) : (
-        <>
-          <WeatherStamp e={after} />
-          {before !== null && <span className="mb-1 text-[18px] text-muted">그대로</span>}
         </>
       )}
+      <MoodIcon emotion={after} size="sm" />
     </div>
   )
 }
@@ -285,7 +268,7 @@ function WeatherChange({ before, after }: { before: Emotion | null; after: Emoti
 /** 해보기 전 날씨에서 해본 뒤 날씨로 폴짝 넘어가는 손그림 화살표 */
 function HopArrow() {
   return (
-    <svg viewBox="0 0 30 20" className="mb-4 h-6 w-10 text-primary" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-label="에서" style={{ filter: 'url(#wobble)' }}>
+    <svg viewBox="0 0 30 20" className="h-4 w-6 text-primary" fill="none" stroke="currentColor" strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" aria-label="에서" style={{ filter: 'url(#wobble)' }}>
       <path d="M3 16C7 4 19 2 26 12" />
       <path d="M20.5 11.5l5.8 1.2 1-5.6" />
     </svg>

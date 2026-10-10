@@ -7,7 +7,8 @@ export type { BrandIconName }
 
 interface Props {
   name: BrandIconName
-  /** 크기·색: 예) "h-16 bg-primary" — 색은 bg-* 로 준다 */
+  /** 크기·색: 예) "h-16 bg-primary" — 색은 bg-* 로 준다
+   *  max-w 를 안 주면 '부모의 85%'가 붙음. 부모가 내용 크기(inline-flex 등)면 Safari 에서 0으로 사라지니 그땐 max-w-none */
   className?: string
   label?: string
 }

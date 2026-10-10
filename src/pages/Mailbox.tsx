@@ -58,7 +58,7 @@ export default function Mailbox() {
                 <Speech className="[&_.sketch]:[--sketch-line:var(--app-primary)]">{say}</Speech>
               </button>
               <button onClick={() => openLetter(unread.id)} aria-label="새 편지 열기" className="relative mt-5 flex items-end">
-                <BrandIcon name="wind" className="anim-wiggle -mr-4 mb-6 w-28 bg-primary" />
+                <BrandIcon name="wind" className="anim-wiggle -mr-4 mb-6 w-28 max-w-none bg-primary" />
                 <span className={`block ${opening ? '' : 'anim-bob'}`}>
                   <Envelope open={opening} className="w-28" />
                 </span>
@@ -70,7 +70,7 @@ export default function Mailbox() {
                 <Speech className="[&_.sketch]:[--sketch-line:var(--app-primary)]">{say}</Speech>
               </Link>
               <span className="anim-drift mt-5 inline-flex">
-                <BrandIcon name="wind" className="anim-breathe w-40 bg-primary" label="바람 우체부" />
+                <BrandIcon name="wind" className="anim-breathe w-40 max-w-none bg-primary" label="바람 우체부" />
               </span>
             </>
           )}
