@@ -97,7 +97,7 @@ export default function Onboarding() {
         <span className="text-[18px] text-muted">{step} / 3</span>
       </div>
 
-      <div key={step} className="anim-fade-up flex flex-1 flex-col pt-6">
+      <div key={step} className="anim-fade-up flex flex-1 flex-col pb-8 pt-6">
         {step === 1 && (
           <>
             <h1 className="text-[32px] font-bold leading-tight">내 이름은</h1>
@@ -190,9 +190,12 @@ export default function Onboarding() {
         )}
       </div>
 
-      <Button full disabled={!canNext} onClick={() => (step < STEPS - 1 ? setStep(step + 1) : submit())}>
-        {step < STEPS - 1 ? '다음' : '첫 장 펴기'}
-      </Button>
+      {/* 내용이 길어져도(식물 종류, 데려온 날) 버튼은 화면 아래에 붙어 있게 */}
+      <div className="paper sticky bottom-0 -mx-6 px-6 pb-[max(env(safe-area-inset-bottom),4px)] pt-3">
+        <Button full disabled={!canNext} onClick={() => (step < STEPS - 1 ? setStep(step + 1) : submit())}>
+          {step < STEPS - 1 ? '다음' : '첫 장 펴기'}
+        </Button>
+      </div>
     </div>
   )
 }
