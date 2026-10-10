@@ -163,15 +163,14 @@ export function getTodayCheckIn(): CheckIn | null {
   return list.length ? list[list.length - 1] : null
 }
 
-/** 지금 날씨: 오늘 날씨 적기와 미션 끝 "지금 날씨" 중 가장 나중에 적은 것 (다시 적으면 바로 바뀜) */
+/** 오늘 날씨: 내가 직접 적은 날씨가 기준 (다시 적으면 바로 바뀜)
+ *  미션 끝 "지금 날씨"는 그 미션 기록(전 → 후)에만 남기고 오늘 날씨를 덮어쓰지 않음. 오늘 날씨를 안 적었을 때만 대신 씀 */
 export function currentMood(): Emotion | null {
-  const today = todayKey()
   const c = getTodayCheckIn()
+  if (c) return c.emotion
+  const today = todayKey()
   const logs = listMissionLogs().filter((l) => todayKey(new Date(l.completedAt)) === today)
-  const l = logs[logs.length - 1]
-  if (!c) return l?.emotionAfter ?? null
-  if (!l) return c.emotion
-  return Date.parse(l.completedAt) > Date.parse(c.createdAt) ? l.emotionAfter : c.emotion
+  return logs[logs.length - 1]?.emotionAfter ?? null
 }
 
 // ---------- Mission ----------
