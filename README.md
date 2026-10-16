@@ -2,19 +2,21 @@
 
 KAIST 테크포임팩트 2026 가을 · 파트너: 그린테라피
 
-> 지금 이 저장소는 **뼈대**다. "클릭하면 전체 흐름이 끝까지 이어지는, 못생긴 동작 프로토타입"까지만 만들었고, 디자인·세부 기능은 비워뒀다.
+워크숍에서 심은 마음을 일상에서 계속 키우는 모바일 웹앱 프로토타입. 그림일기장처럼 매일 날씨(마음)를 적고, 작은 미션을 해보고, 새 잎 캐릭터가 같이 자란다.
 
-> **design/v3 브랜치 (디자인 리디자인, 최유리)**: 그림일기 + 공책 배경, 새 잎 캐릭터 모션(숨 쉬기, 깜빡임, 톡/문지르기 반응, 날씨별 그림 칸), 바람 편지 우체통, 첫 화면(로그인)까지. 화면별 설계 이유는 [DESIGN.md](DESIGN.md).
-> 이전 디자인 시안은 `archive/v2-doodle`(줄 없는 그림일기 종이), `archive/v2-before-pinterest`(공책 줄 + 날짜·날씨 칸) 브랜치에 보관.
-> ⚠️ `src/assets/brand/` 의 그린테라피 아이콘은 그린테라피 자료라 **외부 재배포 금지** (저장소 공개, 외부 배포 전 그린테라피 동의 필요)
+> ⚠️ `src/assets/brand/` 의 아이콘(새 잎 캐릭터, 날씨, 로고 등)은 **그린테라피 자료라 외부 재배포 금지**. 저장소를 공개하거나 외부에 배포하기 전에 그린테라피 동의가 필요하다.
 
 ## 프로젝트 소개
 
-그린테라피의 식물 기반 마음돌봄 워크숍은 참여자에게 좋은 경험을 주지만, 그 경험이 워크숍 당일로 끝나고 일상으로 이어지지 않는다는 문제가 있다. "새 잎"은 워크숍 이후에도 참여자가 매일 자기 마음 상태를 가볍게 확인하고, 식물·산책·감각 활동 같은 작은 주간 미션을 해보며, 활동 전후 감정 변화를 기록하도록 돕는 모바일 웹앱이다. 미션을 할 때마다 앱 속 식물이 자라고, 원하면 기록을 다른 참여자와 나눌 수 있다. 참여자가 동의한 데이터는 그린테라피가 프로그램 효과를 확인하는 데 쓰인다.
+그린테라피의 식물 기반 마음돌봄 워크숍은 참여자에게 좋은 경험을 주지만, 그 경험이 워크숍 당일로 끝나고 일상으로 이어지지 않는다는 문제가 있다. "새 잎"은 워크숍 이후에도 참여자가 매일 자기 마음 날씨를 가볍게 적고, 식물·산책·감각 활동 같은 짧은 미션을 해보며, 활동 전후 마음 변화를 기록하도록 돕는다. 미션을 한 날이 쌓이면 새 잎이 씨앗 → 새싹 → 꽃 → 나무 → 열매로 자라고, 오늘 듣고 싶었던 말을 익명 편지로 누군가에게 건넬 수 있다. 참여자가 동의한 데이터(날씨와 점수만)는 그린테라피가 프로그램 효과를 확인하는 데 쓰인다.
 
 ## 데모 링크
 
-TBD (Vercel 배포 후 추가)
+팀 내부 확인용 (링크를 아는 사람만): https://claude.ai/artifact/8q67PCj6bAS3xsqDFqNgv8
+
+- 링크를 열면 첫 화면(로그인)부터 시작한다. "로그인 없이 먼저 써볼래"로 들어가면 됨
+- 기록은 그 브라우저에만 저장된다 (Safari 개인정보 보호 창은 창을 닫으면 지워짐)
+- 정식 배포(Vercel 등)는 그린테라피 아이콘 동의 후
 
 ## 설치 및 실행
 
@@ -24,95 +26,126 @@ Node 20 이상 필요.
 npm install     # 처음 한 번
 npm run dev     # 개발 서버 (터미널에 나오는 주소를 브라우저·폰에서 열기)
 npm run build   # 배포용 빌드 (타입 검사 포함)
+npm run lint    # 코드 검사 (oxlint)
 ```
 
 폰으로 보려면 `npm run dev -- --host` 로 켜고, 같은 와이파이에서 터미널에 나온 Network 주소로 접속.
 
-데이터는 브라우저 localStorage 에만 저장된다. 처음 상태로 돌리려면 마이 탭의 "데이터 초기화".
+데이터는 브라우저 localStorage 에만 저장된다. 처음 상태로 돌리려면 나 탭 맨 아래 "기록 전부 지우기".
 
-## 사용자 흐름
+공유 링크용 빌드(주소 경로를 못 쓰는 곳, 열면 늘 첫 화면부터): `VITE_ROUTER=memory npx vite build --base ./`
 
-처음 접속하면 `/onboarding` (닉네임·선호 활동·워크숍 코드) 을 거친 뒤 아래 흐름이 이어진다.
+## 화면 흐름
 
-| 단계 | 화면 | 경로 |
+처음: **첫 화면** `/login` (초록 바탕에 새싹이 한 획씩 그려짐 → 로그인 종이가 올라옴) → **온보딩** `/onboarding` (이름, 끌리는 활동, 내 식물, 워크숍 코드, 데이터 동의) → **마음 키 재기** `/reflection` (그린테라피 측정 문항, 건너뛸 수 있음)
+
+매일 (하단 탭 5개):
+
+| 탭 | 경로 | 하는 일 |
 |---|---|---|
-| 1. 오늘의 상태 확인 | 감정 5단계 + 한 줄 메모 | `/checkin` (홈의 "오늘의 상태 확인하기") |
-| 2. 미션 추천 | 이번 주 미션, 선호 활동 먼저 | `/missions` |
-| 3. 활동 수행 | 미션 설명 + 시작/완료 | `/missions/:id` |
-| 4. 인증·감정 기록 | 사진, 활동 후 감정, 메모, 공유 여부 | `/missions/:id/done` |
-| 5. 식물 성장 | 포인트 +1, 씨앗 → 새싹 → 잎 → 꽃 | `/` (홈) |
-| 6. 커뮤니티 공유 | 공유한 기록 피드 + 공감 버튼 | `/community` |
+| 오늘 | `/` | 그림일기 한 장: 날짜·날씨 칸 + 그림 칸 속 새 잎(숨 쉬고 깜빡이고, 톡/문지르면 반응) + 이어서 할 미션, 이번 주 |
+| 미션 | `/missions` | 날씨, 끌리는 활동, 시간대(밤엔 햇빛 쬐기 안 권함)에 맞춰 오늘 미션 하나 권함 |
+| 기록 | `/journal` | 날씨 달력 + 날짜별 일기 장(날씨, 미션 전후 날씨, 그린 그림, 주고받은 편지) |
+| 우체통 | `/mail` | 바람 편지: 오늘 듣고 싶었던 말을 익명으로 건네기, 받은 편지에 한 마디 답장, 30일 뒤의 나에게 |
+| 나 | `/me` | 내 새 잎, D+(앱 쓴 날), 내 식물, 성장 단계, 끌리는 활동, 글씨 크게, 데이터 공유 동의 |
 
-그 밖에: 기록 모아보기 `/journal`, 마이/설정 `/me`, 운영자(사회혁신가) 화면 `/admin` (마이 탭 하단 링크, 탭바에는 없음).
+그 밖에: 오늘 날씨 `/checkin`, 미션 소개 `/missions/:id`, 미션 가이드 `/missions/:id/go` (숨 고르기 → 타이머 → 느낀 점 → 그리기 → 지금 날씨 → 우표 받고 편지 권유), 편지 쓰기·읽기 `/mail/write`, `/mail/:id`, 운영자 화면 `/admin` (나 탭 하단 링크).
 
 ## 디자인
 
-그린테라피 브랜드 가이드라인·측정체계·피드백을 근거로 한 디자인 결정은 [`DESIGN.md`](DESIGN.md). 색·폰트는 `src/styles/tokens.css`, 브랜드 아이콘은 `<BrandIcon name="..." className="h-8 bg-primary" />`.
+화면별 설계 이유와 바뀐 과정은 [`DESIGN.md`](DESIGN.md), 사용자 유형·시나리오 점검은 [`UX-v3-notes.md`](UX-v3-notes.md).
+
+- 콘셉트: 공책 위에 붙인 그림일기 한 장. 손글씨(Gaegu), 흔들리는 손그림 선, 흰 속지 그림 칸
+- 색·폰트 토큰: `src/styles/tokens.css` (그린테라피 브랜드 가이드라인 기준)
+- 브랜드 아이콘: `<BrandIcon name="sprout" className="h-8 bg-primary" />` (크기를 감싼 칸이 내용 크기면 `max-w-none` 같이. Safari 에서 안 보이는 문제 방지)
+- 새 잎 캐릭터: `<PlantCharacter stage=... />` (숨 쉬기, 깜빡임, 톡/문지르기, 표정 `PlantFace`)
+- 그림 칸: `<PictureBox mood=... />` (날씨·시간대에 따라 바탕과 배경 낙서가 바뀜)
+- 새 잎이 하는 말은 전부 `src/data/voice.ts` (반말, 짧게, 판단하지 않게)
 
 ## 폴더 구조 지도
 
 ```
 src/
-  main.tsx            앱 시작점 (라우터 감싸기)
-  App.tsx             모든 경로(라우트) 정의, 온보딩 리다이렉트
-  index.css           Tailwind 불러오기 + 토큰을 Tailwind 클래스로 연결
-  styles/
-    tokens.css        색·모서리·폰트 변수 (디자인은 여기만 바꾸면 전체 반영)
-  components/         여러 화면에서 쓰는 조각
-    Layout.tsx          모바일 틀 (최대 폭 430px) + 하단 탭
-    BottomTabBar.tsx    홈/미션/기록/커뮤니티/마이
-    EmotionPicker.tsx   감정 5단계 선택
-    PlantView.tsx       식물 단계 표시 (지금은 이모지)
-    Card.tsx, Button.tsx, PageHeader.tsx
-  pages/              화면 하나당 파일 하나 (각 파일 맨 위 TODO 에 남은 일)
-    Onboarding, Home, CheckIn, Missions, MissionDetail, MissionDone,
-    Community, Journal, Me, Admin
+  main.tsx              앱 시작점 (라우터 감싸기, VITE_ROUTER 로 공유용 라우터 선택)
+  App.tsx               모든 경로 정의, 로그인 안 했으면 첫 화면으로, 로그인돼 있으면 인트로 후 오늘
+  index.css             Tailwind + 토큰 연결 + 손그림 선, 종이, 움직임(anim-*) 스타일
+  styles/tokens.css     색·폰트 변수
+  assets/brand/         그린테라피 아이콘 (외부 재배포 금지)
+  components/
+    PlantCharacter.tsx    새 잎 캐릭터 (움직임, 반응)
+    PlantFace.tsx         말에 따라 바뀌는 표정 12종
+    Speech.tsx            말풍선 (글씨가 한 자씩 써짐)
+    diary/                PictureBox(그림 칸), WeatherCircles(날씨 동그라미, 날씨 배경)
+    guide/                미션 가이드: 숨 고르기, 타이머, 할 일
+    welcome/              첫 화면 새싹 그리기, 손가락 낙서판
+    SketchPad.tsx         그리기 칸 (크레파스 5색, 지우개)
+    Envelope.tsx, LetterPaper.tsx   우체통 봉투, 편지지, 우표
+    BottomTabBar.tsx, Layout.tsx, Button.tsx, Chip.tsx, ...
+  pages/                화면 하나당 파일 하나 (각 파일 맨 위 주석에 설계 이유, TODO)
   data/
-    types.ts          데이터 모델 (User, CheckIn, Mission, MissionLog, Plant, Post)
-    mockData.ts       이번 주 미션, 가짜 커뮤니티 글, 선호 활동 목록
-    emotions.ts       감정 5단계 이모지·문구
-    plant.ts          포인트 → 식물 단계 계산 (0/2/5/9)
-    store.ts          저장 계층. localStorage 를 만지는 유일한 파일
+    types.ts            데이터 모델
+    mockData.ts         미션, 예시 편지, 활동 목록
+    store.ts            저장 계층. localStorage 를 만지는 유일한 파일
+    voice.ts            새 잎이 하는 말 (상황별 말풍선, 톡 했을 때 말·표정·낙서)
+    replies.ts          편지 내용에 맞는 답장 세 개 고르기
+    emotions.ts         날씨 5단계 (비, 흐림, 바람, 맑음, 쨍쨍)
+    plant.ts            돌본 날 수 → 성장 단계
+    time.ts             시간대 (아침, 낮, 밤)
 ```
 
 ## 역할별 시작 지점
 
-- **디자인 (최유리)**: `src/styles/tokens.css` 에서 색·폰트·모서리 값부터 바꾸고, `src/components/` 의 공통 조각을 다듬는다. 식물 단계 그림은 `PlantView.tsx`, 감정 아이콘은 `src/data/emotions.ts`.
-- **프론트 (천희영)**: `src/pages/` 각 파일 맨 위 TODO 부터. 데이터 모양은 `src/data/types.ts`, 미션 내용은 `src/data/mockData.ts`.
-- **백엔드·데이터 (윤종훈)**: `src/data/store.ts`. 화면은 이 파일의 함수만 부르므로, Supabase 등으로 바꿀 때 이 파일만 교체하면 된다.
+- **디자인 (최유리)**: `DESIGN.md`, `src/styles/tokens.css`, `src/data/voice.ts`(문구), `src/components/PlantCharacter.tsx`(캐릭터 움직임)
+- **프론트 (천희영)**: `src/pages/` 각 파일 맨 위 TODO 부터. 데이터 모양은 `src/data/types.ts`
+- **백엔드·데이터 (윤종훈)**: `src/data/store.ts`. 화면은 이 파일의 함수만 부르므로, Supabase 등으로 바꿀 때 이 파일만 교체하면 된다. 편지 매칭(같은 날씨끼리), 답장 고르기(`replies.ts`)는 지금 기기 안에서 흉내만 냄
 
-## 새 화면/미션 추가하는 법
+## 미션 추가하는 법
 
-**미션 추가**: `src/data/mockData.ts` 의 `MISSIONS` 배열에 한 줄 추가.
+`src/data/mockData.ts` 의 `MISSIONS` 배열에 하나 추가. `week` 가 `CURRENT_WEEK` 와 같아야 미션 탭에 보인다.
 
 ```ts
-{ id: 'm7', title: '잎 만져보기', category: '감각', week: 1, description: '...해볼까요?' },
+{
+  id: 'm8',
+  title: '잎 만져보기',
+  category: '감각',          // 식물, 산책, 감각, 대화
+  week: 1,
+  minutes: 3,
+  needsPlant: false,
+  times: ['morning', 'day'], // (선택) 이 시간대에만 권함. 밤에 하기 어려운 것
+  bestAt: 'night',           // (선택) 이 시간대에 조금 앞으로
+  description: '첫 문장.\n둘째 문장',   // \n 으로 뜻 단위 줄바꿈
+  prep: '잎 하나',            // (선택) 준비물
+  invite: '오늘은 잎 하나 만져볼까?',  // 새 잎이 권하는 말
+  reflect: '만져보니\n어땠어?',        // 느낀 점 질문
+  draw: '만진 잎,\n그려봐',            // 그리기 안내
+  guide: [{ kind: 'timer', text: '잎을 만져봐', seconds: 60, cues: ['결 따라가기', '온도는?'] }],
+}
 ```
 
-`week` 가 `CURRENT_WEEK` 와 같아야 미션 탭에 보인다. 문구는 명령이 아니라 제안("해볼까요?") 톤으로.
+문구는 명령이 아니라 제안하는 반말 ("해볼까?").
 
-**화면 추가**:
-1. `src/pages/새화면.tsx` 만들기 (다른 페이지 파일을 복사해서 시작하면 편함)
-2. `src/App.tsx` 에 `<Route path="/새경로" element={<새화면 />} />` 추가
-3. 하단 탭에 넣을 거면 `src/components/BottomTabBar.tsx` 의 `TABS` 에 추가
+## 브랜치
 
-**색 바꾸기**: 컴포넌트에 색 코드를 직접 쓰지 말고 `bg-primary`, `text-muted` 같은 토큰 클래스를 쓴다. 새 토큰이 필요하면 `tokens.css` 에 변수를 만들고 `index.css` 의 `@theme inline` 에 연결.
+| 브랜치 | 내용 |
+|---|---|
+| `main` | 지금 버전 (디자인 v3) |
+| `design/v3` | 디자인 작업 브랜치 (main 과 같음) |
+| `archive/original` | 처음 뼈대 |
+| `archive/v2-doodle` | 디자인 시안: 줄 없는 그림일기 종이 |
+| `archive/v2-before-pinterest` | 디자인 시안: 공책 줄 + 날짜·날씨 칸 |
+| `v2-greentherapy-data` | 그린테라피 데이터 작업 (윤종훈) |
 
-## 뼈대에서 일부러 비워둔 것
+## 아직 안 한 것
 
 (GitHub Issue 초안은 `ISSUES.md`)
 
-- 실제 디자인: 색·폰트·일러스트·애니메이션, 식물 단계 그림 (지금은 이모지)
-- 각 화면 세부 UI·문구
-- 미션 추천 로직 고도화 (지금은 선호 카테고리 먼저 정렬만), 주차 전환
-- 실제 DB·로그인 연결 (Supabase 등), 기기 간 동기화
-- 사진 원본 업로드 (지금은 작게 줄인 사진만 로컬 저장, 크면 저장 안 함)
-- 워크숍 코드 검증
-- 게임 요소 (보상·배지 등), 성장 연출
-- 커뮤니티 안전장치 (신고·숨김), 공유 범위 선택. 댓글은 "개입 최소" 원칙으로 일부러 없음
-- 기록 화면의 감정 변화 시각화 (달력·그래프)
+- 실제 로그인(카카오, Apple), DB 연결, 기기 간 동기화. 지금 로그인 버튼은 모두 온보딩으로 감
+- 바람 편지 서버 매칭(같은 날씨끼리), 신고 처리, 답장 고르기를 문장 분석으로
+- 그린 그림 원본 업로드 (지금은 작게 줄여 기기에만 저장)
+- 워크숍 코드 검증, 주차 전환
 - 운영자 화면 실제 집계 (지금은 이 기기 데이터만)
-- PWA 설치(홈 화면 추가), 배포
+- 위기 신호 대응 문구·연락처 그린테라피 검수
+- PWA 설치(홈 화면 추가), 정식 배포 (그린테라피 아이콘 동의 후)
 
 ## 팀 소개
 
