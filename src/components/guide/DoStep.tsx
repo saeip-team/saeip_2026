@@ -10,13 +10,6 @@ export default function DoStep({ step }: { step: DoStepT }) {
   const [checked, setChecked] = useState<Record<number, boolean>>({})
   const [copied, setCopied] = useState(false)
 
-  // oneOf 묶음(말랐으면 / 축축하면)은 하나를 체크하면 나머지가 풀림
-  const pick = (prev: Record<number, boolean>, i: number, v: boolean) => {
-    const next = { ...prev, [i]: v }
-    if (v && step.oneOf?.includes(i)) for (const j of step.oneOf) if (j !== i) next[j] = false
-    return next
-  }
-
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(step.copyText ?? '')
@@ -51,8 +44,8 @@ export default function DoStep({ step }: { step: DoStepT }) {
         <ul className="flex flex-col">
           {step.checklist.map((c, i) => (
             <li key={c} className="border-b-2 border-dashed border-line py-2.5">
-              <CheckBox checked={!!checked[i]} onChange={(v) => setChecked((p) => pick(p, i, v))}>
-                <span className={`text-[22px] ${checked[i] ? 'text-muted line-through decoration-primary decoration-2' : ''}`}>{c}</span>
+              <CheckBox checked={!!checked[i]} onChange={(v) => setChecked((p) => ({ ...p, [i]: v }))}>
+                <span className={`whitespace-pre-line text-[22px] ${checked[i] ? 'text-muted line-through decoration-primary decoration-2' : ''}`}>{c}</span>
               </CheckBox>
             </li>
           ))}
