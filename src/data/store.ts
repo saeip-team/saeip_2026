@@ -202,6 +202,28 @@ export function isOffTime(m: Mission, now: TimeOfDay = timeOfDay()): boolean {
   return !!m.times && !m.times.includes(now)
 }
 
+/** 미션 탭 "나의 선호도": 미션 끝에 준 의미도·마음 점수의 평균 (안 해본 미션은 count 0) */
+export interface MissionPreference {
+  mission: Mission
+  count: number
+  meaning: number | null
+  okay: number | null
+}
+
+export function missionPreferences(): MissionPreference[] {
+  const logs = listMissionLogs()
+  const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null)
+  return listMissions().map((mission) => {
+    const ls = logs.filter((l) => l.missionId === mission.id)
+    return {
+      mission,
+      count: ls.length,
+      meaning: avg(ls.flatMap((l) => (l.meaning ? [l.meaning] : []))),
+      okay: avg(ls.flatMap((l) => (l.okay ? [l.okay] : []))),
+    }
+  })
+}
+
 export function recommendMissions(): { top: Recommendation | null; rest: Mission[] } {
   const user = getUser()
   const preferred = user?.preferredActivities ?? []

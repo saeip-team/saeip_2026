@@ -192,13 +192,6 @@ function DiaryPage({
             ) : (
               <p className="pl-8 text-[17px] text-muted">다녀온 뒤 앱을 안 열어서 한 걸로 적어뒀어</p>
             )}
-            {(l.meaning || l.okay) && (
-              <p className="pl-8 text-[17px] text-muted">
-                {l.meaning && <>의미 {l.meaning}/5</>}
-                {l.meaning && l.okay && ' · '}
-                {l.okay && <>마음 {l.okay}/5</>}
-              </p>
-            )}
             {l.reflection && (
               <p className="ruled text-[20px]">
                 <span className="text-muted">{m?.reflect} </span>
