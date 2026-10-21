@@ -1,5 +1,5 @@
 // 미션 가이드: "해볼게요" 누른 뒤 한 장면씩 넘기며 진행
-//   (활동 전 날씨) → 미션별 장면(숨 고르기·타이머·할 일) → 돌아보기 → 표현하기 → 지금 날씨·나누기
+//   (활동 전 날씨) → 미션별 장면(숨 고르기·타이머·할 일) → 돌아보기 → 표현하기 → 지금 날씨 → 의미도·마음(1~5)
 // 장면 위 라벨은 그린테라피 5단계 이름. 실제로 거친 단계는 MissionLog.steps 로 저장(운영자 "단계별 참여")
 // 앱을 나갔다 와도 같은 장면에서 이어짐(store.saveGuideProgress). 언제든 그만둘 수 있고 벌점 없음
 // TODO(개발): 사진·그림 원본 업로드(스토리지 연결), 그림 진행 중 저장
@@ -10,6 +10,7 @@ import Button from '../components/Button'
 import ConfirmSheet from '../components/ConfirmSheet'
 import EmotionPicker from '../components/EmotionPicker'
 import KakaoShareButton from '../components/KakaoShareButton'
+import LikertScale from '../components/LikertScale'
 import { StampMark } from '../components/LetterPaper'
 import MoodIcon from '../components/MoodIcon'
 import SketchPad from '../components/SketchPad'
@@ -31,7 +32,7 @@ import {
   saveGuideProgress,
   sentLetterToday,
 } from '../data/store'
-import type { Emotion, ExperienceStep, GuideStep, Stamp } from '../data/types'
+import type { Emotion, ExperienceStep, GuideStep, Likert, Stamp } from '../data/types'
 import { makeCard } from '../lib/card'
 import { appUrl } from '../lib/share'
 
@@ -41,6 +42,7 @@ type Scene =
   | { kind: 'reflect'; label: string }
   | { kind: 'express'; label: string }
   | { kind: 'finish'; label: string }
+  | { kind: 'rate'; label: string }
 
 export default function MissionGuide() {
   const { id = '' } = useParams()
@@ -49,9 +51,13 @@ export default function MissionGuide() {
   const saved = getGuideProgress(id)
 
   // 오늘 체크인이 없으면 맨 앞에 "활동 전 날씨"를 붙여 전후 비교가 되게 함
-  const [needsBefore] = useState(() => !getTodayCheckIn())
+  const [needsBefore] = useState(() => saved?.needsBefore ?? !getTodayCheckIn())
   const [scene, setScene] = useState(saved?.scene ?? 0)
   const [timer, setTimer] = useState<TimerValue>({ endAt: saved?.endAt ?? null, pausedLeft: saved?.pausedLeft ?? null })
+  const [checked, setChecked] = useState<number[]>(saved?.checked ?? [])
+  // 미션 끝 두 가지 (1~5): 얼마나 의미 있었어? / 마음은 괜찮아?
+  const [meaning, setMeaning] = useState<Likert | null>(null)
+  const [okay, setOkay] = useState<Likert | null>(null)
   const [stepDone, setStepDone] = useState(false)
   const [before, setBefore] = useState<Emotion | null>(getTodayCheckIn()?.emotion ?? null)
   const [reflection, setReflection] = useState(saved?.reflection ?? '')
@@ -70,6 +76,7 @@ export default function MissionGuide() {
         { kind: 'reflect', label: '느낀 점' },
         { kind: 'express', label: '그림' },
         { kind: 'finish', label: '지금 날씨' },
+        { kind: 'rate', label: '의미도' },
       ]
     : []
   const cur = scenes[Math.min(scene, scenes.length - 1)]
@@ -77,8 +84,8 @@ export default function MissionGuide() {
   // 진행 상태 저장 (앱을 나갔다 와도 이어서)
   useEffect(() => {
     if (!mission) return
-    saveGuideProgress({ missionId: mission.id, scene, endAt: timer.endAt, pausedLeft: timer.pausedLeft, reflection })
-  }, [mission, scene, timer, reflection])
+    saveGuideProgress({ missionId: mission.id, scene, endAt: timer.endAt, pausedLeft: timer.pausedLeft, reflection, checked, needsBefore })
+  }, [mission, scene, timer, reflection, checked, needsBefore])
 
   const markDone = useCallback(() => setStepDone(true), [setStepDone])
 
@@ -88,6 +95,7 @@ export default function MissionGuide() {
     setScene(n)
     setStepDone(false)
     setTimer({ endAt: null, pausedLeft: null })
+    setChecked([])
     window.scrollTo(0, 0)
   }
   const next = () => {
@@ -101,7 +109,8 @@ export default function MissionGuide() {
     navigate(`/missions/${mission.id}`, { replace: true })
   }
 
-  const save = async () => {
+  // rated = false 면 "안 남기고 넘어가기" (의미도·마음 비움)
+  const save = async (rated = true) => {
     if (!after || saving) return
     setSaving(true)
     const photo = drawing
@@ -116,6 +125,8 @@ export default function MissionGuide() {
       missionId: mission.id,
       emotionBefore: getTodayCheckIn()?.emotion ?? before,
       emotionAfter: after,
+      meaning: rated ? meaning : null,
+      okay: rated ? okay : null,
       reflection: reflection.trim(),
       photo,
       memo: '',
@@ -216,7 +227,11 @@ export default function MissionGuide() {
     primary = { label: has ? '다음' : '안 남기고 넘어가기', onClick: next }
   }
   if (cur.kind === 'finish') {
-    primary = { label: after ? '적어두고 새 잎 키우기' : '지금 날씨 고르기', onClick: save, disabled: !after || saving }
+    primary = { label: after ? '다음' : '지금 날씨 고르기', onClick: next, disabled: !after }
+  }
+  if (cur.kind === 'rate') {
+    primary = { label: meaning && okay ? '적어두고 새 잎 키우기' : '둘 다 골라줘', onClick: () => save(), disabled: !meaning || !okay || saving }
+    secondary = { label: '안 남기고 넘어가기', onClick: () => save(false) }
   }
 
   return (
@@ -257,7 +272,7 @@ export default function MissionGuide() {
             <BrandIcon name={CATEGORY_META[mission.category].icon} className="mb-4 h-12 max-w-20 bg-primary" />
             <h1 className="mb-8 whitespace-pre-line text-center text-[32px] font-bold leading-snug">{cur.step.text}</h1>
             {cur.step.kind === 'breathe' && <BreathGuide breaths={cur.step.breaths} onFinish={markDone} />}
-            {cur.step.kind === 'timer' && <GuideTimer step={cur.step} value={timer} onChange={setTimer} onFinish={markDone} />}
+            {cur.step.kind === 'timer' && <GuideTimer step={cur.step} value={timer} onChange={setTimer} onFinish={markDone} checked={checked} onCheck={setChecked} />}
             {cur.step.kind === 'do' && <DoStep step={cur.step} />}
           </>
         )}
@@ -296,6 +311,20 @@ export default function MissionGuide() {
               <div className="mt-3">
                 <EmotionPicker value={after} onChange={setAfter} />
               </div>
+            </section>
+          </div>
+        )}
+
+        {cur.kind === 'rate' && (
+          <div className="flex w-full flex-col">
+            <h1 className="text-[30px] font-bold leading-snug">마지막으로 두 가지만</h1>
+            <section className="mt-6 border-t-[3px] border-primary py-5">
+              <h2 className="text-[24px] font-bold">얼마나 의미 있었어?</h2>
+              <LikertScale label="얼마나 의미 있었어?" value={meaning} onChange={setMeaning} className="mt-3" />
+            </section>
+            <section className="border-y-[3px] border-primary py-5">
+              <h2 className="text-[24px] font-bold">마음은 괜찮아?</h2>
+              <LikertScale label="마음은 괜찮아?" value={okay} onChange={setOkay} className="mt-3" />
             </section>
           </div>
         )}

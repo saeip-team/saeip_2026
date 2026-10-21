@@ -53,8 +53,8 @@ export type ExperienceStep = '발견하기' | '돌아보기' | '나누기' | '�
 export type GuideStep =
   /** 숨 고르기 (워크숍 앞단 감정체크인처럼 잠깐 멈추기) */
   | { kind: 'breathe'; text: string; breaths: number }
-  /** 시간 재며 하기. cues 가 시간에 맞춰 하나씩 바뀜 */
-  | { kind: 'timer'; text: string; seconds: number; cues: string[]; eyesClosed?: boolean; pocket?: boolean }
+  /** 시간 재며 하기. cues 가 시간에 맞춰 하나씩 바뀜. checklist 는 타이머가 가는 동안 하면서 보는 것 (산책 중 찾을 것 등) */
+  | { kind: 'timer'; text: string; seconds: number; cues: string[]; eyesClosed?: boolean; pocket?: boolean; checklist?: string[] }
   /** 시간 없이 하는 일. 체크리스트는 도움용(안 눌러도 넘어감) */
   | { kind: 'do'; text: string; checklist?: string[]; copyText?: string }
 
@@ -94,6 +94,10 @@ export interface MissionLog {
   emotionAfter: Emotion | null
   /** 타이머가 끝나고 오래 돌아오지 않아 앱이 대신 "한 걸로" 적어둔 기록 (store.settleStaleGuide) */
   auto?: boolean
+  /** 미션 끝 "얼마나 의미 있었어?" 1~5 (안 고르고 넘어가거나 자동 기록이면 null) */
+  meaning: Likert | null
+  /** 미션 끝 "마음은 괜찮아?" 1~5 */
+  okay: Likert | null
   /** 돌아보기 질문에 대한 답 */
   reflection: string
   photo: string | null // 작은 data URL, 너무 크면 저장하지 않음

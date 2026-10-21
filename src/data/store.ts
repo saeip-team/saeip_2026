@@ -239,6 +239,8 @@ export function listMissionLogs(): MissionLog[] {
   return read<MissionLog[]>(KEYS.missionLogs, []).map((l) => ({
     ...l,
     reflection: l.reflection ?? '',
+    meaning: l.meaning ?? null, // 의미도·마음 묻기 전 기록 호환
+    okay: l.okay ?? null,
     shared: l.shared ?? false,
     steps: l.steps ?? [],
   }))
@@ -263,6 +265,10 @@ export interface GuideProgress {
   endAt: number | null
   pausedLeft: number | null
   reflection: string
+  /** 타이머 체크리스트에서 체크한 것 (산책하며 찾은 것) */
+  checked?: number[]
+  /** 맨 앞 "시작 전 날씨" 장면이 있었는지. 다시 열면 그사이 체크인이 생겨 장면 번호가 밀리던 문제 방지 */
+  needsBefore?: boolean
   updatedAt: number
 }
 
@@ -301,6 +307,8 @@ export function settleStaleGuide(now = Date.now()): MissionLog | null {
       missionId: mission.id,
       emotionBefore: before,
       emotionAfter: null,
+      meaning: null,
+      okay: null,
       reflection: p.reflection.trim(),
       photo: null,
       memo: '',

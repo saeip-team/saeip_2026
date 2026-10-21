@@ -49,7 +49,10 @@ export default function Admin() {
     // 자동으로 적어둔 기록(auto)은 해본 뒤 날씨가 없어서 변화 계산에서 빠짐
     const paired = ls.filter((l) => l.emotionBefore !== null && l.emotionAfter !== null)
     const delta = paired.length ? paired.reduce((s, l) => s + ((l.emotionAfter ?? 0) - (l.emotionBefore ?? 0)), 0) / paired.length : null
-    return { m, count: ls.length, delta, shared: ls.filter((l) => l.shared).length }
+    const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : null)
+    const meaning = avg(ls.flatMap((l) => (l.meaning ? [l.meaning] : [])))
+    const okay = avg(ls.flatMap((l) => (l.okay ? [l.okay] : [])))
+    return { m, count: ls.length, delta, meaning, okay, shared: ls.filter((l) => l.shared).length }
   })
   const maxCount = Math.max(1, ...perMission.map((p) => p.count))
 
@@ -134,6 +137,24 @@ export default function Admin() {
                 </li>
               ))}
             {perMission.every((p) => p.delta === null) && <li className="text-muted">아직 짝지어진 기록 없음</li>}
+          </ul>
+        </Section>
+
+        <Section q="어떤 활동이 의미 있었나?">
+          <p className="text-[18px] text-muted">미션 끝 "얼마나 의미 있었어?", "마음은 괜찮아?" 1~5 평균</p>
+          <ul className="flex flex-col text-[18px]">
+            {perMission
+              .filter((p) => p.meaning !== null || p.okay !== null)
+              .sort((a, b) => (b.meaning ?? 0) - (a.meaning ?? 0))
+              .map(({ m, meaning, okay }) => (
+                <li key={m.id} className="flex items-center justify-between gap-2 border-b-2 border-dashed border-line py-2">
+                  <span className="min-w-0 truncate">{m.title}</span>
+                  <span className="shrink-0 tabular-nums">
+                    의미 <b className="text-primary">{meaning?.toFixed(1) ?? '-'}</b> · 마음 <b>{okay?.toFixed(1) ?? '-'}</b>
+                  </span>
+                </li>
+              ))}
+            {perMission.every((p) => p.meaning === null && p.okay === null) && <li className="text-muted">아직 기록 없음</li>}
           </ul>
         </Section>
 

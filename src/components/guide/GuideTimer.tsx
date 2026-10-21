@@ -2,8 +2,10 @@
 // - 끝나는 "시각"을 저장해서 앱을 나갔다 와도(산책 등) 정확히 이어짐
 // - 눈 감는 미션: 화면 꺼짐 방지 + 끝나면 진동 / 주머니 미션: 화면 꺼져도 됨 + 끝나면 진동
 // - 시간은 안내일 뿐. 언제든 "다 했음"으로 넘어갈 수 있음 (화면 아래 버튼은 부모가 그림)
+// - checklist 가 있으면 타이머 아래에 보여서, 시간이 가는 동안 하면서 하나씩 체크 (안 눌러도 넘어감)
 import { useEffect, useRef, useState } from 'react'
 import type { GuideStep } from '../../data/types'
+import CheckBox from '../CheckBox'
 
 type TimerStep = Extract<GuideStep, { kind: 'timer' }>
 export interface TimerValue {
@@ -16,6 +18,9 @@ interface Props {
   value: TimerValue
   onChange: (v: TimerValue) => void
   onFinish: () => void
+  /** 체크한 항목 번호 (앱을 나갔다 와도 남게 부모가 저장) */
+  checked?: number[]
+  onCheck?: (checked: number[]) => void
 }
 
 const fmt = (ms: number) => {
@@ -23,7 +28,7 @@ const fmt = (ms: number) => {
   return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`
 }
 
-export default function GuideTimer({ step, value, onChange, onFinish }: Props) {
+export default function GuideTimer({ step, value, onChange, onFinish, checked = [], onCheck }: Props) {
   const total = step.seconds * 1000
   const [now, setNow] = useState(() => Date.now())
   const finished = useRef(false)
@@ -88,7 +93,7 @@ export default function GuideTimer({ step, value, onChange, onFinish }: Props) {
         type="button"
         onClick={!started ? start : done ? undefined : running ? pause : resume}
         aria-label={!started ? '타이머 시작' : running ? '잠깐 멈추기' : '다시 시작'}
-        className="relative flex size-64 items-center justify-center"
+        className={`relative flex items-center justify-center ${step.checklist ? 'size-52' : 'size-64'}`}
       >
         <svg aria-hidden viewBox="0 0 100 100" className="absolute inset-0 size-full -rotate-90" style={{ filter: 'url(#wobble)' }}>
           <circle cx="50" cy="50" r="44" fill="none" stroke="var(--app-cloud)" strokeWidth="1.6" />
@@ -123,9 +128,24 @@ export default function GuideTimer({ step, value, onChange, onFinish }: Props) {
         </span>
       </button>
 
-      <p aria-live="polite" key={cue} className="anim-fade-up mt-6 min-h-9 text-center text-[26px] font-bold">
+      <p aria-live="polite" key={cue} className={`anim-fade-up min-h-9 text-center text-[26px] font-bold ${step.checklist ? 'mt-3' : 'mt-6'}`}>
         {!started ? (step.eyesClosed ? '끝나면 살짝 진동할게. 눈 감아도 돼' : step.pocket ? '폰은 주머니에 넣어도 돼. 끝나면 진동할게' : step.cues[0]) : done ? (step.eyesClosed ? '천천히 눈 떠도 돼' : '수고했어!') : cue}
       </p>
+
+      {step.checklist && (
+        <ul className="mt-4 flex w-full flex-col" aria-label="하면서 찾아볼 것">
+          {step.checklist.map((c, i) => {
+            const on = checked.includes(i)
+            return (
+              <li key={c} className="border-b-2 border-dashed border-line py-2">
+                <CheckBox checked={on} onChange={(v) => onCheck?.(v ? [...checked, i] : checked.filter((x) => x !== i))}>
+                  <span className={`text-[22px] ${on ? 'text-muted line-through decoration-primary decoration-2' : ''}`}>{c}</span>
+                </CheckBox>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </div>
   )
 }

@@ -6,9 +6,9 @@ import { useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import Button from '../components/Button'
 import PageHeader from '../components/PageHeader'
-import Scribble from '../components/Scribble'
+import LikertScale from '../components/LikertScale'
 import Speech from '../components/Speech'
-import { LIKERT_LABELS, WEEKLY_ITEMS } from '../data/mockData'
+import { WEEKLY_ITEMS } from '../data/mockData'
 import { addReflection, listReflections } from '../data/store'
 import type { Likert } from '../data/types'
 import { reflectionSays } from '../data/voice'
@@ -45,28 +45,13 @@ export default function Reflection() {
               {q.area}
             </p>
             <p className="text-[24px] font-bold leading-snug">{q.text}</p>
-            <div role="radiogroup" aria-label={q.text} className="mt-3 grid grid-cols-5">
-              {LIKERT_LABELS.map((label, idx) => {
-                const v = (idx + 1) as Likert
-                const on = answers[q.id] === v
-                return (
-                  <button
-                    key={v}
-                    type="button"
-                    role="radio"
-                    aria-checked={on}
-                    aria-label={label}
-                    onClick={() => setAnswers((a) => ({ ...a, [q.id]: v }))}
-                    className="relative flex flex-col items-center py-1"
-                  >
-                    {on && <Scribble className="inset-x-1 inset-y-0 h-full w-[calc(100%-8px)] text-primary" />}
-                    <span className={`text-[26px] leading-none ${on ? 'font-bold' : 'text-muted'}`}>{v}</span>
-                    <span className={`text-[18px] ${on ? 'font-bold' : 'text-muted'}`}>{label}</span>
-                    {last?.answers[q.id] === v && <span className="text-[15px] text-soil">지난번</span>}
-                  </button>
-                )
-              })}
-            </div>
+            <LikertScale
+              label={q.text}
+              value={answers[q.id]}
+              onChange={(v) => setAnswers((a) => ({ ...a, [q.id]: v }))}
+              previous={last?.answers[q.id]}
+              className="mt-3"
+            />
           </li>
         ))}
       </ol>
