@@ -2,6 +2,7 @@
 // 화면마다 안내문을 붙이지 않고 이 말 하나로 대신함. 문구는 새로 쓴 것. 그린테라피 검수 후 교체·추가
 import type { Face } from '../components/PlantFace'
 import { STAGE_ARRIVE } from './plant'
+import { timeOfDay } from './time'
 import type { CheckIn, Emotion, PlantStage } from './types'
 
 const DAILY = [
@@ -12,7 +13,9 @@ const DAILY = [
   '다 피지 않아도 예뻐.\n봉오리도 꽃이야.',
   '느려도 돼.\n나도 엄청 느려.',
 ]
-const ASK = ['오늘 날씨부터 알려줄래?\n여기 눌러서 골라줘.', '오늘 마음 날씨는 어때?\n하나만 골라줘.', '좋은 아침!\n오늘 날씨 먼저 적어줄래?']
+const ASK = ['오늘 날씨부터 알려줄래?\n여기 눌러서 골라줘.', '오늘 마음 날씨는 어때?\n하나만 골라줘.']
+// "좋은 아침!"은 아침에만 (밤에 달 떠 있는데 아침 인사 하던 문제)
+const ASK_MORNING = [...ASK, '좋은 아침!\n오늘 날씨 먼저 적어줄래?']
 // 날씨를 적고 나면 먼저 그 날씨를 짚어주고("오늘은 ~ 날이구나"), 다음 줄에 한 마디
 const BY_MOOD: Record<Emotion, string[]> = {
   1: ['오늘은 비 오는 날이구나.\n아무것도 안 해도 괜찮아.', '오늘은 비 오는 날이구나.\n나 옆에 있을게.', '오늘은 비 오는 날이구나.\n뿌리는 알아서 자라. 쉬어도 돼.'],
@@ -129,7 +132,7 @@ export function homeSays(c: HomeCtx): Say {
   if (c.grewToday) return { text: '오늘도 돌봐줬구나.\n나 조금 자랐어, 고마워!' }
   if (!c.checkedIn) {
     if (c.away !== null && c.away !== undefined && c.away >= 3) return { text: '왔구나, 보고 싶었어!\n오늘 날씨부터 알려줄래?', to: '/checkin' }
-    return { text: pick(ASK, c.date), to: '/checkin' }
+    return { text: pick(timeOfDay() === 'morning' ? ASK_MORNING : ASK, c.date), to: '/checkin' }
   }
   if (c.newLetter) return { text: '바람이 편지 한 통\n데려왔어!', to: '/mail' }
   if (c.reflectionDue && c.firstReflection) return { text: '마음 키 한번 재볼까?\n날씨는 매일,\n키는 한 달에 한 번!', to: '/reflection' }

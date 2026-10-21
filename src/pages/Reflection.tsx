@@ -38,9 +38,11 @@ export default function Reflection() {
       </div>
       <ol className="flex flex-1 flex-col px-5 pb-4 pt-4">
         {WEEKLY_ITEMS.map((q, i) => (
-          <li key={q.id} className="border-b-2 border-dashed border-line py-5">
-            <p className="text-[18px] text-muted">
-              {i + 1}. {q.area}
+          // 문항마다 초록 선으로 나눔 (점선 공책 줄과 섞여 문항 경계가 안 보이던 문제)
+          <li key={q.id} className={`border-t-[3px] border-primary py-5 ${i === WEEKLY_ITEMS.length - 1 ? 'border-b-[3px]' : ''}`}>
+            <p className="flex items-center gap-2 text-[18px] font-bold text-primary">
+              <span className="flex size-7 items-center justify-center rounded-full bg-primary text-[17px] text-on-primary">{i + 1}</span>
+              {q.area}
             </p>
             <p className="text-[24px] font-bold leading-snug">{q.text}</p>
             <div role="radiogroup" aria-label={q.text} className="mt-3 grid grid-cols-5">

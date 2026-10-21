@@ -1,7 +1,8 @@
-// 시간 없이 하는 장면: 할 일 + 도움용 체크리스트(안 눌러도 넘어감) + 보낼 문장 복사
+// 시간 없이 하는 장면: 할 일 + 도움용 체크리스트(안 눌러도 넘어감) + 보낼 문장 (카톡, 복사, 문자)
 import { useState } from 'react'
 import type { GuideStep } from '../../data/types'
 import CheckBox from '../CheckBox'
+import KakaoShareButton from '../KakaoShareButton'
 
 type DoStepT = Extract<GuideStep, { kind: 'do' }>
 
@@ -25,7 +26,11 @@ export default function DoStep({ step }: { step: DoStepT }) {
         <div className="sketch sketch-alt px-4 py-4">
           <p className="text-[18px] text-muted">이렇게 보내봐도 돼</p>
           <p className="mt-1 select-all text-[23px] leading-snug">{step.copyText}</p>
-          <div className="mt-3 flex gap-5 text-[19px] font-bold">
+          {/* 식물 이야기 나누기: 아는 사람한테 카톡으로 바로 (앱 링크 없이 문장만) */}
+          <KakaoShareButton className="mt-3" make={() => ({ title: '새 잎', text: step.copyText ?? '', url: null })}>
+            카톡으로 물어보기
+          </KakaoShareButton>
+          <div className="mt-2 flex gap-5 text-[19px] font-bold">
             <button type="button" onClick={copy} className="text-primary">
               {copied ? '복사했어 ✓' : '복사하기'}
             </button>

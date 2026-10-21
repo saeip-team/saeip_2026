@@ -1,7 +1,7 @@
 // 오늘: 그림일기 한 장 — 큰 날짜 + 날씨 칸 → 새 잎의 말풍선 → 오늘 할 돌봄 하나 → 이번 주 스티커
 // 말풍선이 안내를 대신함: 날씨 적기 전엔 "날씨부터 알려줄래?", 적고 나면 그 날씨에 맞게, 새 달이 되면 마음 키 재기
 // 레퍼런스: grug(빈칸·손글씨), Bears Gratitude(큰 날짜·스티커 보상), 하루콩(탭 몇 번, 아이콘 달력)
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import MissionCard from '../components/MissionCard'
@@ -13,6 +13,7 @@ import Speech from '../components/Speech'
 import { emotionMeta } from '../data/emotions'
 import { STAGE_THRESHOLDS, pointsToNextStage, stageFromPoints } from '../data/plant'
 import {
+  clearNotice,
   currentMood,
   daysSinceLastVisit,
   getGuideProgress,
@@ -23,6 +24,7 @@ import {
   listCheckIns,
   listMissionLogs,
   listReflections,
+  peekNotice,
   recommendMissions,
   sentLetterToday,
   unreadLetter,
@@ -47,6 +49,9 @@ export default function Home() {
   const state = useLocation().state as HomeState | null
   const grown = state?.grown
   const grewTo = grown && stageFromPoints(grown.before) !== stageFromPoints(grown.after) ? stageFromPoints(grown.after) : null
+  // 산책 등 타이머 미션을 앱이 대신 "한 걸로" 적어뒀으면 한 번 알려줌 (store.settleStaleGuide)
+  const [notice] = useState(peekNotice)
+  useEffect(() => clearNotice(), [])
   const { top } = recommendMissions()
   const today = todayKey()
   const logs = listMissionLogs()
@@ -65,6 +70,8 @@ export default function Home() {
   const say =
     state?.toast && !grown
       ? { text: state.toast }
+      : notice && !grown
+      ? { text: notice }
       : homeSays({
           date: today,
           mood,

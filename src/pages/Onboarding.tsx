@@ -14,6 +14,10 @@ import type { Activity, PlantKind } from '../data/types'
 
 const STEPS = 4
 
+// 카톡 초대 링크(?code=GT-...)로 들어오면 워크숍 코드가 미리 채워짐 (나 탭 "워크숍 친구 초대하기")
+// 첫 화면 → 온보딩으로 넘어가면 주소 뒤 ?code 가 사라지므로 앱이 처음 열릴 때 읽어둠
+const INVITE_CODE = (new URLSearchParams(window.location.search).get('code') ?? '').toUpperCase()
+
 export default function Onboarding() {
   const navigate = useNavigate()
   const [step, setStep] = useState(0)
@@ -23,7 +27,7 @@ export default function Onboarding() {
   const [plantName, setPlantName] = useState('')
   const [plantKind, setPlantKind] = useState<PlantKind>('모르겠어')
   const [plantSince, setPlantSince] = useState(todayKey())
-  const [workshopCode, setWorkshopCode] = useState('')
+  const [workshopCode, setWorkshopCode] = useState(INVITE_CODE)
   const [consent, setConsent] = useState(false)
 
   if (getUser()) return <Navigate to="/" replace />

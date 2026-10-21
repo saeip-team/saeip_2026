@@ -6,6 +6,7 @@ import { useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
+import KakaoShareButton from '../components/KakaoShareButton'
 import { StampMark } from '../components/LetterPaper'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
@@ -13,6 +14,7 @@ import { HelpSheet } from '../components/SupportNote'
 import { weatherDay } from '../data/emotions'
 import { availableStamps, getTodayCheckIn, hasCrisisWords, sendLetter, writeSelfLetter } from '../data/store'
 import type { Stamp } from '../data/types'
+import { makeCard } from '../lib/card'
 
 const ALL: Stamp[] = ['sprout', 'water', 'sun', 'cloud', 'wind', 'flower']
 
@@ -115,6 +117,23 @@ export default function LetterWrite() {
           <Button full disabled={!text.trim()} onClick={send}>
             {self ? '봉투 닫기' : '보내기'}
           </Button>
+          {/* 익명 대신 아는 사람한테: 편지 카드를 카톡으로 (우체통엔 안 들어감) */}
+          {!self && text.trim() && (
+            <KakaoShareButton
+              variant="link"
+              className="mt-1"
+              make={async () => {
+                const t = text.trim()
+                if (hasCrisisWords(t)) {
+                  setWorry(true)
+                  return null
+                }
+                return { title: '새 잎 편지', text: t, image: await makeCard({ label: '너한테 해주고 싶은 말', text: t }) }
+              }}
+            >
+              아는 사람한테 카톡으로 보낼래
+            </KakaoShareButton>
+          )}
         </div>
       )}
     </div>

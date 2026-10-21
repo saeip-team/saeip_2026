@@ -170,7 +170,7 @@ export function currentMood(): Emotion | null {
   if (c) return c.emotion
   const today = todayKey()
   const logs = listMissionLogs().filter((l) => todayKey(new Date(l.completedAt)) === today)
-  return logs[logs.length - 1]?.emotionAfter ?? null
+  return [...logs].reverse().find((l) => l.emotionAfter !== null)?.emotionAfter ?? null
 }
 
 // ---------- Mission ----------
@@ -245,8 +245,8 @@ export function listMissionLogs(): MissionLog[] {
 }
 
 /** 기록 저장. 사진 때문에 저장이 실패하면 사진 없이 다시 저장 (식물은 돌본 날 수로 자람: getPlant) */
-export function addMissionLog(input: Omit<MissionLog, 'id' | 'completedAt'>): MissionLog {
-  let log: MissionLog = { ...input, id: newId('l'), completedAt: new Date().toISOString() }
+export function addMissionLog(input: Omit<MissionLog, 'id' | 'completedAt'>, completedAt = new Date()): MissionLog {
+  let log: MissionLog = { ...input, id: newId('l'), completedAt: completedAt.toISOString() }
   const logs = listMissionLogs()
   if (!write(KEYS.missionLogs, [...logs, log])) {
     log = { ...log, photo: null }
@@ -276,6 +276,55 @@ export function getGuideProgress(missionId?: string): GuideProgress | null {
 
 export function saveGuideProgress(p: Omit<GuideProgress, 'updatedAt'>): void {
   write(KEYS.guide, { ...p, updatedAt: Date.now() })
+}
+
+/** 타이머가 끝나고 이만큼 지나도 안 돌아오면 한 걸로 적어둠 (산책 다녀와서 앱을 안 열었을 때) */
+const AUTO_DONE_AFTER = 30 * 60 * 1000
+const NOTICE_KEY = 'saeip.notice'
+
+/** 타이머가 끝난 지 오래된 진행 중 미션을 "한 걸로" 적어둠.
+ *  - 완료 시각 = 타이머 끝난 시각 (돌아온 시각이 아니라 시작 시각 + 미션 시간 기준)
+ *  - 해본 뒤 날씨는 모르니 비워둠(null), auto 표시 → 운영자 화면에서 따로 셈
+ *  - 오늘 화면에서 한 번 알려주도록 notice 를 남김 (peekNotice)
+ *  앱을 열 때와 다시 앱으로 돌아올 때(App) 부름 */
+export function settleStaleGuide(now = Date.now()): MissionLog | null {
+  const p = read<GuideProgress | null>(KEYS.guide, null)
+  if (!p?.endAt || now - p.endAt < AUTO_DONE_AFTER) return null
+  const mission = getMission(p.missionId)
+  clearGuideProgress()
+  if (!mission) return null
+  const end = new Date(p.endAt)
+  const day = todayKey(end)
+  const before = [...listCheckIns()].reverse().find((c) => c.date === day)?.emotion ?? null
+  const log = addMissionLog(
+    {
+      missionId: mission.id,
+      emotionBefore: before,
+      emotionAfter: null,
+      reflection: p.reflection.trim(),
+      photo: null,
+      memo: '',
+      shared: false,
+      steps: ['발견하기'],
+      auto: true,
+    },
+    end,
+  )
+  write(NOTICE_KEY, `${mission.title},\n다 한 걸로 적어뒀어. 수고했어!`)
+  return log
+}
+
+/** 오늘 화면에서 한 번만 보여줄 말. 보여준 뒤 clearNotice */
+export function peekNotice(): string | null {
+  return read<string | null>(NOTICE_KEY, null)
+}
+
+export function clearNotice(): void {
+  try {
+    localStorage.removeItem(NOTICE_KEY)
+  } catch {
+    // 무시
+  }
 }
 
 export function clearGuideProgress(): void {
@@ -326,6 +375,7 @@ export function listPosts(): Post[] {
 }
 
 export function addPost(log: MissionLog, author: string, mission: Mission): void {
+  if (log.emotionAfter === null) return // 자동으로 적은 기록은 나눔에 안 올림
   const mine = read<Omit<Post, 'empathizedByMe'>[]>(KEYS.posts, [])
   const post: Omit<Post, 'empathizedByMe'> = {
     id: newId('p'),

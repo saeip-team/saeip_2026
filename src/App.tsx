@@ -1,7 +1,7 @@
-import { useCallback, useState, type ReactNode } from 'react'
-import { Navigate, Route, Routes } from 'react-router-dom'
+import { useCallback, useEffect, useState, type ReactNode } from 'react'
+import { Navigate, Route, Routes, useLocation, useNavigate } from 'react-router-dom'
 import Layout from './components/Layout'
-import { getUser, introSeen } from './data/store'
+import { clearNotice, getUser, introSeen, peekNotice, settleStaleGuide } from './data/store'
 import Admin from './pages/Admin'
 import CheckIn from './pages/CheckIn'
 import LetterRead from './pages/LetterRead'
@@ -24,8 +24,27 @@ function RequireUser({ children }: { children: ReactNode }) {
 
 export default function App() {
   // 로그인 돼 있으면 앱 열 때 초록 인트로가 잠깐 덮였다가 걷히고 바로 오늘 화면
+  // 앱을 열 때: 화면을 그리기 전에 먼저 정리해야 오늘 화면이 바로 알려줄 수 있음 (Home 의 peekNotice)
+  useState(() => settleStaleGuide())
   const [splash, setSplash] = useState(() => !!getUser() && !introSeen())
   const hideSplash = useCallback(() => setSplash(false), [])
+  const navigate = useNavigate()
+  const { pathname } = useLocation()
+
+  // 산책처럼 화면을 끄고 하는 미션: 타이머 끝나고 오래 지나서 돌아오면 한 걸로 적어둠
+  //   다른 앱에 갔다가(화면 꺼짐 포함) 돌아올 때. 가이드·오늘 화면에 있었으면 오늘 화면에서 바로 알려줌
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState !== 'visible' || !settleStaleGuide()) return
+      if (/^\/missions\/[^/]+\/go$/.test(pathname) || pathname === '/') {
+        const toast = peekNotice() ?? undefined
+        clearNotice()
+        navigate('/', { replace: true, state: { toast } })
+      }
+    }
+    document.addEventListener('visibilitychange', check)
+    return () => document.removeEventListener('visibilitychange', check)
+  }, [pathname, navigate])
   return (
     <>
       <Routes>

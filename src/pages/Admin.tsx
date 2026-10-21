@@ -46,8 +46,9 @@ export default function Admin() {
   const missions = listMissions()
   const perMission = missions.map((m) => {
     const ls = logs.filter((l) => l.missionId === m.id)
-    const paired = ls.filter((l) => l.emotionBefore !== null)
-    const delta = paired.length ? paired.reduce((s, l) => s + (l.emotionAfter - (l.emotionBefore ?? 0)), 0) / paired.length : null
+    // 자동으로 적어둔 기록(auto)은 해본 뒤 날씨가 없어서 변화 계산에서 빠짐
+    const paired = ls.filter((l) => l.emotionBefore !== null && l.emotionAfter !== null)
+    const delta = paired.length ? paired.reduce((s, l) => s + ((l.emotionAfter ?? 0) - (l.emotionBefore ?? 0)), 0) / paired.length : null
     return { m, count: ls.length, delta, shared: ls.filter((l) => l.shared).length }
   })
   const maxCount = Math.max(1, ...perMission.map((p) => p.count))
@@ -78,6 +79,11 @@ export default function Admin() {
               </div>
             ))}
           </div>
+          {logs.some((l) => l.auto) && (
+            <p className="mt-2 text-[17px] text-muted">
+              완료한 활동 중 {logs.filter((l) => l.auto).length}회는 타이머가 끝나고 돌아오지 않아 자동으로 적은 것 (해본 뒤 날씨 없음)
+            </p>
+          )}
         </Section>
 
         <Section q="어떤 활동의 참여가 높고 낮은가?">

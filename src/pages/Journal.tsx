@@ -187,7 +187,11 @@ function DiaryPage({
               {m?.title ?? '활동'}
             </p>
             {/* 해보기 전 날씨 → 해본 뒤 날씨: 미션 이름 아래 작게 */}
-            <WeatherChange before={l.emotionBefore} after={l.emotionAfter} />
+            {l.emotionAfter !== null ? (
+              <WeatherChange before={l.emotionBefore} after={l.emotionAfter} />
+            ) : (
+              <p className="pl-8 text-[17px] text-muted">다녀온 뒤 앱을 안 열어서 한 걸로 적어뒀어</p>
+            )}
             {l.reflection && (
               <p className="ruled text-[20px]">
                 <span className="text-muted">{m?.reflect} </span>

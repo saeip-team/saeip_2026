@@ -15,6 +15,8 @@ import { STAGE_ICON, STAGE_THRESHOLDS } from '../data/plant'
 import Sticker from '../components/Sticker'
 import { currentMood, getMission, getPlant, getUser, listMissionLogs, resetAll, saveUser, todayKey, usedDays } from '../data/store'
 import type { Activity, MyPlant, PlantKind, User } from '../data/types'
+import KakaoShareButton from '../components/KakaoShareButton'
+import { appUrl } from '../lib/share'
 
 export default function Me() {
   const navigate = useNavigate()
@@ -71,6 +73,17 @@ export default function Me() {
             새 잎이랑 <span className="font-bold text-primary">D+{dday}</span>
           </Caption>
         </div>
+
+        {/* 워크숍 동료·친구 초대: 카톡으로 링크(워크숍 코드 포함). 열면 온보딩에 코드가 채워져 있음 */}
+        <KakaoShareButton
+          make={() => ({
+            title: '새 잎에 초대할게',
+            text: `${user.nickname}이(가) 새 잎에 초대했어.\n워크숍에서 심은 마음, 같이 계속 키우자.${user.workshopCode ? `\n워크숍 코드: ${user.workshopCode}` : ''}`,
+            url: appUrl(user.workshopCode ? { code: user.workshopCode } : undefined),
+          })}
+        >
+          {user.workshopCode ? '워크숍 친구 초대하기' : '친구 초대하기'}
+        </KakaoShareButton>
 
         <MyPlantSection plant={user.plant ?? null} onSave={savePlant} />
 

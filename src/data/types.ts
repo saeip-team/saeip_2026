@@ -90,7 +90,10 @@ export interface MissionLog {
   id: string
   missionId: string
   emotionBefore: Emotion | null // 그날 체크인이 없으면 null
-  emotionAfter: Emotion
+  /** 해본 뒤 날씨. 자동으로 적어둔 기록(auto)은 null */
+  emotionAfter: Emotion | null
+  /** 타이머가 끝나고 오래 돌아오지 않아 앱이 대신 "한 걸로" 적어둔 기록 (store.settleStaleGuide) */
+  auto?: boolean
   /** 돌아보기 질문에 대한 답 */
   reflection: string
   photo: string | null // 작은 data URL, 너무 크면 저장하지 않음
