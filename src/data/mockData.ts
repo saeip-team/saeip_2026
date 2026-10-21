@@ -90,7 +90,7 @@ export const MISSIONS: Mission[] = [
   },
   {
     id: 'm4',
-    title: '오늘의 순간 간직하기',
+    title: '꽃잎 하나 간직하기', // 예전 이름 '오늘의 순간 간직하기'는 뭘 하는 건지 안 보여서 바꿈
     category: '감각',
     week: 1,
     minutes: 10,

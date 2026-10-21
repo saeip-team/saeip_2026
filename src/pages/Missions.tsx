@@ -1,5 +1,5 @@
-// 미션: 새 잎이 오늘 권하는 미션 하나 + 이번 주 나머지
-// 추천 기준은 store.recommendMissions (마음 날씨·선호 활동·완료 이력·식물 유무). 이유 설명 대신 새 잎이 권하는 말로
+// 미션: 오늘(N일차) 추천 미션 하나 + 해볼 만한 다른 미션
+// 추천은 store.recommendMissions: 지금 할 수 있는 미션 중 날마다 랜덤으로 하나. 이유 설명 대신 새 잎이 권하는 말로
 // 아래 "나의 선호도": 미션 끝에 준 의미도·마음 점수 평균. 안 해본 건 해보자고 권함
 // TODO(개발): 주차 전환
 import { Link } from 'react-router-dom'
@@ -8,8 +8,8 @@ import MissionCard from '../components/MissionCard'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
 import PictureBox, { Caption } from '../components/diary/PictureBox'
-import { CATEGORY_META, CURRENT_WEEK } from '../data/mockData'
-import { currentMood, getUser, inviteFor, isOffTime, missionPreferences, recommendMissions } from '../data/store'
+import { CATEGORY_META } from '../data/mockData'
+import { currentMood, getUser, inviteFor, isOffTime, missionPreferences, recommendMissions, usedDays } from '../data/store'
 import { missionSays } from '../data/voice'
 
 export default function Missions() {
@@ -19,7 +19,7 @@ export default function Missions() {
 
   return (
     <div>
-      <PageHeader title={`${CURRENT_WEEK}주차 미션`} />
+      <PageHeader title={`${usedDays()}일차 추천 미션`} />
       <div className="flex flex-col gap-6 px-5 pb-8 pt-2">
         {/* 그림 칸: 새 잎이 권하는 오늘 미션 (오늘 화면과 같은 그림일기 한 칸) */}
         {top && (
@@ -31,14 +31,15 @@ export default function Missions() {
               <span className="anim-wiggle mt-6 inline-flex">
                 <BrandIcon name={CATEGORY_META[top.mission.category].icon} className="anim-breathe h-24 max-w-32 bg-primary" />
               </span>
-              <span className="mt-3 text-[20px] font-bold">{top.mission.title}</span>
+              <span className="mt-3 text-[18px] text-muted">오늘의 추천 미션</span>
+              <span className="text-[24px] font-bold leading-tight">{top.mission.title}</span>
             </PictureBox>
             <Caption className="font-bold text-primary decoration-primary">좋아, 해볼래 →</Caption>
           </Link>
         )}
 
         <section className="mt-4">
-          <h2 className="text-[20px] text-muted">이런 것도 있어</h2>
+          <h2 className="text-[20px] text-muted">해볼 만한 다른 미션</h2>
           {rest.map((m) => (
             <MissionCard
               key={m.id}

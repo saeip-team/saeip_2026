@@ -224,36 +224,40 @@ export function missionPreferences(): MissionPreference[] {
   })
 }
 
+/** 날짜로 정하는 "랜덤" (같은 날엔 몇 번 열어도 같은 미션, 날이 바뀌면 바뀜) */
+function dayPick<T>(items: T[], day = todayKey()): T {
+  let h = 0
+  for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0
+  return items[h % items.length]
+}
+
+/** 오늘의 추천 미션: 할 수 있는 미션 중에서 날마다 랜덤으로 하나
+ *  - 지금 시간대에 안 맞는 것(밤에 햇빛 쬐기 등), 식물이 없는데 식물이 필요한 것은 빼고 고름
+ *  - 마음이 무거운 날(비, 흐림)엔 5분 이하 가벼운 것 중에서
+ *  나머지(rest)는 선호 활동·안 해본 것 순으로 정렬 */
 export function recommendMissions(): { top: Recommendation | null; rest: Mission[] } {
   const user = getUser()
   const preferred = user?.preferredActivities ?? []
   const hasPlant = user?.hasPlant ?? true
   const mood = getTodayCheckIn()?.emotion ?? null
   const done = new Set(listMissionLogs().map((l) => l.missionId))
-
   const now = timeOfDay()
-  const score = (m: Mission) => {
-    let s = 0
-    // 시간대: 밤에 햇빛 쬐기, 산책 같은 건 권하지 않음 / 그 시간에 잘 맞는 건 조금 앞으로
-    if (isOffTime(m, now)) s -= 20
-    if (m.bestAt === now) s += 1.5
-    if (mood !== null && mood <= 2) s += (m.minutes <= 5 ? 3 : 0) + (m.category === '감각' ? 2 : 0)
-    if (preferred.includes(m.category)) s += 2
-    if (!done.has(m.id)) s += 1.5
-    if (m.needsPlant && !hasPlant) s -= 10
-    return s
-  }
-  const sorted = [...listMissions()].sort((a, b) => score(b) - score(a))
-  const top = sorted[0]
-  if (!top) return { top: null, rest: [] }
+  const all = listMissions()
+  if (!all.length) return { top: null, rest: [] }
 
-  let reason = '이번 주에 아직 안 해본 거야'
-  if (top.bestAt === now) reason = now === 'night' ? '밤에 하기 좋은 거야' : now === 'morning' ? '아침에 하기 좋은 거야' : reason
-  if (mood !== null && mood <= 2) reason = `마음 무거운 날엔 ${top.minutes}분짜리 가벼운 것부터 하자`
-  else if (preferred.includes(top.category)) reason = `네가 끌린다고 한 '${top.category}'`
-  else if (done.has(top.id)) reason = '해봤던 거라 익숙할 거야'
+  const doable = all.filter((m) => !isOffTime(m, now) && !(m.needsPlant && !hasPlant))
+  let pool = doable.length ? doable : all
+  const light = pool.filter((m) => m.minutes <= 5)
+  if (mood !== null && mood <= 2 && light.length) pool = light
+  const top = dayPick(pool)
 
-  return { top: { mission: top, reason }, rest: sorted.slice(1) }
+  const score = (m: Mission) =>
+    (isOffTime(m, now) ? -20 : 0) + (m.needsPlant && !hasPlant ? -10 : 0) + (preferred.includes(m.category) ? 2 : 0) + (done.has(m.id) ? 0 : 1.5)
+  const rest = all.filter((m) => m !== top).sort((a, b) => score(b) - score(a))
+
+  let reason = '오늘 새 잎이 골라본 거야'
+  if (mood !== null && mood <= 2 && pool === light) reason = `마음 무거운 날엔 ${top.minutes}분짜리 가벼운 것부터 하자`
+  return { top: { mission: top, reason }, rest }
 }
 
 // ---------- MissionLog ----------
