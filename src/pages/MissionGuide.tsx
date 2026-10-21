@@ -13,6 +13,7 @@ import KakaoShareButton from '../components/KakaoShareButton'
 import LikertScale from '../components/LikertScale'
 import { StampMark } from '../components/LetterPaper'
 import MoodIcon from '../components/MoodIcon'
+import PhotoPicker from '../components/PhotoPicker'
 import SketchPad from '../components/SketchPad'
 import Speech from '../components/Speech'
 import BreathGuide from '../components/guide/BreathGuide'
@@ -62,6 +63,8 @@ export default function MissionGuide() {
   const [before, setBefore] = useState<Emotion | null>(getTodayCheckIn()?.emotion ?? null)
   const [reflection, setReflection] = useState(saved?.reflection ?? '')
   const [drawing, setDrawing] = useState<string | null>(null)
+  // 표현하기: 그리기 또는 사진으로 대체 (둘 다 같은 자리 MissionLog.photo 에 저장)
+  const [expressBy, setExpressBy] = useState<'draw' | 'photo'>('draw')
   const [after, setAfter] = useState<Emotion | null>(null)
   const [askQuit, setAskQuit] = useState(false)
   const [saving, setSaving] = useState(false)
@@ -155,7 +158,7 @@ export default function MissionGuide() {
           image: await makeCard({ label: mission.title, text: reflection.trim() || `오늘 '${mission.title}' 해봤어.`, drawing: invite.drawing }),
         })}
       >
-        {invite.letter ? '오늘 그림, 카톡으로 보여주기' : '카톡으로 보여주기'}
+        {invite.letter ? `오늘 ${expressBy === 'photo' ? '사진' : '그림'}, 카톡으로 보여주기` : '카톡으로 보여주기'}
       </KakaoShareButton>
     )
     return (
@@ -177,9 +180,9 @@ export default function MissionGuide() {
             </>
           ) : (
             <>
-              <Speech className="max-w-[90%]">{'잘 그렸다!\n누구한테 보여줄래?'}</Speech>
+              <Speech className="max-w-[90%]">{expressBy === 'photo' ? '좋은 사진이다!\n누구한테 보여줄래?' : '잘 그렸다!\n누구한테 보여줄래?'}</Speech>
               <div className="sketch w-[80%] p-1.5 [--sketch-fill:#fff]">
-                <img src={invite.drawing ?? ''} alt="오늘 그린 그림" className="w-full" />
+                <img src={invite.drawing ?? ''} alt={expressBy === 'photo' ? '오늘 찍은 사진' : '오늘 그린 그림'} className="w-full" />
               </div>
             </>
           )}
@@ -294,8 +297,20 @@ export default function MissionGuide() {
 
         {cur.kind === 'express' && (
           <section className="w-full">
-            <h1 className="mb-3 whitespace-pre-line text-[28px] font-bold leading-snug">{mission.draw ?? '오늘을\n한 칸에 그려봐'}</h1>
-            <SketchPad onChange={setDrawing} />
+            <h1 className="mb-3 whitespace-pre-line text-[28px] font-bold leading-snug">
+              {expressBy === 'draw' ? (mission.draw ?? '오늘을\n한 칸에 그려봐') : '그리기 대신\n사진 한 장 남겨봐'}
+            </h1>
+            {expressBy === 'draw' ? <SketchPad onChange={setDrawing} /> : <PhotoPicker value={drawing} onChange={setDrawing} />}
+            <button
+              type="button"
+              onClick={() => {
+                setDrawing(null)
+                setExpressBy(expressBy === 'draw' ? 'photo' : 'draw')
+              }}
+              className="mt-4 block w-full text-center text-[19px] text-muted underline underline-offset-4"
+            >
+              {expressBy === 'draw' ? '사진으로 대체하기' : '그냥 그림으로 그릴래'}
+            </button>
           </section>
         )}
 

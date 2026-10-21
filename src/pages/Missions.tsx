@@ -1,4 +1,4 @@
-// 미션: 오늘(N일차) 추천 미션 하나 + 해볼 만한 다른 미션
+// 미션: 이번 주 추천 미션 하나 + 해볼 만한 다른 미션
 // 추천은 store.recommendMissions: 지금 할 수 있는 미션 중 날마다 랜덤으로 하나. 이유 설명 대신 새 잎이 권하는 말로
 // 아래 "나의 선호도": 미션 끝에 준 의미도·마음 점수 평균. 안 해본 건 해보자고 권함
 // TODO(개발): 주차 전환
@@ -8,8 +8,8 @@ import MissionCard from '../components/MissionCard'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
 import PictureBox, { Caption } from '../components/diary/PictureBox'
-import { CATEGORY_META } from '../data/mockData'
-import { currentMood, getUser, inviteFor, isOffTime, missionPreferences, recommendMissions, usedDays } from '../data/store'
+import { CATEGORY_META, CURRENT_WEEK } from '../data/mockData'
+import { currentMood, getUser, inviteFor, isOffTime, missionPreferences, recommendMissions } from '../data/store'
 import { missionSays } from '../data/voice'
 
 export default function Missions() {
@@ -19,7 +19,7 @@ export default function Missions() {
 
   return (
     <div>
-      <PageHeader title={`${usedDays()}일차 추천 미션`} />
+      <PageHeader title={`${CURRENT_WEEK}주차 미션`} />
       <div className="flex flex-col gap-6 px-5 pb-8 pt-2">
         {/* 그림 칸: 새 잎이 권하는 오늘 미션 (오늘 화면과 같은 그림일기 한 칸) */}
         {top && (
@@ -67,7 +67,7 @@ function PreferenceSection() {
   return (
     <section className="mt-4">
       <h2 className="text-[24px] font-bold">나의 선호도</h2>
-      <p className="text-[18px] text-muted">미션 끝에 준 점수 평균 (5점 만점)</p>
+      <p className="text-[18px] text-muted">5점 만점</p>
       <ul className="mt-2 flex flex-col">
         {rated.map(({ mission: m, count, meaning, okay }) => (
           <li key={m.id}>
