@@ -55,8 +55,9 @@ export type GuideStep =
   | { kind: 'breathe'; text: string; breaths: number }
   /** 시간 재며 하기. cues 가 시간에 맞춰 하나씩 바뀜. checklist 는 타이머가 가는 동안 하면서 보는 것 (산책 중 찾을 것 등) */
   | { kind: 'timer'; text: string; seconds: number; cues: string[]; eyesClosed?: boolean; pocket?: boolean; checklist?: string[] }
-  /** 시간 없이 하는 일. 체크리스트는 도움용(안 눌러도 넘어감) */
-  | { kind: 'do'; text: string; checklist?: string[]; copyText?: string }
+  /** 시간 없이 하는 일. 체크리스트는 도움용(안 눌러도 넘어감)
+   *  oneOf: 둘 중 하나만 체크되는 항목 번호 (예: 흙이 말랐으면 / 축축하면) */
+  | { kind: 'do'; text: string; checklist?: string[]; oneOf?: number[]; copyText?: string }
 
 export interface Mission {
   id: string

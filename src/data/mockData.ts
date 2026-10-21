@@ -85,7 +85,7 @@ export const MISSIONS: Mission[] = [
     draw: '오늘 내 식물 얼굴\n그려줘',
     guide: [
       { kind: 'breathe', text: '식물 앞에서\n숨 한 번', breaths: 1 },
-      { kind: 'do', text: '손가락 한 마디만큼\n흙에 쏙', checklist: ['말랐으면 화분 밑으로 나올 때까지 물', '축축하면 오늘은 물 패스', '시든 잎 있으면 살살 정리', '새 잎 났나 찾아보기'] },
+      { kind: 'do', text: '손가락 한 마디만큼\n흙에 쏙', checklist: ['말랐으면 화분 밑으로 나올 때까지 물', '축축하면 오늘은 물 패스', '시든 잎 있으면 살살 정리', '새 잎 났나 찾아보기'], oneOf: [0, 1] },
     ],
   },
   {
