@@ -31,7 +31,7 @@ export default function BottomTabBar() {
             to={t.to}
             end={t.end}
             className={({ isActive }) =>
-              `flex min-h-15 flex-col items-center justify-center gap-0 text-[17px] ${isActive ? 'font-bold text-text' : 'text-muted'}`
+              `flex min-h-15 flex-col items-center justify-center gap-0.5 text-[12px] ${isActive ? 'font-bold text-text' : 'font-medium text-muted'}`
             }
           >
             {({ isActive }) => (

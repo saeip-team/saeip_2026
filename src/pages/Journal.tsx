@@ -58,16 +58,16 @@ export default function Journal() {
       <div className="flex flex-col gap-8 px-5 pb-8">
         <section className="sketch px-3 pb-3 pt-3 [--sketch-fill:#fffefa] [--sketch-w:2.5px]">
           <div className="flex items-baseline justify-between px-1">
-            <h2 className="text-[24px] font-bold">{now.getMonth() + 1}월</h2>
+            <h2 className="t-q">{now.getMonth() + 1}월</h2>
             {selected && (
-              <button onClick={() => setSelected(null)} className="text-[18px] text-muted underline underline-offset-4">
+              <button onClick={() => setSelected(null)} className="text-[14px] font-medium text-muted underline underline-offset-4">
                 다 보기
               </button>
             )}
           </div>
           <div className="mt-2 grid grid-cols-7 text-center">
             {DOW.map((d) => (
-              <span key={d} className="pb-1 text-[18px] text-muted">
+              <span key={d} className="t-meta pb-1">
                 {d}
               </span>
             ))}
@@ -88,10 +88,10 @@ export default function Journal() {
                   {mood ? (
                     <>
                       <BrandIcon name={emotionMeta(mood).icon} className="h-6 bg-text" />
-                      <span className={`text-[15px] leading-none ${missionDays.has(d) ? 'marker-leaf' : ''} ${isToday ? 'font-bold text-text' : missionDays.has(d) ? 'text-text' : 'text-muted'}`}>{Number(d.slice(-2))}</span>
+                      <span className={`text-[13px] leading-none ${missionDays.has(d) ? 'marker-leaf' : ''} ${isToday ? 'font-bold text-text' : missionDays.has(d) ? 'text-text' : 'text-muted'}`}>{Number(d.slice(-2))}</span>
                     </>
                   ) : (
-                    <span className={`text-[18px] ${missionDays.has(d) ? 'marker-leaf' : ''} ${isToday ? 'font-bold text-text' : missionDays.has(d) ? '' : 'text-muted/60'}`}>{Number(d.slice(-2))}</span>
+                    <span className={`text-[15px] ${missionDays.has(d) ? 'marker-leaf' : ''} ${isToday ? 'font-bold text-text' : missionDays.has(d) ? '' : 'text-muted/60'}`}>{Number(d.slice(-2))}</span>
                   )}
                 </button>
               )
@@ -105,7 +105,7 @@ export default function Journal() {
 
         {dates.length === 0 &&
           (selected ? (
-            <p className="py-6 text-center text-[20px] text-muted">이 날은 비어 있어</p>
+            <p className="t-desc py-6 text-center text-[15px]">이 날은 비어 있어</p>
           ) : (
             // 처음 쓰는 사람: 빈 일기장 대신 새 잎이 첫 장을 같이 채우자고 함
             <div>
@@ -118,7 +118,7 @@ export default function Journal() {
                 </div>
               </PictureBox>
               <Link to="/checkin" className="block">
-                <Caption className="font-bold text-primary">오늘 날씨 적으러 가기 →</Caption>
+                <Caption action>오늘 날씨 적으러 가기 →</Caption>
               </Link>
             </div>
           ))}
@@ -158,17 +158,17 @@ function DiaryPage({
     <article className="sketch sketch-alt px-4 pb-4 pt-3 [--sketch-fill:#fffefa]">
       {/* 그림일기 머리: 날짜 + 날씨 동그라미 */}
       <header className="flex items-center justify-between gap-2 border-b-2 border-text/80 pb-2">
-        <p className="whitespace-nowrap text-[20px] font-bold">
+        <p className="whitespace-nowrap text-[15px] font-bold tabular-nums">
           {d.getMonth() + 1}월 {d.getDate()}일 <span className="font-normal">{d.toLocaleDateString('ko-KR', { weekday: 'short' })}</span>
         </p>
         <WeatherCircles mood={last?.emotion ?? null} small />
       </header>
 
       {last && [last].map((c) => (
-        <p key={c.id} className="mt-2 text-[21px]">
+        <p key={c.id} className="t-body mt-2">
           {emotionMeta(c.emotion).weather}
           {c.feelings.length > 0 && ` (${c.feelings.join(', ')})`}
-          {c.memo && <span className="block text-muted">왜냐면 {c.memo}</span>}
+          {c.memo && <span className="t-desc block text-[15px]">왜냐면 {c.memo}</span>}
         </p>
       ))}
 
@@ -182,7 +182,7 @@ function DiaryPage({
                 <img src={l.photo} alt={`${m?.title ?? '활동'} 그림`} className="w-full object-cover" />
               </div>
             )}
-            <p className="mt-2 flex items-center gap-2 text-[21px]">
+            <p className="t-item mt-2 flex items-center gap-2 text-[16px]">
               {m && <Sticker name={CATEGORY_META[m.category].icon} seed={l.id} className="h-6" />}
               {m?.title ?? '활동'}
             </p>
@@ -190,29 +190,29 @@ function DiaryPage({
             {l.emotionAfter !== null ? (
               <WeatherChange before={l.emotionBefore} after={l.emotionAfter} />
             ) : (
-              <p className="pl-8 text-[17px] text-muted">다녀온 뒤 앱을 안 열어서 한 걸로 적어뒀어</p>
+              <p className="t-desc pl-8 text-[13px]">다녀온 뒤 앱을 안 열어서 한 걸로 적어뒀어</p>
             )}
             {l.reflection && (
-              <p className="ruled text-[20px]">
+              <p className="ruled t-body text-[15px] leading-[34px]">
                 <span className="text-muted">{m?.reflect} </span>
                 {l.reflection}
               </p>
             )}
-            {l.shared && <p className="text-[17px] text-primary">나눔에 올렸어</p>}
+            {l.shared && <p className="text-[13px] font-medium text-primary">나눔에 올렸어</p>}
           </div>
         )
       })}
 
       {received.length > 0 && (
         <section className="mt-4 border-t-2 border-dashed border-line pt-3">
-          <p className="text-[18px] text-muted">바람이 데려온 말</p>
+          <p className="t-section text-[14px]">바람이 데려온 말</p>
           {received.map((l) => (
             <div key={l.id} className="mt-2 flex gap-3 border-b border-dashed border-line pb-3 last:border-b-0 last:pb-0">
               <StampMark stamp={l.stamp} className="mt-1 size-10 shrink-0 scale-90 [&>*]:h-6" />
               <div className="min-w-0 flex-1">
-                <p className="text-[21px] leading-snug">"{l.text}"</p>
+                <p className="font-hand text-[20px] leading-snug">"{l.text}"</p>
                 {l.myReply && (
-                  <p className="mt-1 flex items-center gap-1.5 text-[19px] text-primary">
+                  <p className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-primary">
                     <ReplyArrow />
                     <BrandIcon name={replyIcon(l.myReply)} className="h-5 max-w-7 bg-primary" />
                     {l.myReply.mark}
@@ -226,20 +226,20 @@ function DiaryPage({
 
       {letters.length > 0 && (
         <section className="mt-4 border-t-2 border-dashed border-line pt-3">
-          <p className="text-[18px] text-muted">{date === todayKey() ? '오늘 건넨 말' : '이 날 건넨 말'}</p>
+          <p className="t-section text-[14px]">{date === todayKey() ? '오늘 건넨 말' : '이 날 건넨 말'}</p>
           {letters.map((l) => (
             <div key={l.id} className="mt-2 flex gap-3 border-b border-dashed border-line pb-3 last:border-b-0 last:pb-0">
               <StampMark stamp={l.stamp} className="mt-1 size-10 shrink-0 scale-90 [&>*]:h-6" />
               <div className="min-w-0 flex-1">
-                <p className="text-[21px] leading-snug">"{l.text}"</p>
+                <p className="font-hand text-[20px] leading-snug">"{l.text}"</p>
                 {l.reply ? (
-                  <p className="mt-1 flex items-center gap-1.5 text-[19px] text-primary">
+                  <p className="mt-1 flex items-center gap-1.5 text-[14px] font-semibold text-primary">
                     <ReplyArrow />
                     <BrandIcon name={replyIcon(l.reply)} className="h-5 max-w-7 bg-primary" />
                     {l.reply.mark}
                   </p>
                 ) : (
-                  <p className="mt-1 flex items-center gap-1.5 text-[18px] text-muted">
+                  <p className="t-desc mt-1 flex items-center gap-1.5">
                     <ReplyArrow />
                     아직 답장 기다리는 중
                   </p>

@@ -63,7 +63,7 @@ export default function LetterWrite() {
         {worry ? (
           <div className="flex flex-col gap-4">
             <HelpSheet open onClose={() => setWorry(false)} />
-            <p className="text-[20px]">이 마음은 낯선 사람보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해.</p>
+            <p className="t-body">이 마음은 낯선 사람보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해.</p>
             <Button variant="ghost" onClick={() => setWorry(false)}>
               다시 쓸래
             </Button>
@@ -79,14 +79,14 @@ export default function LetterWrite() {
                 placeholder={self ? '예: 30일 동안 잘 해냈어. 그때도 천천히 가자' : '예: 오늘 하루 버틴 것만으로도 잘한 거야'}
                 rows={4}
                 maxLength={80}
-                className="ruled w-full resize-none bg-transparent text-[23px] outline-none"
+                className="ruled w-full resize-none bg-transparent font-hand text-[23px] outline-none"
               />
-              <span className="block text-right text-[18px] text-muted">{text.length}/80</span>
+              <span className="t-meta block text-right">{text.length}/80</span>
             </label>
 
             {!self && (
               <section>
-                <p className="text-[19px] text-muted">우표</p>
+                <p className="t-section">우표</p>
                 <div className="mt-2 grid grid-cols-6 gap-1.5">
                   {ALL.map((s) => {
                     const has = owned.includes(s)
@@ -104,7 +104,7 @@ export default function LetterWrite() {
                     )
                   })}
                 </div>
-                <p className="mt-1 text-[18px] text-muted">미션을 하면 우표가 늘어나</p>
+                <p className="t-desc mt-1">미션을 하면 우표가 늘어나</p>
               </section>
             )}
           </>
@@ -113,7 +113,7 @@ export default function LetterWrite() {
 
       {!worry && (
         <div className="paper sticky bottom-0 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
-          <p className="mb-2 text-center text-[18px] text-muted">{self ? '30일 뒤에 나한테만 도착해' : `${mood ? `${weatherDay(mood)}인 ` : ''}누군가에게 익명으로`}</p>
+          <p className="t-desc mb-2 text-center">{self ? '30일 뒤에 나한테만 도착해' : `${mood ? `${weatherDay(mood)}인 ` : ''}누군가에게 익명으로`}</p>
           <Button full disabled={!text.trim()} onClick={send}>
             {self ? '봉투 닫기' : '보내기'}
           </Button>

@@ -31,7 +31,9 @@ export default function PictureBox({ mood = null, children, className = '' }: { 
   )
 }
 
-/** 그림 칸 아래 한 줄 (밑줄 위에 손글씨). 그림일기 아래 글 칸처럼 */
-export function Caption({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <span className={`mx-auto mt-4 block w-fit border-b-[1.5px] border-text/30 px-4 pb-1 text-center text-[19px] ${className}`}>{children}</span>
+/** 그림 칸 아래 한 줄 (밑줄 위에). 그림일기 아래 글 칸처럼
+ *  기본은 손글씨 장식 문구. action = 누르면 어딘가로 가는 줄 → 버튼 글씨처럼 산세리프 굵게 초록 */
+export function Caption({ children, className = '', action = false }: { children: ReactNode; className?: string; action?: boolean }) {
+  const look = action ? 'border-primary/40 text-[16px] font-bold text-primary' : 'border-text/30 font-hand text-[19px]'
+  return <span className={`mx-auto mt-4 block w-fit border-b-[1.5px] px-4 pb-1 text-center ${look} ${className}`}>{children}</span>
 }

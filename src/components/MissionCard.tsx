@@ -22,8 +22,8 @@ export default function MissionCard({ mission: m, dim, note, to, entry }: Props)
         <BrandIcon name={icon} className="h-9 max-w-full bg-text" />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block text-[22px] leading-snug">{m.title}</span>
-        <span className="block text-[18px] text-muted">
+        <span className="t-item block">{m.title}</span>
+        <span className="t-desc block">
           {m.minutes}분{note && `, ${note}`}
         </span>
       </span>

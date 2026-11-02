@@ -80,8 +80,8 @@ export default function Mailbox() {
             </>
           )}
           </PictureBox>
-          <div className="mt-5 flex items-center gap-6 text-[21px]">
-            <Link to="/mail/write" className="sketch px-5 py-2 text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]">
+          <div className="mt-5 flex items-center gap-6 text-[16px]">
+            <Link to="/mail/write" className="sketch px-5 py-2.5 font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]">
               편지 쓰기
             </Link>
             <Link to="/mail/write?self=1" className="text-muted underline underline-offset-4">
@@ -92,8 +92,8 @@ export default function Mailbox() {
 
         {/* 받은 편지 */}
         <section>
-          <p className="text-[20px] text-muted">바람이 데려온 편지</p>
-          {inbox.length === 0 && <p className="py-3 text-[19px] text-muted">이번 주엔 아직 안 왔어</p>}
+          <p className="t-section">바람이 데려온 편지</p>
+          {inbox.length === 0 && <p className="t-desc py-3 text-[15px]">이번 주엔 아직 안 왔어</p>}
           {inbox.map((l) => (
             <Link
               key={l.id}
@@ -107,8 +107,8 @@ export default function Mailbox() {
             >
               <StampMark stamp={l.stamp} className="size-11 scale-90" />
               <span className="min-w-0 flex-1">
-                <span className={`block truncate text-[21px] ${l.read ? 'text-muted' : 'font-bold'}`}>{l.read ? l.text : '새 편지가 도착했어!'}</span>
-                <span className="block text-[18px] text-muted">{todayKey(new Date(l.arrivedAt)) === todayKey() ? '오늘' : md(l.arrivedAt)}</span>
+                <span className={`block truncate text-[16px] ${l.read ? 'text-muted' : 'font-bold'}`}>{l.read ? l.text : '새 편지가 도착했어!'}</span>
+                <span className="t-meta block">{todayKey(new Date(l.arrivedAt)) === todayKey() ? '오늘' : md(l.arrivedAt)}</span>
               </span>
               {!l.read && <span className="size-2.5 rounded-full bg-primary" aria-label="새 편지" />}
               {l.myReply && <BrandIcon name={replyIcon(l.myReply)} className="h-6 max-w-8 bg-muted" label={`'${l.myReply.mark}' 보냄`} />}
@@ -119,19 +119,19 @@ export default function Mailbox() {
         {/* 보낸 편지 */}
         {sent.length > 0 && (
           <section>
-            <p className="text-[20px] text-muted">내가 보낸 편지</p>
+            <p className="t-section">내가 보낸 편지</p>
             {sent.map((l) => {
               const st = letterStatus(l)
               return (
                 <div key={l.id} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3">
                   <StampMark stamp={l.stamp} className="size-11 scale-90" />
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate text-[21px]">{l.text}</span>
-                    <span className="block text-[18px] text-muted">
+                    <span className="block truncate text-[16px] font-medium">{l.text}</span>
+                    <span className="t-meta block">
                       {st === 'flying' ? '바람이 데려가는 중…' : st === 'arrived' ? `${md(l.sentAt)} 누군가한테 닿았어` : ''}
                     </span>
                     {st === 'replied' && (
-                      <span className="flex items-center gap-1.5 text-[19px] text-primary">
+                      <span className="flex items-center gap-1.5 text-[14px] font-semibold text-primary">
                         <ReplyArrow />
                         <BrandIcon name={replyIcon(l.reply!)} className="h-5 max-w-7 bg-primary" />
                         {l.reply!.mark}
@@ -145,7 +145,7 @@ export default function Mailbox() {
         )}
 
         {older > 0 && (
-          <Link to="/journal" className="-mt-4 self-start text-[18px] text-muted underline underline-offset-4">
+          <Link to="/journal" className="-mt-4 self-start text-[14px] font-medium text-muted underline underline-offset-4">
             지난 편지 {older}통은 기록에 있어
           </Link>
         )}
@@ -153,11 +153,11 @@ export default function Mailbox() {
         {/* 나에게 쓴 느린 편지 */}
         {self.length > 0 && (
           <section>
-            <p className="text-[20px] text-muted">30일 뒤의 나에게</p>
+            <p className="t-section">30일 뒤의 나에게</p>
             {self.map((l) => {
               const left = Math.ceil((Date.parse(l.openAt) - Date.now()) / 86400000)
               return (
-                <p key={l.id} className="border-b-2 border-dashed border-line py-3 text-[21px]">
+                <p key={l.id} className="t-body border-b-2 border-dashed border-line py-3">
                   {left > 0 ? `${left}일 뒤에 열려` : l.text}
                 </p>
               )

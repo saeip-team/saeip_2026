@@ -66,8 +66,8 @@ export default function Me() {
             <svg aria-hidden viewBox="0 0 240 18" className="-mt-1 h-4 w-[56%] text-soil" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" style={{ filter: 'url(#wobble)' }}>
               <path d="M4 12c26-4 48 3 76-1s48-3 78 0 48 3 78-2" />
             </svg>
-            <p className="mt-3 text-[28px] font-bold leading-tight">{user.nickname}</p>
-            {user.workshopCode && <p className="text-[18px] text-muted">{user.workshopCode}</p>}
+            <p className="t-title mt-3 text-[22px]">{user.nickname}</p>
+            {user.workshopCode && <p className="t-meta">{user.workshopCode}</p>}
           </PictureBox>
           <Caption>
             새 잎이랑 <span className="font-bold text-primary">D+{dday}</span>
@@ -95,14 +95,14 @@ export default function Me() {
               return (
                 <li key={t.stage} className="flex flex-col items-center gap-1">
                   <BrandIcon name={STAGE_ICON[t.stage]} className={`h-9 w-11 max-w-none ${i <= idx ? 'bg-primary' : 'bg-cloud'}`} />
-                  <span className={`text-[16px] ${i === idx ? 'underline underline-offset-4' : 'text-muted'}`}>{t.stage}</span>
+                  <span className={`text-[13px] ${i === idx ? 'font-bold underline underline-offset-4' : 'text-muted'}`}>{t.stage}</span>
                 </li>
               )
             })}
           </ol>
-          <p className="mt-6 text-[20px] text-muted">그동안 한 미션</p>
+          <p className="t-section mt-6">그동안 한 미션</p>
           {logs.length === 0 ? (
-            <p className="mt-1 text-[19px]">미션 하나 할 때마다 여기 스티커 하나씩 붙여줄게.</p>
+            <p className="t-desc mt-1 text-[15px]">미션 하나 할 때마다 여기 스티커 하나씩 붙여줄게.</p>
           ) : (
             <Link to="/journal" className="mt-2 flex flex-wrap gap-2" aria-label={`그동안 한 미션 ${logs.length}개, 기록에서 보기`}>
               {logs.map((l) => {
@@ -114,8 +114,8 @@ export default function Me() {
         </section>
 
         <section>
-          <h2 className="text-[24px] font-bold">요즘 끌리는 건</h2>
-          <div className="mt-1 flex flex-wrap gap-x-1">
+          <h2 className="t-q">요즘 끌리는 건</h2>
+          <div className="mt-3 flex flex-wrap gap-2">
             {ACTIVITIES.map((a) => (
               <Chip key={a} selected={user.preferredActivities.includes(a)} onClick={() => toggleActivity(a)}>
                 {a}
@@ -125,15 +125,15 @@ export default function Me() {
         </section>
 
         <CheckBox checked={user.largeText} onChange={(v) => update({ ...user, largeText: v })}>
-          <span className="block text-[22px] font-bold">글씨 크게</span>
+          <span className="t-item block">글씨 크게</span>
         </CheckBox>
 
         <CheckBox checked={user.shareConsent} onChange={(v) => update({ ...user, shareConsent: v })}>
-          <span className="block text-[22px] font-bold">그린테라피랑 날씨랑 점수만 공유하기</span>
-          <span className="text-[18px] text-muted">(일기 글, 그림, 사진 제외)</span>
+          <span className="t-item block">그린테라피랑 날씨랑 점수만 공유하기</span>
+          <span className="t-desc block">일기 글, 그림, 사진은 빼고</span>
         </CheckBox>
 
-        <div className="mt-4 flex flex-col items-center gap-3 text-[18px]">
+        <div className="mt-4 flex flex-col items-center gap-3 text-[14px] font-medium">
           <Link to="/admin" className="text-muted underline underline-offset-4">
             운영자 화면 (그린테라피용)
           </Link>
@@ -160,16 +160,16 @@ function MyPlantSection({ plant, onSave }: { plant: MyPlant | null; onSave: (p: 
     const together = Math.max(1, Math.round((Date.parse(todayKey()) - Date.parse(plant.since)) / 86400000) + 1)
     return (
       <section>
-        <p className="text-[20px] text-muted">내 식물</p>
+        <p className="t-section">내 식물</p>
         <div className="mt-2 flex items-center gap-4">
           <BrandIcon name={KIND_ICON[plant.kind]} className="h-12 max-w-16 bg-primary" />
           <div className="flex-1">
-            <p className="text-[24px] leading-tight">{plant.name}</p>
-            <p className="text-[18px] text-muted">
+            <p className="t-item text-[18px]">{plant.name}</p>
+            <p className="t-desc">
               {plant.kind === '모르겠어' ? '' : `${plant.kind}, `}D+{together}
             </p>
           </div>
-          <button onClick={() => setEditing(true)} className="min-h-11 text-[18px] text-muted underline underline-offset-4">
+          <button onClick={() => setEditing(true)} className="min-h-11 text-[14px] font-medium text-muted underline underline-offset-4">
             수정
           </button>
         </div>
@@ -180,10 +180,10 @@ function MyPlantSection({ plant, onSave }: { plant: MyPlant | null; onSave: (p: 
   if (!editing) {
     return (
       <section>
-        <p className="text-[20px] text-muted">내 식물</p>
+        <p className="t-section">내 식물</p>
         <button onClick={() => setEditing(true)} className="sketch mt-2 flex w-full items-center gap-3 px-4 py-3 text-left">
           <BrandIcon name="seed" className="h-9 bg-cloud" />
-          <span className="flex-1 text-[21px]">워크숍에서 데려온 식물 등록하기</span>
+          <span className="t-item flex-1 text-[16px]">워크숍에서 데려온 식물 등록하기</span>
         </button>
       </section>
     )
@@ -192,11 +192,11 @@ function MyPlantSection({ plant, onSave }: { plant: MyPlant | null; onSave: (p: 
   return (
     <section className="sketch sketch-alt px-4 py-4">
       <label className="block">
-        <span className="text-[19px] text-muted">이름</span>
-        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 초록이" maxLength={10} className="blank mt-1 w-full py-1 text-[24px]" />
+        <span className="t-label">이름</span>
+        <input value={name} onChange={(e) => setName(e.target.value)} placeholder="예: 초록이" maxLength={10} className="blank mt-1 w-full py-1.5 text-[17px] placeholder:text-[#9a948b]" />
       </label>
-      <p className="mt-4 text-[19px] text-muted">어떤 식물이야?</p>
-      <div className="flex flex-wrap gap-x-1">
+      <p className="t-label mt-5">어떤 식물이야?</p>
+      <div className="mt-2 flex flex-wrap gap-2">
         {PLANT_KINDS.map((k) => (
           <Chip key={k} selected={kind === k} onClick={() => setKind(k)}>
             {k}
@@ -204,16 +204,16 @@ function MyPlantSection({ plant, onSave }: { plant: MyPlant | null; onSave: (p: 
         ))}
       </div>
       <label className="mt-4 block">
-        <span className="text-[19px] text-muted">데려온 날</span>
-        <input type="date" value={since} max={todayKey()} onChange={(e) => setSince(e.target.value)} className="blank mt-1 w-full py-1 text-[22px]" />
+        <span className="t-label">데려온 날</span>
+        <input type="date" value={since} max={todayKey()} onChange={(e) => setSince(e.target.value)} className="blank mt-1 w-full py-1.5 text-[17px]" />
       </label>
       <div className="mt-5 flex items-center justify-between">
         {plant ? (
-          <button onClick={() => { onSave(null); setEditing(false) }} className="min-h-11 text-[18px] text-danger">
+          <button onClick={() => { onSave(null); setEditing(false) }} className="min-h-11 text-[14px] font-medium text-danger">
             등록 지우기
           </button>
         ) : (
-          <button onClick={() => setEditing(false)} className="min-h-11 text-[18px] text-muted">
+          <button onClick={() => setEditing(false)} className="min-h-11 text-[14px] font-medium text-muted">
             나중에
           </button>
         )}
@@ -223,7 +223,7 @@ function MyPlantSection({ plant, onSave }: { plant: MyPlant | null; onSave: (p: 
             onSave({ name: name.trim(), kind, since })
             setEditing(false)
           }}
-          className="sketch min-h-12 px-6 text-[21px] text-on-primary disabled:opacity-30 [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]"
+          className="sketch min-h-12 px-6 text-[16px] font-bold text-on-primary disabled:opacity-30 [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]"
         >
           등록할래
         </button>

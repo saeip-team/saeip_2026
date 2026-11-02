@@ -183,7 +183,7 @@ export default function MissionGuide() {
                 {'\n'}편지 한 통 보내볼래?
               </Speech>
               <StampMark stamp={invite.stamp} className="anim-grow size-28 [&>*]:h-16 [&>*]:max-w-20" />
-              <p className="text-center text-[20px] leading-snug text-muted">
+              <p className="t-desc text-center text-[15px]">
                 오늘 네가 듣고 싶었던 말을
                 <br />
                 누군가한테 대신 해주는 거야.
@@ -209,7 +209,7 @@ export default function MissionGuide() {
           ) : (
             shareDrawing
           )}
-          <button onClick={home} className="min-h-11 text-[18px] text-muted">
+          <button onClick={home} className="min-h-11 text-[14px] font-medium text-muted">
             {invite.letter ? '다음에 할래' : '괜찮아, 그냥 둘래'}
           </button>
         </footer>
@@ -259,7 +259,7 @@ export default function MissionGuide() {
       {/* 머리: 닫기 · 진행 점 · 단계 이름 */}
       <header className="sticky top-0 z-10 paper px-5 pt-[max(env(safe-area-inset-top),12px)]">
         <div className="flex min-h-12 items-center gap-3">
-          <button onClick={() => setAskQuit(true)} className="-ml-2 flex size-11 items-center justify-center text-[28px]" aria-label="그만하기">
+          <button onClick={() => setAskQuit(true)} className="-ml-2 flex size-11 items-center justify-center text-[22px]" aria-label="그만하기">
             ✕
           </button>
           <ol className="flex flex-1 items-center justify-center gap-2" aria-label={`${scene + 1} / ${scenes.length} 장면`}>
@@ -270,11 +270,11 @@ export default function MissionGuide() {
               />
             ))}
           </ol>
-          <span className="w-9 text-right text-[18px] text-muted">
+          <span className="t-meta w-9 text-right">
             {scene + 1}/{scenes.length}
           </span>
         </div>
-        <p className="pb-1 text-[18px] text-muted">
+        <p className="t-desc pb-1">
           {mission.title}
         </p>
       </header>
@@ -282,7 +282,7 @@ export default function MissionGuide() {
       <main key={scene} className="anim-fade-up flex flex-1 flex-col items-center px-5 pb-4 pt-3">
         {cur.kind === 'before' && (
           <>
-            <h1 className="mb-6 self-start text-[30px] font-bold leading-snug">시작 전, 지금 날씨는?</h1>
+            <h1 className="t-title mb-6 self-start text-[24px]">시작 전, 지금 날씨는?</h1>
             <EmotionPicker value={before} onChange={setBefore} />
           </>
         )}
@@ -290,7 +290,7 @@ export default function MissionGuide() {
         {cur.kind === 'guide' && (
           <>
             <BrandIcon name={CATEGORY_META[mission.category].icon} className="mb-4 h-12 max-w-20 bg-primary" />
-            <h1 className="mb-8 whitespace-pre-line text-center text-[32px] font-bold leading-snug">{cur.step.text}</h1>
+            <h1 className="t-title mb-8 whitespace-pre-line text-center text-[24px]">{cur.step.text}</h1>
             {cur.step.kind === 'breathe' && <BreathGuide breaths={cur.step.breaths} onFinish={markDone} />}
             {cur.step.kind === 'timer' && <GuideTimer step={cur.step} value={timer} onChange={setTimer} onFinish={markDone} checked={checked} onCheck={setChecked} />}
             {cur.step.kind === 'do' && <DoStep step={cur.step} />}
@@ -299,7 +299,7 @@ export default function MissionGuide() {
 
         {cur.kind === 'reflect' && (
           <label className="flex w-full flex-col">
-            <span className="whitespace-pre-line text-[32px] font-bold leading-snug">{mission.reflect}</span>
+            <span className="t-title whitespace-pre-line text-[24px]">{mission.reflect}</span>
             <textarea
               autoFocus
               value={reflection}
@@ -307,14 +307,14 @@ export default function MissionGuide() {
               placeholder="떠오르는 대로!"
               rows={5}
               maxLength={300}
-              className="ruled mt-4 resize-none bg-transparent text-[22px] outline-none placeholder:text-muted/60"
+              className="ruled mt-4 resize-none bg-transparent text-[17px] outline-none placeholder:text-[#9a948b]"
             />
           </label>
         )}
 
         {cur.kind === 'express' && (
           <section className="w-full">
-            <h1 className="mb-3 whitespace-pre-line text-[28px] font-bold leading-snug">
+            <h1 className="t-title mb-3 whitespace-pre-line text-[22px]">
               {expressBy === 'draw' ? (mission.draw ?? '오늘을\n한 칸에 그려봐') : '그리기 대신\n사진 한 장 남겨봐'}
             </h1>
             {expressBy === 'draw' ? <SketchPad onChange={setDrawing} /> : <PhotoPicker value={drawing} onChange={setDrawing} />}
@@ -324,7 +324,7 @@ export default function MissionGuide() {
                 setDrawing(null)
                 setExpressBy(expressBy === 'draw' ? 'photo' : 'draw')
               }}
-              className="mt-4 block w-full text-center text-[19px] text-muted underline underline-offset-4"
+              className="mt-4 block w-full text-center text-[15px] font-medium text-muted underline underline-offset-4"
             >
               {expressBy === 'draw' ? '사진으로 대체하기' : '그냥 그림으로 그릴래'}
             </button>
@@ -334,9 +334,9 @@ export default function MissionGuide() {
         {cur.kind === 'finish' && (
           <div className="flex w-full flex-col gap-8">
             <section>
-              <h1 className="whitespace-pre-line text-[30px] font-bold leading-snug">{'다 했다!\n해보고 난 지금 날씨는?'}</h1>
+              <h1 className="t-title whitespace-pre-line text-[24px]">{'다 했다!\n해보고 난 지금 날씨는?'}</h1>
               {(getTodayCheckIn()?.emotion ?? before) && (
-                <p className="mt-2 flex items-center gap-1 text-[18px] text-muted">
+                <p className="t-desc mt-2 flex items-center gap-1">
                   해보기 전엔 <MoodIcon emotion={(getTodayCheckIn()?.emotion ?? before)!} size="sm" />
                 </p>
               )}
@@ -349,13 +349,13 @@ export default function MissionGuide() {
 
         {cur.kind === 'rate' && (
           <div className="flex w-full flex-col">
-            <h1 className="text-[30px] font-bold leading-snug">마지막으로 두 가지만</h1>
+            <h1 className="t-title text-[24px]">마지막으로 두 가지만</h1>
             <section className="mt-6 border-t-[3px] border-primary py-5">
-              <h2 className="text-[24px] font-bold">얼마나 의미 있었어?</h2>
+              <h2 className="t-q">얼마나 의미 있었어?</h2>
               <LikertScale label="얼마나 의미 있었어?" value={meaning} onChange={setMeaning} className="mt-3" />
             </section>
             <section className="border-y-[3px] border-primary py-5">
-              <h2 className="text-[24px] font-bold">마음은 괜찮아?</h2>
+              <h2 className="t-q">마음은 괜찮아?</h2>
               <LikertScale label="마음은 괜찮아?" value={okay} onChange={setOkay} className="mt-3" />
             </section>
           </div>
@@ -366,7 +366,7 @@ export default function MissionGuide() {
         <Button full onClick={primary.onClick} disabled={primary.disabled}>
           {primary.label}
         </Button>
-        <div className="flex min-h-11 items-center justify-between text-[18px]">
+        <div className="flex min-h-11 items-center justify-between text-[15px]">
           {scene > 0 ? (
             <button onClick={() => go(scene - 1)} className="text-muted">
               ← 이전
@@ -376,7 +376,7 @@ export default function MissionGuide() {
           )}
           {secondary && (
             // 바로 위 큰 버튼 아래에서 눈에 띄면 궁금해서 누르게 됨 (멘토 피드백) → 밑줄 없이 작고 옅게
-            <button onClick={secondary.onClick} className="min-h-11 px-1 text-[16px] text-muted/80">
+            <button onClick={secondary.onClick} className="min-h-11 px-1 text-[14px] text-muted/80">
               {secondary.label}
             </button>
           )}

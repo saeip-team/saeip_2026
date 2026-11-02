@@ -6,7 +6,7 @@ export default function Speech({ children, className = '', typing = false }: { c
   const text = typing && typeof children === 'string' ? children : null
   return (
     <div className={`relative ${className}`}>
-      <div className="sketch sketch-alt px-3.5 py-2 text-center text-[20px] leading-snug whitespace-pre-line [--sketch-fill:#fff]" aria-label={text ?? undefined}>
+      <div className="sketch sketch-alt px-3.5 py-2 text-center font-hand text-[20px] leading-snug whitespace-pre-line [--sketch-fill:#fff]" aria-label={text ?? undefined}>
         {text
           ? (() => {
               // 글자마다 따로 나타나게 쪼개되, 줄은 단어(띄어쓰기) 단위로만 바뀌게 단어를 한 덩어리로 묶음

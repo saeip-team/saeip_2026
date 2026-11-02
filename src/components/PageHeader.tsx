@@ -17,16 +17,16 @@ export default function PageHeader({ title, back = false, sub, right }: Props) {
         {back && (
           <button
             onClick={() => navigate(-1)}
-            className="-ml-2 flex size-11 items-center justify-center text-[28px] leading-none"
+            className="-ml-2 flex size-11 items-center justify-center text-[22px] leading-none"
             aria-label="뒤로"
           >
             ←
           </button>
         )}
-        <h1 className="flex-1 text-[30px] font-bold leading-tight">{title}</h1>
+        <h1 className="t-title flex-1">{title}</h1>
         {right}
       </div>
-      {sub && <p className="text-[18px] text-muted">{sub}</p>}
+      {sub && <p className="t-desc">{sub}</p>}
     </header>
   )
 }

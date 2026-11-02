@@ -23,7 +23,7 @@ export default function LetterPaper({ stamp, children, className = '' }: Props) 
       <div className="absolute -top-3 right-4">
         <StampMark stamp={stamp} />
       </div>
-      <div className="ruled mt-6 min-h-24 whitespace-pre-line text-[23px]">{children}</div>
+      <div className="ruled mt-6 min-h-24 whitespace-pre-line font-hand text-[23px]">{children}</div>
     </article>
   )
 }

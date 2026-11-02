@@ -1,7 +1,6 @@
-// 1~5 고르기 (마음 키 재기, 미션 끝 의미도·마음). 고른 칸엔 초록 동그라미 낙서
+// 1~5 고르기 (마음 키 재기, 미션 끝 의미도·마음). 손그림 칸 다섯 개, 고른 칸은 초록으로 칠함 (선택 상태가 바로 보이게)
 import { LIKERT_LABELS } from '../data/mockData'
 import type { Likert } from '../data/types'
-import Scribble from './Scribble'
 
 interface Props {
   label: string
@@ -14,7 +13,7 @@ interface Props {
 
 export default function LikertScale({ label, value, onChange, previous, className = '' }: Props) {
   return (
-    <div role="radiogroup" aria-label={label} className={`grid grid-cols-5 ${className}`}>
+    <div role="radiogroup" aria-label={label} className={`grid grid-cols-5 gap-1.5 ${className}`}>
       {LIKERT_LABELS.map((text, idx) => {
         const v = (idx + 1) as Likert
         const on = value === v
@@ -26,12 +25,13 @@ export default function LikertScale({ label, value, onChange, previous, classNam
             aria-checked={on}
             aria-label={text}
             onClick={() => onChange(v)}
-            className="relative flex flex-col items-center py-1"
+            className={`sketch flex min-h-15 flex-col items-center justify-center gap-0.5 py-1.5 transition ${
+              idx % 2 ? 'sketch-alt' : ''
+            } ${on ? 'text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]' : '[--sketch-fill:#fff] [--sketch-line:#b9b2a6] [--sketch-w:1.5px]'}`}
           >
-            {on && <Scribble className="inset-x-1 inset-y-0 h-full w-[calc(100%-8px)] text-primary" />}
-            <span className={`text-[26px] leading-none ${on ? 'font-bold' : 'text-muted'}`}>{v}</span>
-            <span className={`text-[18px] ${on ? 'font-bold' : 'text-muted'}`}>{text}</span>
-            {previous === v && <span className="text-[15px] text-soil">지난번</span>}
+            <span className="text-[18px] font-bold leading-none tabular-nums">{v}</span>
+            <span className={`text-[12px] leading-tight ${on ? 'font-semibold' : 'text-muted'}`}>{text}</span>
+            {previous === v && <span className={`text-[11px] font-semibold leading-none ${on ? '' : 'text-soil'}`}>지난번</span>}
           </button>
         )
       })}

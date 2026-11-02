@@ -1,7 +1,7 @@
 // 온보딩 4단계: 첫 장 → 이름 → 끌리는 활동·식물 유무 → 워크숍 연결·데이터 동의
 // 일기장 첫 장에 이름 쓰는 느낌으로. 피드백 반영: 식물이 없어도 쓸 수 있다고 처음부터 알림
 // TODO(개발): 워크숍 코드 검증(현재는 아무 값이나 통과), 실제 로그인/계정 연결
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
@@ -13,6 +13,26 @@ import { getUser, saveUser, todayKey } from '../data/store'
 import type { Activity, PlantKind } from '../data/types'
 
 const STEPS = 4
+
+/** 둘 중 하나 고르기 (있어 / 아직 없어). 고르면 초록 펜 칸 + 동그라미 표시 */
+function Choice({ selected, onClick, children }: { selected: boolean; onClick: () => void; children: ReactNode }) {
+  return (
+    <button
+      type="button"
+      role="radio"
+      aria-checked={selected}
+      onClick={onClick}
+      className={`sketch flex min-h-13 items-center gap-2.5 px-4 text-[16px] transition ${
+        selected ? 'font-bold text-primary [--sketch-fill:#eef5ef] [--sketch-line:var(--app-primary)]' : 'text-text [--sketch-fill:#fff] [--sketch-line:#b9b2a6]'
+      }`}
+    >
+      <span aria-hidden className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${selected ? 'border-primary' : 'border-[#b9b2a6]'}`}>
+        {selected && <span className="size-2.5 rounded-full bg-primary" />}
+      </span>
+      {children}
+    </button>
+  )
+}
 
 // 카톡 초대 링크(?code=GT-...)로 들어오면 워크숍 코드가 미리 채워짐 (나 탭 "워크숍 친구 초대하기")
 // 첫 화면 → 온보딩으로 넘어가면 주소 뒤 ?code 가 사라지므로 앱이 처음 열릴 때 읽어둠
@@ -54,12 +74,12 @@ export default function Onboarding() {
     return (
       <div className="flex min-h-dvh flex-col px-6 pb-[max(env(safe-area-inset-bottom),24px)] pt-14">
         <BrandIcon name="symbol" className="h-14 bg-text" label="Green Therapy" />
-        <h1 className="mt-10 text-[40px] font-bold leading-[1.15]">
+        <h1 className="t-title mt-10 text-[30px]">
           워크숍에서 심은 거,
           <br />
           <span className="marker">여기서 계속</span> 키우기
         </h1>
-        <p className="mt-5 text-[21px] leading-relaxed text-muted">
+        <p className="t-body mt-4 text-[17px] text-muted">
           매일 마음 날씨 하나 적고,
           <br />
           끌리는 거 하나 해보고,
@@ -67,16 +87,15 @@ export default function Onboarding() {
           대충 그려두면 끝이야.
         </p>
         {/* 성장 단계: 지금은 씨앗(초록), 나머지는 앞으로 자랄 모습(흐리게). 왜 있는지 한 줄로 */}
-        <p className="mt-auto text-[19px] font-bold">
-          돌본 날이 쌓이면
-          <br />
-          씨앗이 이렇게 자라.
-        </p>
+        <div className="mt-auto">
+          <p className="t-q">돌본 날이 쌓이면</p>
+          <p className="t-desc">씨앗이 이렇게 자라.</p>
+        </div>
         <ol className="mt-3 flex items-end justify-between pb-2" aria-label="성장 단계: 지금은 씨앗, 돌본 날이 쌓이면 새싹, 꽃, 나무, 열매로 자람">
           {STAGE_THRESHOLDS.map((t, i) => (
             <li key={t.stage} className="flex flex-col items-center gap-1">
               <BrandIcon name={STAGE_ICON[t.stage]} className={`h-12 w-14 max-w-none ${i === 0 ? 'bg-primary anim-wiggle' : 'bg-cloud'}`} />
-              <span className={`text-[18px] ${i === 0 ? 'font-bold text-primary' : 'text-muted'}`}>{i === 0 ? '지금' : t.stage}</span>
+              <span className={`t-meta ${i === 0 ? 'font-bold text-primary' : ''}`}>{i === 0 ? '지금' : t.stage}</span>
             </li>
           ))}
         </ol>
@@ -95,16 +114,16 @@ export default function Onboarding() {
   return (
     <div className="flex min-h-dvh flex-col px-6 pb-[max(env(safe-area-inset-bottom),20px)] pt-[max(env(safe-area-inset-top),16px)]">
       <div className="flex min-h-12 items-center justify-between">
-        <button onClick={() => setStep(step - 1)} className="-ml-2 flex size-11 items-center justify-center text-[28px]" aria-label="이전">
+        <button onClick={() => setStep(step - 1)} className="-ml-2 flex size-11 items-center justify-center text-[22px]" aria-label="이전">
           ←
         </button>
-        <span className="text-[18px] text-muted">{step} / 3</span>
+        <span className="t-meta">{step} / 3</span>
       </div>
 
       <div key={step} className="anim-fade-up flex flex-1 flex-col pb-8 pt-6">
         {step === 1 && (
           <>
-            <h1 className="text-[32px] font-bold leading-tight">내 이름은</h1>
+            <h1 className="t-title">내 이름은</h1>
             <input
               autoFocus
               value={nickname}
@@ -112,22 +131,24 @@ export default function Onboarding() {
               placeholder="닉네임"
               maxLength={12}
               aria-label="닉네임"
-              className="blank mt-6 py-2 text-[34px] font-bold"
+              className="blank mt-6 py-2 text-[26px] font-bold placeholder:font-normal"
             />
           </>
         )}
 
         {step === 2 && (
           <>
-            <h1 className="text-[32px] font-bold leading-tight">요즘 끌리는 건</h1>
-            <ul className="mt-5 flex flex-col">
+            {/* 정보 계위 (멘토 피드백): 질문(가장 크게) > 항목(굵게) > 설명(작고 옅게). 항목과 설명은 붙이고, 다른 질문과는 넓게 */}
+            <h1 className="t-title">요즘 끌리는 건?</h1>
+            <p className="t-desc mt-1">여러 개 골라도 돼.</p>
+            <ul className="mt-4 flex flex-col">
               {ACTIVITIES.map((a) => (
                 <li key={a} className="border-b-2 border-dashed border-line py-3">
                   <CheckBox checked={activities.includes(a)} onChange={() => toggle(a)} className="w-full items-center">
                     <span className="flex items-center gap-3">
                       <span className="flex-1">
-                        <span className="block text-[23px] font-bold leading-tight">{a}</span>
-                        <span className="text-[18px] text-muted">{CATEGORY_META[a].hint}</span>
+                        <span className="t-item block">{a}</span>
+                        <span className="t-desc block">{CATEGORY_META[a].hint}</span>
                       </span>
                       <span className="flex w-12 justify-center">
                         <BrandIcon name={CATEGORY_META[a].icon} className="h-8 max-w-full bg-text" />
@@ -138,37 +159,40 @@ export default function Onboarding() {
               ))}
             </ul>
 
-            <h2 className="mt-8 text-[24px] font-bold">지금 돌보는 식물이</h2>
-            <div className="mt-2 flex gap-3">
-              <Chip selected={hasPlant === true} onClick={() => setHasPlant(true)}>
+            <h2 className="t-q mt-10">지금 돌보는 식물이 있어?</h2>
+            <div role="radiogroup" aria-label="지금 돌보는 식물" className="mt-3 grid grid-cols-2 gap-3">
+              <Choice selected={hasPlant === true} onClick={() => setHasPlant(true)}>
                 있어
-              </Chip>
-              <Chip selected={hasPlant === false} onClick={() => setHasPlant(false)}>
+              </Choice>
+              <Choice selected={hasPlant === false} onClick={() => setHasPlant(false)}>
                 아직 없어
-              </Chip>
+              </Choice>
             </div>
             {/* 식물이 있으면: 이름, 종류, 데려온 날 (나 탭 "내 식물"과 같은 항목) */}
             {hasPlant === true && (
-              <div className="anim-fade-up mt-3 flex flex-col">
+              <div className="anim-fade-up mt-6 flex flex-col">
+                <label className="t-label" htmlFor="plant-name">
+                  식물 이름
+                </label>
                 <input
+                  id="plant-name"
                   value={plantName}
                   onChange={(e) => setPlantName(e.target.value)}
-                  placeholder="이름 붙여줄래? (예: 초록이)"
+                  placeholder="예: 초록이"
                   maxLength={10}
-                  aria-label="내 식물 이름"
-                  className="blank w-full py-1 text-[22px]"
+                  className="blank mt-1 w-full py-1.5 text-[17px] placeholder:text-[#9a948b]"
                 />
-                <p className="mt-4 text-[19px] text-muted">어떤 식물이야?</p>
-                <div className="flex flex-wrap gap-x-1">
+                <p className="t-label mt-5">어떤 식물이야?</p>
+                <div className="mt-2 flex flex-wrap gap-2">
                   {PLANT_KINDS.map((k) => (
                     <Chip key={k} selected={plantKind === k} onClick={() => setPlantKind(k)}>
                       {k}
                     </Chip>
                   ))}
                 </div>
-                <label className="mt-4 block">
-                  <span className="text-[19px] text-muted">데려온 날</span>
-                  <input type="date" value={plantSince} max={todayKey()} onChange={(e) => setPlantSince(e.target.value)} className="blank mt-1 w-full py-1 text-[22px]" />
+                <label className="mt-5 block">
+                  <span className="t-label">데려온 날</span>
+                  <input type="date" value={plantSince} max={todayKey()} onChange={(e) => setPlantSince(e.target.value)} className="blank mt-1 w-full py-1.5 text-[17px]" />
                 </label>
               </div>
             )}
@@ -177,18 +201,19 @@ export default function Onboarding() {
 
         {step === 3 && (
           <>
-            <h1 className="text-[32px] font-bold leading-tight">같이 한 워크숍</h1>
+            <h1 className="t-title">같이 한 워크숍</h1>
+            <p className="t-desc mt-1">워크숍에서 받은 코드를 적어줘.</p>
             <input
               value={workshopCode}
               onChange={(e) => setWorkshopCode(e.target.value.toUpperCase())}
               placeholder="GT-2026-10"
               aria-label="워크숍 코드"
-              className="blank mt-6 py-2 text-[28px] font-bold tracking-wide"
+              className="blank mt-5 py-2 text-[22px] font-bold tracking-wide placeholder:font-normal placeholder:text-[#9a948b]"
             />
 
             <CheckBox checked={consent} onChange={setConsent} className="mt-10">
-              <span className="block text-[22px] font-bold">그린테라피랑 날씨랑 점수만 공유하기</span>
-              <span className="text-[18px] text-muted">(일기 글, 그림, 사진 제외)</span>
+              <span className="t-item block">그린테라피랑 날씨랑 점수만 공유하기</span>
+              <span className="t-desc block">일기 글, 그림, 사진은 빼고</span>
             </CheckBox>
           </>
         )}

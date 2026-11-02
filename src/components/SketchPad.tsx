@@ -111,12 +111,12 @@ export default function SketchPad({ onChange }: { onChange: (dataUrl: string | n
           }}
         />
         {count === 0 && (
-          <p className="pointer-events-none absolute inset-0 flex items-center justify-center text-[20px] text-cloud">
+          <p className="pointer-events-none absolute inset-0 flex items-center justify-center t-help text-cloud">
             여기에 슥슥
           </p>
         )}
       </div>
-      <div className="flex items-center justify-between gap-1 text-[18px] text-muted">
+      <div className="flex items-center justify-between gap-1 text-[14px] text-muted">
         <div className="flex gap-1" role="radiogroup" aria-label="색이랑 지우개">
           {COLORS.map((k) => (
             <button

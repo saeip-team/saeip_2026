@@ -39,12 +39,12 @@ export default function Reflection() {
       <ol className="flex flex-1 flex-col px-5 pb-4 pt-4">
         {WEEKLY_ITEMS.map((q, i) => (
           // 문항마다 초록 선으로 나눔 (점선 공책 줄과 섞여 문항 경계가 안 보이던 문제)
-          <li key={q.id} className={`border-t-[3px] border-primary py-5 ${i === WEEKLY_ITEMS.length - 1 ? 'border-b-[3px]' : ''}`}>
-            <p className="flex items-center gap-2 text-[18px] font-bold text-primary">
-              <span className="flex size-7 items-center justify-center rounded-full bg-primary text-[17px] text-on-primary">{i + 1}</span>
+          <li key={q.id} className={`border-t-2 border-primary/35 py-5 ${i === WEEKLY_ITEMS.length - 1 ? 'border-b-2' : ''}`}>
+            <p className="t-label flex items-center gap-2 font-bold text-primary">
+              <span className="flex size-6 items-center justify-center rounded-full bg-primary text-[13px] text-on-primary">{i + 1}</span>
               {q.area}
             </p>
-            <p className="text-[24px] font-bold leading-snug">{q.text}</p>
+            <p className="t-q mt-1.5 text-[17px]">{q.text}</p>
             <LikertScale
               label={q.text}
               value={answers[q.id]}
@@ -60,7 +60,7 @@ export default function Reflection() {
           적어두기
         </Button>
         {fromOnboarding && (
-          <Link to="/" replace className="mt-2 block text-center text-[19px] text-muted underline underline-offset-4">
+          <Link to="/" replace className="mt-2 block text-center text-[15px] text-muted underline underline-offset-4">
             나중에 할래
           </Link>
         )}

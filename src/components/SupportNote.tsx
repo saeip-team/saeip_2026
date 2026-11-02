@@ -21,16 +21,16 @@ export function HelpSheet({ open, onClose }: { open: boolean; onClose: () => voi
         onClick={(e) => e.stopPropagation()}
         className="sketch anim-fade-up paper mx-3 mb-[max(env(safe-area-inset-bottom),12px)] w-full max-w-[406px] px-5 pb-5 pt-6 [--sketch-fill:var(--app-bg)]"
       >
-        <p className="text-[24px] leading-snug">지금 바로 얘기할 수 있는 곳이야.</p>
-        <p className="text-[19px] text-muted">언제든, 얘기만 해도 괜찮아.</p>
+        <p className="t-q">지금 바로 얘기할 수 있는 곳이야.</p>
+        <p className="t-desc">언제든, 얘기만 해도 괜찮아.</p>
         <ul className="mt-3">
           {LINES.map((l) => (
             <li key={l.tel}>
-              <a href={`tel:${l.tel.replace(/-/g, '')}`} className="flex min-h-12 items-center justify-between border-t-2 border-dashed border-line py-2 text-[22px]">
+              <a href={`tel:${l.tel.replace(/-/g, '')}`} className="flex min-h-12 items-center justify-between border-t-2 border-dashed border-line py-2 text-[17px] font-semibold tabular-nums">
                 <span>
-                  {l.tel} <span className="text-[18px] text-muted">{l.name}</span>
+                  {l.tel} <span className="t-desc font-normal">{l.name}</span>
                 </span>
-                <span className="text-[19px] text-primary">전화하기</span>
+                <span className="text-[15px] font-bold text-primary">전화하기</span>
               </a>
             </li>
           ))}
@@ -48,7 +48,7 @@ export default function SupportNote({ repeated = false }: { repeated?: boolean }
   const [open, setOpen] = useState(false)
   return (
     <>
-      <p className="text-[19px] text-muted">
+      <p className="text-[16px] text-muted">
         {repeated ? '비 오는 날이 며칠째네.' : '오늘은 아무것도 안 해도 괜찮아.'}
         <br />
         <button onClick={() => setOpen(true)} className="text-primary underline underline-offset-4">

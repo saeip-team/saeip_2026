@@ -38,10 +38,10 @@ export default function MissionDetail() {
             <BrandIcon name={CATEGORY_META[mission.category].icon} className="anim-breathe h-24 max-w-36 bg-primary" />
           </span>
         </PictureBox>
-        <h1 className="mt-6 text-[34px] font-bold leading-tight">{mission.title}</h1>
-        <p className="mt-3 whitespace-pre-line text-[22px] leading-relaxed">{mission.description}</p>
+        <h1 className="t-title mt-6">{mission.title}</h1>
+        <p className="t-body mt-2 whitespace-pre-line text-muted">{mission.description}</p>
 
-        <dl className="mt-8 flex flex-col text-[21px]">
+        <dl className="mt-6 flex flex-col text-[16px]">
           {[
             ['소요시간', `${mission.minutes}분`],
             ['준비물', mission.prep],
@@ -50,13 +50,13 @@ export default function MissionDetail() {
             .filter(([, v]) => v)
             .map(([k, v]) => (
               <div key={k} className="flex gap-4 border-dashed border-line py-3 not-last:border-b-2">
-                <dt className="w-24 shrink-0 text-muted">{k}</dt>
-                <dd className="font-bold">{v}</dd>
+                <dt className="t-label w-20 shrink-0 font-medium text-muted">{k}</dt>
+                <dd className="font-semibold">{v}</dd>
               </div>
             ))}
         </dl>
-        {noPlant && <p className="mt-4 text-[19px] text-soil">식물이 있어야 하는 미션이야</p>}
-        {isOffTime(mission) && <p className="mt-4 text-[19px] text-soil">낮에 하기 좋은 미션이야</p>}
+        {noPlant && <p className="mt-4 text-[15px] font-medium text-soil">식물이 있어야 하는 미션이야</p>}
+        {isOffTime(mission) && <p className="mt-4 text-[15px] font-medium text-soil">낮에 하기 좋은 미션이야</p>}
       </div>
 
       <div className="sticky bottom-0 flex flex-col gap-2 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
@@ -64,7 +64,7 @@ export default function MissionDetail() {
           <>
             <Link
               to={`/missions/${mission.id}/go`}
-              className="sketch flex min-h-14 items-center justify-center text-[22px] font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]"
+              className="sketch flex min-h-14 items-center justify-center text-[17px] font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]"
             >
               하던 거 이어서 ({progress.scene + 1}/{totalScenes})
             </Link>

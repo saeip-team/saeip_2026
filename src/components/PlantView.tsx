@@ -30,7 +30,7 @@ export default function PlantView({ points, justGrew }: Props) {
         <path d="M60 12l6-2M150 13l5-3M230 12l7-2" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
       </svg>
 
-      <p className="mt-2 text-center text-[22px] font-bold leading-snug">
+      <p className="t-q mt-2 text-center text-[17px]">
         <span className="marker">{stage}</span> {STAGE_COPY[stage]}
       </p>
 
@@ -42,11 +42,11 @@ export default function PlantView({ points, justGrew }: Props) {
               {i === idx && <Scribble className="-inset-1.5 size-[calc(100%+12px)] text-text" />}
               <BrandIcon name={STAGE_ICON[t.stage]} className={`h-6 ${i <= idx ? 'bg-text' : 'bg-cloud'}`} />
             </span>
-            <span className={`text-[18px] ${i === idx ? 'font-bold' : i < idx ? '' : 'text-muted/70'}`}>{t.stage}</span>
+            <span className={`t-meta ${i === idx ? 'font-bold text-text' : i < idx ? '' : 'opacity-60'}`}>{t.stage}</span>
           </li>
         ))}
       </ol>
-      <p className="mt-1 text-[18px] text-muted">
+      <p className="t-desc mt-1">
         {left !== null ? `${left}번 더 돌봐주면 ${STAGE_THRESHOLDS[idx + 1].stage} 될 것 같아` : '열매까지 맺었어! 계속 같이 돌보자'}
       </p>
     </section>

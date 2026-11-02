@@ -98,8 +98,8 @@ export default function Home() {
         {/* 그림일기 머리: 큰 날짜 칸 + 날씨 칸 (공책 위에 손으로 그린 네모) */}
         <header className="flex items-stretch gap-3 pt-2">
           <div className="sketch flex flex-1 items-center gap-3 px-4 py-2 [--sketch-fill:#fffefa]">
-            <span className="text-[56px] leading-none">{now.getDate()}</span>
-            <span className="text-[21px] leading-tight">
+            <span className="text-[40px] font-bold leading-none tabular-nums">{now.getDate()}</span>
+            <span className="text-[15px] font-medium leading-tight">
               {now.getMonth() + 1}월
               <br />
               {now.toLocaleDateString('ko-KR', { weekday: 'long' })}
@@ -110,7 +110,7 @@ export default function Home() {
             className="sketch sketch-alt flex w-24 flex-col items-center justify-center gap-0.5 py-2 [--sketch-fill:#fffefa]"
             aria-label={shownMood ? `오늘 날씨 ${emotionMeta(shownMood).weather}, 다시 적기` : '오늘 마음 날씨 적기'}
           >
-            <span className="text-[18px] text-muted">날씨</span>
+            <span className="t-meta">날씨</span>
             {shownMood ? (
               <span key={shownMood} className="anim-pop inline-flex">
                 <MoodIcon emotion={shownMood} />
@@ -190,24 +190,24 @@ export default function Home() {
         <section className="mt-10">
           {inProgressMission ? (
             <>
-              <p className="text-[20px] text-muted">이어서 하기</p>
+              <p className="t-section">이어서 하기</p>
               <MissionCard mission={inProgressMission} to={`/missions/${inProgressMission.id}/go`} />
             </>
           ) : doneToday.length > 0 ? (
             <>
-              <p className="text-[20px] text-muted">오늘 한 미션</p>
+              <p className="t-section">오늘 한 미션</p>
               {doneToday.map((l) => {
                 const m = getMission(l.missionId)
                 return m ? <MissionCard key={l.id} mission={m} entry="list" /> : null
               })}
-              <Link to="/missions" className="mt-1 inline-block text-[19px] text-muted underline underline-offset-4">
+              <Link to="/missions" className="mt-2 inline-block text-[15px] text-muted underline underline-offset-4">
                 하나 더 해볼까?
               </Link>
             </>
           ) : (
             top && (
               <>
-                <p className="text-[20px] text-muted">오늘의 미션</p>
+                <p className="t-section">오늘의 미션</p>
                 <MissionCard mission={top.mission} entry="recommend" />
               </>
             )
@@ -216,7 +216,7 @@ export default function Home() {
 
         {/* 이번 주: 날씨 적은 날엔 날씨, 미션 한 날엔 연초록 형광펜, 오늘은 진하게 (기록 달력과 같은 표기) */}
         <section className="mt-8">
-          <p className="text-[20px] text-muted">이번 주</p>
+          <p className="t-section">이번 주</p>
           <ol className="mt-2 grid grid-cols-7">
             {week.map((d, i) => {
               const m = checked.get(d)
@@ -228,7 +228,7 @@ export default function Home() {
                     {m ? <BrandIcon name={emotionMeta(m).icon} className="h-6 max-w-9 bg-text" /> : <span className="size-1.5 rounded-full bg-cloud" />}
                   </span>
                   <span
-                    className={`text-[18px] ${mm ? 'marker-leaf' : ''} ${d === today ? 'font-bold text-text' : mm ? 'text-text' : 'text-muted'}`}
+                    className={`text-[14px] ${mm ? 'marker-leaf' : ''} ${d === today ? 'font-bold text-text' : mm ? 'text-text' : 'text-muted'}`}
                     aria-label={mm ? `${DAY[i]}, ${mm.title} 했어` : undefined}
                   >
                     {DAY[i]}

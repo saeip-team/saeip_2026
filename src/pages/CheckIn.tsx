@@ -77,8 +77,8 @@ export default function CheckIn() {
 
         {emotion && (
           <section key={emotion} className="anim-fade-up">
-            <h2 className="text-[24px] font-bold">이름 붙이자면...</h2>
-            <div className="mt-2 flex flex-wrap gap-x-1 gap-y-1">
+            <h2 className="t-q">이름 붙이자면...</h2>
+            <div className="mt-3 flex flex-wrap gap-2">
               {feelingsFor(emotion).map((f) => (
                 <Chip key={f} selected={feelings.includes(f)} onClick={() => toggle(f)}>
                   {f}
@@ -90,13 +90,13 @@ export default function CheckIn() {
 
         {emotion && (
           <label className="anim-fade-up flex flex-col">
-            <span className="text-[24px] font-bold">왜 그런 것 같아?</span>
+            <span className="t-q">왜 그런 것 같아?</span>
             <input
               value={memo}
               onChange={(e) => setMemo(e.target.value)}
               placeholder={`예) ${emotionMeta(emotion).example}`}
               maxLength={60}
-              className="blank mt-2 py-2 text-[22px]"
+              className="blank mt-2 py-2 text-[17px] placeholder:text-[#9a948b]"
             />
           </label>
         )}

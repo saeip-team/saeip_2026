@@ -28,8 +28,8 @@ export default function EmotionPicker({ value, onChange }: Props) {
               {on && <Scribble className="inset-0 size-full text-primary" />}
               <BrandIcon name={e.icon} className={`h-10 bg-text ${on ? 'anim-wiggle' : ''}`} />
             </span>
-            <span className="text-[19px] font-bold leading-none">{e.weather}</span>
-            <span className="text-[17px] leading-tight text-muted">{e.label}</span>
+            <span className="t-item text-[15px] leading-none">{e.weather}</span>
+            <span className="t-desc text-[13px] leading-tight">{e.label}</span>
           </button>
         )
       })}

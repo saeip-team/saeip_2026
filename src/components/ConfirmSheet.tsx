@@ -22,8 +22,8 @@ export default function ConfirmSheet({ open, title, body, confirmLabel, cancelLa
         onClick={(e) => e.stopPropagation()}
         className="sketch anim-fade-up mx-3 mb-[max(env(safe-area-inset-bottom),12px)] w-full max-w-[406px] px-5 pb-5 pt-6 [--sketch-fill:var(--app-bg)]"
       >
-        <h2 className="text-[28px] font-bold leading-snug">{title}</h2>
-        {body && <p className="mt-1 text-[19px] text-muted">{body}</p>}
+        <h2 className="t-title text-[22px]">{title}</h2>
+        {body && <p className="t-desc mt-1 text-[15px]">{body}</p>}
         <div className="mt-5 flex flex-col gap-2">
           <Button full onClick={onCancel}>
             {cancelLabel}

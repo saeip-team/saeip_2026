@@ -31,15 +31,15 @@ export default function Missions() {
               <span className="anim-wiggle mt-6 inline-flex">
                 <BrandIcon name={CATEGORY_META[top.mission.category].icon} className="anim-breathe h-24 max-w-32 bg-primary" />
               </span>
-              <span className="mt-3 text-[18px] text-muted">오늘의 추천 미션</span>
-              <span className="text-[24px] font-bold leading-tight">{top.mission.title}</span>
+              <span className="t-section mt-3">오늘의 추천 미션</span>
+              <span className="t-title text-[22px]">{top.mission.title}</span>
             </PictureBox>
-            <Caption className="font-bold text-primary decoration-primary">좋아, 해볼래 →</Caption>
+            <Caption action>좋아, 해볼래 →</Caption>
           </Link>
         )}
 
         <section className="mt-4">
-          <h2 className="text-[20px] text-muted">해볼 만한 다른 미션</h2>
+          <h2 className="t-section">해볼 만한 다른 미션</h2>
           {rest.map((m) => (
             <MissionCard
               key={m.id}
@@ -67,23 +67,23 @@ function PreferenceSection() {
 
   return (
     <section className="mt-4">
-      <h2 className="text-[24px] font-bold">나의 선호도</h2>
-      <p className="text-[18px] text-muted">5점 만점</p>
+      <h2 className="t-q">나의 선호도</h2>
+      <p className="t-desc">5점 만점</p>
       <ul className="mt-2 flex flex-col">
         {rated.map(({ mission: m, count, meaning, okay }) => (
           <li key={m.id}>
             <Link to={`/missions/${m.id}`} state={{ entry: 'list' }} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3 active:opacity-70">
               <BrandIcon name={CATEGORY_META[m.category].icon} className="h-7 w-9 max-w-none shrink-0 bg-text" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[21px] leading-snug">{m.title}</span>
-                <span className="block text-[17px] text-muted">{count}번 해봤어</span>
+                <span className="t-item block text-[16px]">{m.title}</span>
+                <span className="t-desc block">{count}번 해봤어</span>
               </span>
-              <span className="shrink-0 text-right text-[18px] leading-tight tabular-nums">
+              <span className="t-meta shrink-0 text-right">
                 <span className="block">
-                  의미 <b className="text-[22px] text-primary">{fmt(meaning)}</b>
+                  의미 <b className="text-[18px] text-primary">{fmt(meaning)}</b>
                 </span>
                 <span className="block">
-                  마음 <b className="text-[22px]">{fmt(okay)}</b>
+                  마음 <b className="text-[18px]">{fmt(okay)}</b>
                 </span>
               </span>
             </Link>
@@ -94,8 +94,8 @@ function PreferenceSection() {
             <Link to={`/missions/${m.id}`} state={{ entry: 'list' }} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3 active:opacity-70">
               <BrandIcon name={CATEGORY_META[m.category].icon} className="h-7 w-9 max-w-none shrink-0 bg-text" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[21px] leading-snug">{m.title}</span>
-                <span className="block text-[17px] text-muted">{count}번 해봤는데 점수는 안 남겼어</span>
+                <span className="t-item block text-[16px]">{m.title}</span>
+                <span className="t-desc block">{count}번 해봤는데 점수는 안 남겼어</span>
               </span>
             </Link>
           </li>
@@ -105,8 +105,8 @@ function PreferenceSection() {
             <Link to={`/missions/${m.id}`} state={{ entry: 'list' }} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3 active:opacity-70">
               <BrandIcon name={CATEGORY_META[m.category].icon} className="h-7 w-9 max-w-none shrink-0 bg-cloud" />
               <span className="min-w-0 flex-1">
-                <span className="block text-[21px] leading-snug text-muted">{m.title}</span>
-                <span className="block text-[17px] text-primary">아직 안 해봤어. 한번 해볼까?</span>
+                <span className="t-item block text-[16px] text-muted">{m.title}</span>
+                <span className="t-desc block text-primary">아직 안 해봤어. 한번 해볼까?</span>
               </span>
             </Link>
           </li>

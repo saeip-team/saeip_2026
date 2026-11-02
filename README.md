@@ -55,7 +55,8 @@ npm run lint    # 코드 검사 (oxlint)
 
 화면별 설계 이유와 바뀐 과정은 [`DESIGN.md`](DESIGN.md), 사용자 유형·시나리오 점검은 [`UX-v3-notes.md`](UX-v3-notes.md).
 
-- 콘셉트: 공책 위에 붙인 그림일기 한 장. 손글씨(Gaegu), 흔들리는 손그림 선, 흰 속지 그림 칸
+- 콘셉트: 공책 위에 붙인 그림일기 한 장. 흔들리는 손그림 선, 흰 속지 그림 칸
+- 글씨: 기능 글자는 Pretendard, 손글씨(Gaegu)는 로고·말풍선·편지 같은 포인트에만 (`font-hand`). 제목·항목·설명 크기는 `src/index.css` 의 `.t-title`, `.t-item`, `.t-desc` 등 역할 클래스로 (DESIGN.md 0.10)
 - 색·폰트 토큰: `src/styles/tokens.css` (그린테라피 브랜드 가이드라인 기준)
 - 브랜드 아이콘: `<BrandIcon name="sprout" className="h-8 bg-primary" />` (크기를 감싼 칸이 내용 크기면 `max-w-none` 같이. Safari 에서 안 보이는 문제 방지)
 - 새 잎 캐릭터: `<PlantCharacter stage=... />` (숨 쉬기, 깜빡임, 톡/문지르기, 표정 `PlantFace`)

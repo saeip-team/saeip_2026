@@ -54,7 +54,7 @@ export default function PhotoPicker({ value, onChange }: { value: string | null;
         <button
           type="button"
           onClick={() => camera.current?.click()}
-          className="sketch flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 text-[22px] font-bold [--sketch-fill:#fff]"
+          className="sketch flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 text-[18px] font-bold [--sketch-fill:#fff]"
         >
           <svg aria-hidden viewBox="0 0 24 24" className="size-12 text-primary" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M4 8h3l2-2.5h6L17 8h3v11H4z" />
@@ -63,7 +63,7 @@ export default function PhotoPicker({ value, onChange }: { value: string | null;
           눌러서 사진 찍기
         </button>
       )}
-      <div className="flex justify-center gap-6 text-[19px] font-bold text-primary">
+      <div className="flex justify-center gap-6 text-[15px] font-bold text-primary">
         {value && (
           <button type="button" onClick={() => camera.current?.click()}>
             다시 찍기
@@ -78,7 +78,7 @@ export default function PhotoPicker({ value, onChange }: { value: string | null;
           </button>
         )}
       </div>
-      {error && <p className="text-center text-[18px] text-danger">이 사진은 못 열었어. 다른 걸로 골라줄래?</p>}
+      {error && <p className="text-center text-[15px] text-danger">이 사진은 못 열었어. 다른 걸로 골라줄래?</p>}
     </div>
   )
 }

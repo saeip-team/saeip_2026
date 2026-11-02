@@ -17,7 +17,7 @@ function Mark() {
   return (
     <>
       <SproutDoodle className="pointer-events-auto w-40 text-on-primary" />
-      <p className="anim-write -mt-1 text-[68px] font-bold leading-none text-on-primary" style={{ '--d': `${SPROUT_DRAW_MS - 250}ms` } as React.CSSProperties}>
+      <p className="anim-write -mt-1 font-hand text-[68px] font-bold leading-none text-on-primary" style={{ '--d': `${SPROUT_DRAW_MS - 250}ms` } as React.CSSProperties}>
         새 잎
       </p>
     </>
@@ -105,7 +105,7 @@ export default function Welcome() {
       >
         <TornEdge className="absolute -top-[17px] left-0 text-bg" />
         <div className="flex flex-col px-6 pb-[max(env(safe-area-inset-bottom),20px)] pt-6">
-          <h1 className="text-[30px] font-bold leading-snug">
+          <h1 className="font-hand text-[30px] font-bold leading-snug">
             반가워!
             <br />
             마음에 물 주러 갈래?
@@ -113,22 +113,22 @@ export default function Welcome() {
           <div className="mt-5 flex flex-col gap-3">
             <button
               onClick={start}
-              className="sketch flex min-h-14 items-center justify-center gap-2 text-[22px] font-bold text-[#191919] [--sketch-fill:#FEE500] [--sketch-line:#191919]"
+              className="sketch flex min-h-14 items-center justify-center gap-2 text-[17px] font-bold text-[#191919] [--sketch-fill:#FEE500] [--sketch-line:#191919]"
             >
               <TalkIcon />
               카카오로 시작하기
             </button>
             <button
               onClick={start}
-              className="sketch sketch-alt flex min-h-14 items-center justify-center text-[22px] font-bold text-on-primary [--sketch-fill:var(--app-text)] [--sketch-line:var(--app-text)]"
+              className="sketch sketch-alt flex min-h-14 items-center justify-center text-[17px] font-bold text-on-primary [--sketch-fill:var(--app-text)] [--sketch-line:var(--app-text)]"
             >
               Apple로 시작하기
             </button>
           </div>
-          <button onClick={start} className="mt-4 min-h-11 self-center text-[19px] text-muted underline underline-offset-4">
+          <button onClick={start} className="mt-4 min-h-11 self-center text-[15px] font-medium text-muted underline underline-offset-4">
             로그인 없이 먼저 써볼래
           </button>
-          <p className="mt-2 text-center text-[18px] leading-snug text-muted">
+          <p className="t-desc mt-2 text-center text-[13px]">
             <span className="underline underline-offset-2">이용약관</span>과
             <br />
             <span className="underline underline-offset-2">개인정보 처리방침</span>에 동의

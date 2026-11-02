@@ -114,21 +114,21 @@ export default function GuideTimer({ step, value, onChange, onFinish, checked = 
         <span className="relative flex flex-col items-center">
           {!started ? (
             <>
-              <span className="text-[44px] font-bold leading-none">{fmt(total)}</span>
-              <span className="mt-2 text-[22px] font-bold text-primary">누르면 시작</span>
+              <span className="text-[36px] font-bold leading-none tabular-nums">{fmt(total)}</span>
+              <span className="mt-2 text-[16px] font-bold text-primary">누르면 시작</span>
             </>
           ) : done ? (
-            <span className="text-[40px] font-bold">끝!</span>
+            <span className="font-hand text-[40px] font-bold">끝!</span>
           ) : (
             <>
-              <span className="text-[48px] font-bold leading-none tabular-nums">{fmt(left)}</span>
-              <span className="mt-2 text-[18px] text-muted">{running ? '누르면 잠깐 멈춰' : '멈췄어. 누르면 계속'}</span>
+              <span className="text-[40px] font-bold leading-none tabular-nums">{fmt(left)}</span>
+              <span className="t-desc mt-2">{running ? '누르면 잠깐 멈춰' : '멈췄어. 누르면 계속'}</span>
             </>
           )}
         </span>
       </button>
 
-      <p aria-live="polite" key={cue} className={`anim-fade-up min-h-9 text-center text-[26px] font-bold ${step.checklist ? 'mt-3' : 'mt-6'}`}>
+      <p aria-live="polite" key={cue} className={`anim-fade-up min-h-9 t-q text-center text-[21px] ${step.checklist ? 'mt-3' : 'mt-6'}`}>
         {!started ? (step.eyesClosed ? '끝나면 살짝 진동할게. 눈 감아도 돼' : step.pocket ? '폰은 주머니에 넣어도 돼. 끝나면 진동할게' : step.cues[0]) : done ? (step.eyesClosed ? '천천히 눈 떠도 돼' : '수고했어!') : cue}
       </p>
 
@@ -139,7 +139,7 @@ export default function GuideTimer({ step, value, onChange, onFinish, checked = 
             return (
               <li key={c} className="border-b-2 border-dashed border-line py-2">
                 <CheckBox checked={on} onChange={(v) => onCheck?.(v ? [...checked, i] : checked.filter((x) => x !== i))}>
-                  <span className={`text-[22px] ${on ? 'text-muted line-through decoration-primary decoration-2' : ''}`}>{c}</span>
+                  <span className={`t-body text-[17px] ${on ? 'text-muted line-through decoration-primary decoration-2' : ''}`}>{c}</span>
                 </CheckBox>
               </li>
             )

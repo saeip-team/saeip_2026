@@ -49,11 +49,11 @@ export default function BreathGuide({ breaths, onFinish }: { breaths: number; on
         >
           <path d="M50 6C24 5 6 24 7 50c1 26 21 44 45 43 25-1 42-19 41-44C92 25 74 7 48 8" fill="none" stroke="currentColor" strokeWidth="2.2" vectorEffect="non-scaling-stroke" />
         </svg>
-        <p aria-live="polite" className="relative text-[30px] font-bold">
+        <p aria-live="polite" className="t-title relative text-[24px]">
           {label}
         </p>
       </div>
-      <p className="mt-2 text-[19px] text-muted">
+      <p className="t-desc mt-2 text-[15px]">
         {Math.min(count + (phase === 'done' ? 0 : 1), breaths)} / {breaths}번째 숨
       </p>
 

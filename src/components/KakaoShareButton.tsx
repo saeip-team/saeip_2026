@@ -37,8 +37,8 @@ export default function KakaoShareButton({ make, children, variant = 'kakao', cl
         disabled={busy}
         className={
           variant === 'kakao'
-            ? 'sketch flex min-h-12 w-full items-center justify-center gap-2 px-5 py-2 text-[20px] font-bold text-[#191919] [--sketch-fill:#FEE500] [--sketch-line:#191919] disabled:opacity-50'
-            : 'min-h-11 text-[18px] text-muted underline underline-offset-4 disabled:opacity-50'
+            ? 'sketch flex min-h-12 w-full items-center justify-center gap-2 px-5 py-2 text-[16px] font-bold text-[#191919] [--sketch-fill:#FEE500] [--sketch-line:#191919] disabled:opacity-50'
+            : 'min-h-11 text-[15px] text-muted underline underline-offset-4 disabled:opacity-50'
         }
       >
         {variant === 'kakao' && (
@@ -48,7 +48,7 @@ export default function KakaoShareButton({ make, children, variant = 'kakao', cl
         )}
         {busy ? '준비 중…' : children}
       </button>
-      <p aria-live="polite" className="min-h-0 text-center text-[17px] text-muted">
+      <p aria-live="polite" className="t-desc min-h-0 text-center">
         {line}
       </p>
     </div>

@@ -40,13 +40,13 @@ export default function LetterRead() {
         </LetterPaper>
 
         {letter.myReply ? (
-          <p className="flex items-center gap-2 text-[21px]">
+          <p className="flex items-center gap-2 text-[16px] font-medium">
             <BrandIcon name={replyIcon(letter.myReply)} className="h-7 max-w-9 bg-primary" />
             '{letter.myReply.mark}' 보냈어
           </p>
         ) : (
           <section>
-            <p className="text-[20px] text-muted">답장</p>
+            <p className="t-section">답장</p>
             <div className="mt-2 grid grid-cols-3 gap-2" role="radiogroup" aria-label="답장">
               {options.map((m, i) => (
                 <button
@@ -57,14 +57,14 @@ export default function LetterRead() {
                   className={`flex flex-col items-center gap-1 py-3 ${picked === i ? 'sketch [--sketch-line:var(--app-primary)]' : ''}`}
                 >
                   <BrandIcon name={m.icon} className={`h-10 max-w-14 ${picked === i ? 'bg-primary' : 'bg-text'}`} />
-                  <span className="text-center text-[19px] leading-tight">{m.text}</span>
+                  <span className="text-center text-[14px] font-medium leading-tight">{m.text}</span>
                 </button>
               ))}
             </div>
           </section>
         )}
 
-        <button onClick={() => setAskHide(true)} className="mt-auto self-center text-[18px] text-muted underline underline-offset-4">
+        <button onClick={() => setAskHide(true)} className="mt-auto self-center text-[14px] font-medium text-muted underline underline-offset-4">
           이 편지 숨기고 신고하기
         </button>
       </div>

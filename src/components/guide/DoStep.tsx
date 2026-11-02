@@ -24,13 +24,13 @@ export default function DoStep({ step }: { step: DoStepT }) {
     <div className="flex w-full flex-col gap-5">
       {step.copyText && (
         <div className="sketch sketch-alt px-4 py-4">
-          <p className="text-[18px] text-muted">이렇게 보내봐도 돼</p>
-          <p className="mt-1 select-all text-[23px] leading-snug">{step.copyText}</p>
+          <p className="t-desc">이렇게 보내봐도 돼</p>
+          <p className="t-body mt-1 select-all text-[17px]">{step.copyText}</p>
           {/* 식물 이야기 나누기: 아는 사람한테 카톡으로 바로 (앱 링크 없이 문장만) */}
           <KakaoShareButton className="mt-3" make={() => ({ title: '새 잎', text: step.copyText ?? '', url: null })}>
             카톡으로 물어보기
           </KakaoShareButton>
-          <div className="mt-2 flex gap-5 text-[19px] font-bold">
+          <div className="mt-2 flex gap-5 text-[15px] font-bold">
             <button type="button" onClick={copy} className="text-primary">
               {copied ? '복사했어 ✓' : '복사하기'}
             </button>
@@ -45,7 +45,7 @@ export default function DoStep({ step }: { step: DoStepT }) {
           {step.checklist.map((c, i) => (
             <li key={c} className="border-b-2 border-dashed border-line py-2.5">
               <CheckBox checked={!!checked[i]} onChange={(v) => setChecked((p) => ({ ...p, [i]: v }))}>
-                <span className={`whitespace-pre-line text-[22px] ${checked[i] ? 'text-muted line-through decoration-primary decoration-2' : ''}`}>{c}</span>
+                <span className={`t-body whitespace-pre-line text-[17px] ${checked[i] ? 'text-muted line-through decoration-primary decoration-2' : ''}`}>{c}</span>
               </CheckBox>
             </li>
           ))}
