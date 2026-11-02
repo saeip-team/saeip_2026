@@ -9,13 +9,15 @@ interface Props {
   note?: string
   /** 기본은 미션 소개. 이어서 하기면 가이드로 */
   to?: string
+  /** 어디서 들어왔는지 (운영자 화면에서 건너뛰기를 해석할 때 씀) */
+  entry?: 'recommend' | 'list'
 }
 
 /** 공책 한 줄짜리 할 일 */
-export default function MissionCard({ mission: m, dim, note, to }: Props) {
+export default function MissionCard({ mission: m, dim, note, to, entry }: Props) {
   const icon = CATEGORY_META[m.category].icon
   return (
-    <Link to={to ?? `/missions/${m.id}`} className={`flex items-center gap-4 border-b-2 border-dashed border-line py-3.5 active:opacity-70 ${dim ? 'opacity-45' : ''}`}>
+    <Link to={to ?? `/missions/${m.id}`} state={entry ? { entry } : undefined} className={`flex items-center gap-4 border-b-2 border-dashed border-line py-3.5 active:opacity-70 ${dim ? 'opacity-45' : ''}`}>
       <span className="flex w-12 shrink-0 justify-center">
         <BrandIcon name={icon} className="h-9 max-w-full bg-text" />
       </span>

@@ -9,6 +9,8 @@ import { replyOptions } from './replies'
 import { type TimeOfDay, timeOfDay } from './time'
 import { stageFromPoints } from './plant'
 import type {
+  MissionEntry,
+  SkipKind,
   InboxLetter,
   LetterReply,
   ReplyOption,
@@ -269,6 +271,7 @@ export function listMissionLogs(): MissionLog[] {
     okay: l.okay ?? null,
     shared: l.shared ?? false,
     steps: l.steps ?? [],
+    skipped: l.skipped ?? [],
   }))
 }
 
@@ -295,6 +298,9 @@ export interface GuideProgress {
   checked?: number[]
   /** 맨 앞 "시작 전 날씨" 장면이 있었는지. 다시 열면 그사이 체크인이 생겨 장면 번호가 밀리던 문제 방지 */
   needsBefore?: boolean
+  /** 지금까지 건너뛴 장면, 들어온 곳 (기록에 같이 남김) */
+  skipped?: SkipKind[]
+  entry?: MissionEntry
   updatedAt: number
 }
 
@@ -341,6 +347,8 @@ export function settleStaleGuide(now = Date.now()): MissionLog | null {
       shared: false,
       steps: ['발견하기'],
       auto: true,
+      skipped: p.skipped ?? [],
+      entry: p.entry,
     },
     end,
   )
@@ -481,7 +489,8 @@ export function sentLetterToday(): boolean {
 
 type InboxState = Record<string, Pick<InboxLetter, 'read' | 'myReply' | 'hidden'>>
 
-/** 받은 편지: 시작한 날부터 하루 한 통씩 도착 (프로토타입은 목 데이터) */
+/** 받은 편지: 시작한 날부터 하루 한 통씩 도착 (프로토타입은 목 데이터 = 선생님, 이전 기수가 미리 써둔 익명 편지 자리)
+ *  TODO(개발): 실제 매칭은 Mailbox.tsx 맨 위 익명 유지 규칙대로 (같은 사람 7일에 한 번, 모자라면 미리 써둔 편지 섞기) */
 export function listInbox(): InboxLetter[] {
   const start = Date.parse(todayKey(new Date(getUser()?.createdAt ?? Date.now())))
   const days = Math.floor((Date.parse(todayKey()) - start) / DAY_MS)

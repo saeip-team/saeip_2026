@@ -106,8 +106,16 @@ export interface MissionLog {
   shared: boolean
   /** 실제로 거친 GT 경험 단계 (운영자 화면 "단계별 참여") */
   steps: ExperienceStep[]
+  /** 건너뛴 장면 (타이머 없이, 느낀 점 안 씀, 그림·사진 안 남김, 점수 안 남김)
+   *  건너뛰기만으로 선호가 낮다고 보지 않기 위해 맥락(entry, 같은 날 몰아서 했는지)과 같이 봄 (운영자 화면) */
+  skipped?: SkipKind[]
+  /** 어디서 들어와 시작했나: 추천(오늘의 미션) / 목록 / 하던 거 이어서 */
+  entry?: MissionEntry
   completedAt: string // ISO
 }
+
+export type SkipKind = 'timer' | 'reflect' | 'express' | 'rate'
+export type MissionEntry = 'recommend' | 'list' | 'continue'
 
 /** 주간 마음 돌아보기 — GT 공통 핵심성과 문항(GT-C01~C04) 반복 측정. 첫 응답이 사전값 */
 export interface WeeklyReflection {

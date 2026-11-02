@@ -23,7 +23,7 @@ export default function Missions() {
       <div className="flex flex-col gap-6 px-5 pb-8 pt-2">
         {/* 그림 칸: 새 잎이 권하는 오늘 미션 (오늘 화면과 같은 그림일기 한 칸) */}
         {top && (
-          <Link to={`/missions/${top.mission.id}`} className="block" aria-label={`${top.mission.title} 해보기`}>
+          <Link to={`/missions/${top.mission.id}`} state={{ entry: 'recommend' }} className="block" aria-label={`${top.mission.title} 해보기`}>
             <PictureBox mood={mood}>
               <Speech className="max-w-full" typing>
                 {missionSays(mood, inviteFor(top.mission))}
@@ -44,6 +44,7 @@ export default function Missions() {
             <MissionCard
               key={m.id}
               mission={m}
+              entry="list"
               dim={(m.needsPlant && !hasPlant) || isOffTime(m)}
               note={m.needsPlant && !hasPlant ? '식물과 함께' : isOffTime(m) ? '낮에 하기 좋아' : undefined}
             />
@@ -71,7 +72,7 @@ function PreferenceSection() {
       <ul className="mt-2 flex flex-col">
         {rated.map(({ mission: m, count, meaning, okay }) => (
           <li key={m.id}>
-            <Link to={`/missions/${m.id}`} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3 active:opacity-70">
+            <Link to={`/missions/${m.id}`} state={{ entry: 'list' }} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3 active:opacity-70">
               <BrandIcon name={CATEGORY_META[m.category].icon} className="h-7 w-9 max-w-none shrink-0 bg-text" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[21px] leading-snug">{m.title}</span>
@@ -90,7 +91,7 @@ function PreferenceSection() {
         ))}
         {unrated.map(({ mission: m, count }) => (
           <li key={m.id}>
-            <Link to={`/missions/${m.id}`} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3 active:opacity-70">
+            <Link to={`/missions/${m.id}`} state={{ entry: 'list' }} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3 active:opacity-70">
               <BrandIcon name={CATEGORY_META[m.category].icon} className="h-7 w-9 max-w-none shrink-0 bg-text" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[21px] leading-snug">{m.title}</span>
@@ -101,7 +102,7 @@ function PreferenceSection() {
         ))}
         {untried.map(({ mission: m }) => (
           <li key={m.id}>
-            <Link to={`/missions/${m.id}`} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3 active:opacity-70">
+            <Link to={`/missions/${m.id}`} state={{ entry: 'list' }} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3 active:opacity-70">
               <BrandIcon name={CATEGORY_META[m.category].icon} className="h-7 w-9 max-w-none shrink-0 bg-cloud" />
               <span className="min-w-0 flex-1">
                 <span className="block text-[21px] leading-snug text-muted">{m.title}</span>

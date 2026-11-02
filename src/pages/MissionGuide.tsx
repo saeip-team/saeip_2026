@@ -4,7 +4,7 @@
 // 앱을 나갔다 와도 같은 장면에서 이어짐(store.saveGuideProgress). 언제든 그만둘 수 있고 벌점 없음
 // TODO(개발): 사진·그림 원본 업로드(스토리지 연결), 그림 진행 중 저장
 import { useCallback, useEffect, useState } from 'react'
-import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
 import ConfirmSheet from '../components/ConfirmSheet'
@@ -33,7 +33,7 @@ import {
   saveGuideProgress,
   sentLetterToday,
 } from '../data/store'
-import type { Emotion, ExperienceStep, GuideStep, Likert, Stamp } from '../data/types'
+import type { Emotion, MissionEntry, SkipKind, ExperienceStep, GuideStep, Likert, Stamp } from '../data/types'
 import { makeCard } from '../lib/card'
 import { appUrl } from '../lib/share'
 
@@ -50,6 +50,11 @@ export default function MissionGuide() {
   const navigate = useNavigate()
   const mission = getMission(id)
   const saved = getGuideProgress(id)
+  // 어디서 들어왔는지(추천/목록/이어서)와 건너뛴 장면: 운영자 화면에서 건너뛰기를 선호로 바로 읽지 않게 맥락으로 남김
+  const navEntry = (useLocation().state as { entry?: 'recommend' | 'list' } | null)?.entry
+  const [entry] = useState<MissionEntry>(() => saved?.entry ?? (saved ? 'continue' : (navEntry ?? 'list')))
+  const [skipped, setSkipped] = useState<SkipKind[]>(saved?.skipped ?? [])
+  const addSkip = (k: SkipKind) => setSkipped((prev) => (prev.includes(k) ? prev : [...prev, k]))
 
   // 오늘 체크인이 없으면 맨 앞에 "활동 전 날씨"를 붙여 전후 비교가 되게 함
   const [needsBefore] = useState(() => saved?.needsBefore ?? !getTodayCheckIn())
@@ -87,8 +92,8 @@ export default function MissionGuide() {
   // 진행 상태 저장 (앱을 나갔다 와도 이어서)
   useEffect(() => {
     if (!mission) return
-    saveGuideProgress({ missionId: mission.id, scene, endAt: timer.endAt, pausedLeft: timer.pausedLeft, reflection, checked, needsBefore })
-  }, [mission, scene, timer, reflection, checked, needsBefore])
+    saveGuideProgress({ missionId: mission.id, scene, endAt: timer.endAt, pausedLeft: timer.pausedLeft, reflection, checked, needsBefore, skipped, entry })
+  }, [mission, scene, timer, reflection, checked, needsBefore, skipped, entry])
 
   const markDone = useCallback(() => setStepDone(true), [setStepDone])
 
@@ -124,6 +129,10 @@ export default function MissionGuide() {
     if (reflection.trim()) steps.push('돌아보기')
     if (photo) steps.push('표현하기')
     steps.push('이어가기')
+    const skips: SkipKind[] = [...skipped]
+    if (!reflection.trim()) skips.push('reflect')
+    if (!photo) skips.push('express')
+    if (!rated) skips.push('rate')
     addMissionLog({
       missionId: mission.id,
       emotionBefore: getTodayCheckIn()?.emotion ?? before,
@@ -135,6 +144,8 @@ export default function MissionGuide() {
       memo: '',
       shared: false,
       steps,
+      skipped: [...new Set(skips)],
+      entry,
     })
     clearGuideProgress()
     const grown = { before: points, after: getPlant().points }
@@ -218,7 +229,13 @@ export default function MissionGuide() {
       const started = timer.endAt !== null || timer.pausedLeft !== null
       if (!started) {
         primary = { label: '시작', onClick: () => setTimer({ endAt: Date.now() + s.seconds * 1000, pausedLeft: null }) }
-        secondary = { label: '타이머 없이 할래', onClick: next }
+        secondary = {
+          label: '타이머 없이 할래',
+          onClick: () => {
+            addSkip('timer')
+            next()
+          },
+        }
       } else primary = { label: stepDone ? '다음' : '다 했어!', onClick: next }
     } else primary = { label: '다 했어!', onClick: next }
   }
@@ -358,7 +375,8 @@ export default function MissionGuide() {
             <span />
           )}
           {secondary && (
-            <button onClick={secondary.onClick} className="text-muted underline underline-offset-4">
+            // 바로 위 큰 버튼 아래에서 눈에 띄면 궁금해서 누르게 됨 (멘토 피드백) → 밑줄 없이 작고 옅게
+            <button onClick={secondary.onClick} className="min-h-11 px-1 text-[16px] text-muted/80">
               {secondary.label}
             </button>
           )}

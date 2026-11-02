@@ -198,7 +198,7 @@ export default function Home() {
               <p className="text-[20px] text-muted">오늘 한 미션</p>
               {doneToday.map((l) => {
                 const m = getMission(l.missionId)
-                return m ? <MissionCard key={l.id} mission={m} /> : null
+                return m ? <MissionCard key={l.id} mission={m} entry="list" /> : null
               })}
               <Link to="/missions" className="mt-1 inline-block text-[19px] text-muted underline underline-offset-4">
                 하나 더 해볼까?
@@ -208,7 +208,7 @@ export default function Home() {
             top && (
               <>
                 <p className="text-[20px] text-muted">오늘의 미션</p>
-                <MissionCard mission={top.mission} />
+                <MissionCard mission={top.mission} entry="recommend" />
               </>
             )
           )}

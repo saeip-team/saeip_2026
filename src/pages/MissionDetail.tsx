@@ -1,6 +1,6 @@
 // 미션 소개: 시작 전에 "지금 할 수 있나"만 판단하게 소요시간, 준비물, 장소
 // 단계 목록은 보여주지 않음. "해볼게요"를 누르면 가이드(MissionGuide)가 한 장면씩 안내
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
 import PageHeader from '../components/PageHeader'
@@ -12,6 +12,7 @@ import { clearGuideProgress, currentMood, getGuideProgress, getMission, getUser,
 export default function MissionDetail() {
   const { id = '' } = useParams()
   const navigate = useNavigate()
+  const entry = (useLocation().state as { entry?: 'recommend' | 'list' } | null)?.entry
   const mission = getMission(id)
 
   if (!mission) return <Navigate to="/missions" replace />
@@ -21,7 +22,7 @@ export default function MissionDetail() {
 
   const start = () => {
     clearGuideProgress()
-    navigate(`/missions/${mission.id}/go`)
+    navigate(`/missions/${mission.id}/go`, { state: { entry } })
   }
 
   return (

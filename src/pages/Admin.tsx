@@ -56,6 +56,29 @@ export default function Admin() {
   })
   const maxCount = Math.max(1, ...perMission.map((p) => p.count))
 
+  // 건너뛰기 맥락 (멘토 피드백: 건너뛰었다고 바로 낮은 선호로 보지 않기)
+  //   둘러보기로 보이는 것 = 처음 쓴 날, 또는 같은 날 15분 안에 미션을 몰아서 2개 이상 한 경우
+  const firstDay = logs.length ? todayKey(new Date(Math.min(...logs.map((l) => Date.parse(l.completedAt))))) : null
+  const browsing = (l: (typeof logs)[number]) => {
+    if (todayKey(new Date(l.completedAt)) === firstDay) return true
+    const t = Date.parse(l.completedAt)
+    return logs.some((o) => o.id !== l.id && Math.abs(Date.parse(o.completedAt) - t) < 15 * 60 * 1000)
+  }
+  const skipRows = missions
+    .map((m) => {
+      const ls = logs.filter((l) => l.missionId === m.id)
+      const timerSkips = ls.filter((l) => l.skipped?.includes('timer'))
+      return {
+        m,
+        done: ls.length,
+        timer: timerSkips.length,
+        browse: timerSkips.filter(browsing).length,
+        fromRecommend: ls.filter((l) => l.entry === 'recommend').length,
+        noReflect: ls.filter((l) => l.skipped?.includes('reflect')).length,
+      }
+    })
+    .filter((r) => r.done > 0)
+
   const firstR = reflections[0]
   const lastR = reflections.length > 1 ? reflections[reflections.length - 1] : null
 
@@ -155,6 +178,24 @@ export default function Admin() {
                 </li>
               ))}
             {perMission.every((p) => p.meaning === null && p.okay === null) && <li className="text-muted">아직 기록 없음</li>}
+          </ul>
+        </Section>
+
+        <Section q="어디서 건너뛰나? (선호로 바로 보지 않기)">
+          <p className="text-[18px] text-muted">
+            건너뛰기만으로 선호가 낮다고 보지 않음. 둘러보기인지, 추천 칸에서 들어왔는지, 참여 수를 같이 보고 선호는 위 의미도 점수로
+          </p>
+          <ul className="flex flex-col text-[18px]">
+            {skipRows.map((r) => (
+              <li key={r.m.id} className="border-b-2 border-dashed border-line py-2">
+                <span className="block truncate">{r.m.title}</span>
+                <span className="block text-[17px] text-muted tabular-nums">
+                  완료 {r.done} · 타이머 없이 {r.timer}
+                  {r.timer > 0 && ` (둘러보기로 보이는 것 ${r.browse})`} · 느낀 점 안 씀 {r.noReflect} · 추천 칸에서 {r.fromRecommend}
+                </span>
+              </li>
+            ))}
+            {skipRows.length === 0 && <li className="text-muted">아직 기록 없음</li>}
           </ul>
         </Section>
 
