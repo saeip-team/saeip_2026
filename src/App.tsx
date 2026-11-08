@@ -4,6 +4,7 @@ import Layout from './components/Layout'
 import { bootstrap } from './data/bootstrap'
 import { clearNotice, getUser, introSeen, peekNotice, settleStaleGuide } from './data/store'
 import { logEvent } from './data/sync'
+import { unlock } from './lib/sound'
 import Admin from './pages/Admin'
 import Terms from './pages/Terms'
 import Together from './pages/Together'
@@ -43,6 +44,11 @@ export default function App() {
       }
     })
   }, [navigate])
+  // 소리: iOS 는 첫 터치 뒤에만 소리가 나서, 첫 터치에서 오디오를 깨워 둠
+  useEffect(() => {
+    document.addEventListener('pointerdown', unlock, { once: true })
+    return () => document.removeEventListener('pointerdown', unlock)
+  }, [])
   // 화면 열기 로그 (어떤 화면을 얼마나 쓰는지. 개인 식별 정보 없음)
   useEffect(() => {
     logEvent('screen', { path: pathname.replace(/\/[^/]+\/go$/, '/:id/go').replace(/\/(missions|mail)\/[^/]+$/, '/$1/:id') })

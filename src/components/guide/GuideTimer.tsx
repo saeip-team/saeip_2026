@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react'
 import type { GuideStep } from '../../data/types'
 import CheckBox from '../CheckBox'
+import { sfxDone, sfxStart, startBgm, stopBgm } from '../../lib/sound'
 
 type TimerStep = Extract<GuideStep, { kind: 'timer' }>
 export interface TimerValue {
@@ -77,13 +78,27 @@ export default function GuideTimer({ step, value, onChange, onFinish, checked = 
     if (done && !finished.current) {
       finished.current = true
       navigator.vibrate?.([200, 120, 200])
+      stopBgm()
+      sfxDone()
       onFinish()
     }
   }, [done, onFinish])
 
-  const start = () => onChange({ endAt: Date.now() + total, pausedLeft: null })
-  const pause = () => onChange({ endAt: null, pausedLeft: left })
-  const resume = () => onChange({ endAt: Date.now() + left, pausedLeft: null })
+  const start = () => {
+    sfxStart()
+    startBgm()
+    onChange({ endAt: Date.now() + total, pausedLeft: null })
+  }
+  const pause = () => {
+    stopBgm()
+    onChange({ endAt: null, pausedLeft: left })
+  }
+  const resume = () => {
+    startBgm()
+    onChange({ endAt: Date.now() + left, pausedLeft: null })
+  }
+  // 화면을 떠나면(미션 중단, 다음 장면) 배경음 끄기
+  useEffect(() => () => stopBgm(), [])
 
   const frac = started ? left / total : 1
 
