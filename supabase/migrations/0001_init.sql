@@ -313,6 +313,8 @@ drop policy if exists op_letters_write on public.letters;
 create policy op_letters_write on public.letters for update to authenticated using (public.is_operator()) with check (public.is_operator());
 drop policy if exists op_letters_insert on public.letters;
 create policy op_letters_insert on public.letters for insert to authenticated with check (public.is_operator());  -- 시드 편지
+drop policy if exists op_deliveries_write on public.letter_deliveries;
+create policy op_deliveries_write on public.letter_deliveries for update to authenticated using (public.is_operator()) with check (public.is_operator());
 drop policy if exists op_posts_write on public.posts;
 create policy op_posts_write on public.posts for update to authenticated using (public.is_operator()) with check (public.is_operator());
 drop policy if exists op_reports_write on public.reports;

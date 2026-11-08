@@ -37,6 +37,7 @@ export default function App() {
   // 서버 연결: 밀린 동기화 보내기 + (기기 저장소가 비었으면) 서버에서 복구
   const [, rerender] = useState(0)
   useEffect(() => {
+    if (window.location.pathname.startsWith('/admin')) return // 운영자 기기: 익명 로그인·복구 안 함
     void bootstrap().then((restored) => {
       if (restored) {
         rerender((n) => n + 1)
@@ -51,6 +52,7 @@ export default function App() {
   }, [])
   // 화면 열기 로그 (어떤 화면을 얼마나 쓰는지. 개인 식별 정보 없음)
   useEffect(() => {
+    if (pathname.startsWith('/admin')) return
     logEvent('screen', { path: pathname.replace(/\/[^/]+\/go$/, '/:id/go').replace(/\/(missions|mail)\/[^/]+$/, '/$1/:id') })
   }, [pathname])
 
@@ -105,11 +107,11 @@ export default function App() {
           <Route path="/reflection" element={<Reflection />} />
           <Route path="/mail/write" element={<LetterWrite />} />
           <Route path="/mail/:id" element={<LetterRead />} />
-          <Route path="/admin" element={<Admin />} />
         </Route>
-        {/* 로그인 없이도 볼 수 있는 안내 */}
+        {/* 참여자 가입 없이도 여는 화면: 안내, 운영자(이메일 로그인) */}
         <Route element={<Layout showTabs={false} />}>
           <Route path="/terms" element={<Terms />} />
+          <Route path="/admin" element={<Admin />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
