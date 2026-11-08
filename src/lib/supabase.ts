@@ -8,7 +8,20 @@ import { createClient, type SupabaseClient, type Session } from '@supabase/supab
 const url = import.meta.env.VITE_SUPABASE_URL as string | undefined
 const anon = import.meta.env.VITE_SUPABASE_ANON_KEY as string | undefined
 
-export const supabase: SupabaseClient | null = url && anon ? createClient(url, anon, { auth: { persistSession: true, autoRefreshToken: true } }) : null
+function makeClient(): SupabaseClient | null {
+  // 환경변수가 비었거나 잘못돼도 앱 자체는 떠야 함 (기기 전용으로 동작). 2026-11-09 배포에서 URL 이 빈 값으로 들어가 첫 화면이 하얗게 뜬 적 있음
+  if (!url || !anon || !/^https?:\/\//.test(url)) {
+    if (url || anon) console.warn('[saeip] Supabase 설정이 올바르지 않아 기기 전용으로 동작합니다')
+    return null
+  }
+  try {
+    return createClient(url, anon, { auth: { persistSession: true, autoRefreshToken: true } })
+  } catch (e) {
+    console.warn('[saeip] Supabase 클라이언트 생성 실패', e)
+    return null
+  }
+}
+export const supabase: SupabaseClient | null = makeClient()
 
 /** 서버가 연결돼 있는지 (환경변수 유무) */
 export const isCloud = () => supabase !== null
