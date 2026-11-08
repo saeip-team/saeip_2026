@@ -55,7 +55,7 @@ create table if not exists public.profiles (
 
 -- 워크숍 코드가 유효하면 참여자로 표시 (앱이 보낸 값과 무관하게 서버가 판정)
 create or replace function public.profiles_set_participant()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql security definer set search_path = public as $$
 begin
   new.is_participant := coalesce(new.workshop_code, '') <> ''
     and exists (select 1 from public.workshop_codes w where upper(w.code) = upper(new.workshop_code) and w.active);
@@ -176,8 +176,9 @@ create table if not exists public.letter_deliveries (
 create index if not exists letter_deliveries_receiver on public.letter_deliveries (receiver, delivered_at);
 
 -- 자동 검수: 금칙어·연락처·URL 이 있으면 pending(운영자 확인), 없으면 바로 approved
+-- security definer: 트리거가 보내는 사람 권한으로 돌면 RLS 때문에 banned_words 를 못 읽음
 create or replace function public.letters_auto_moderate()
-returns trigger language plpgsql as $$
+returns trigger language plpgsql security definer set search_path = public as $$
 declare hit text;
 begin
   if new.is_seed then new.status := 'approved'; return new; end if;
