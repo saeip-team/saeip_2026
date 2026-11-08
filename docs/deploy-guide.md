@@ -49,7 +49,8 @@ vercel --prod                                   # 첫 배포. 주소가 출력�
 ```
 
 - `vercel.json` 에 SPA 리라이트가 있어 `/missions/m1` 같은 주소를 바로 열어도 된다.
-- GitHub 연동(Vercel 대시보드 → Project → Settings → Git) 을 붙이면 main 푸시마다 자동 배포. 단 Hobby 플랜은 **다른 팀원이 푸시한 커밋은 배포되지 않는다**("Git author must have access"). 그러니 배포는 종훈이 병합하거나 `vercel --prod` 로.
+- **자동 배포는 GitHub Actions** (`.github/workflows/deploy.yml`). Hobby 플랜은 조직의 비공개 저장소를 Vercel 에 직접 연결할 수 없어서(409) Actions 가 Vercel CLI 로 대신 배포한다. main 푸시 → 프로덕션, PR → 미리보기 주소를 PR 댓글로. 누가 푸시하든 동작. 저장소 Secrets: `VERCEL_TOKEN`(종훈 계정 토큰, 키체인 `saeip-vercel-token`), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
+- 급하면 로컬에서 `vercel --prod` 도 그대로 된다.
 - 설문 링크가 정해지면 `VITE_SURVEY_URL`, `VITE_SURVEY_CODE_ENTRY` 도 env 에 추가하고 다시 배포.
 - 환경변수를 바꾸면 다시 배포해야 반영된다(빌드 시점에 들어감).
 
