@@ -51,6 +51,7 @@ vercel --prod                                   # 첫 배포. 주소가 출력�
 - `vercel.json` 에 SPA 리라이트가 있어 `/missions/m1` 같은 주소를 바로 열어도 된다.
 - **자동 배포는 GitHub Actions** (`.github/workflows/deploy.yml`). Hobby 플랜은 조직의 비공개 저장소를 Vercel 에 직접 연결할 수 없어서(409) Actions 가 Vercel CLI 로 대신 배포한다. main 푸시 → 프로덕션, PR → 미리보기 주소를 PR 댓글로. 누가 푸시하든 동작. 저장소 Secrets: `VERCEL_TOKEN`(종훈 계정 토큰, 키체인 `saeip-vercel-token`), `VERCEL_ORG_ID`, `VERCEL_PROJECT_ID`.
 - 급하면 로컬에서 `vercel --prod` 도 그대로 된다.
+- **환경변수는 반드시 `--no-sensitive` 로 추가**: `vercel env add VITE_SURVEY_URL production --no-sensitive --value "https://..."`. 민감(sensitive)으로 넣으면 Actions 의 `vercel pull` 이 값을 못 읽어 빈 값으로 빌드되고 첫 화면이 하얗게 뜬다(11/9 에 실제로 발생). 값을 넣거나 바꾼 뒤엔 main 에 아무 커밋이나 푸시하거나 Actions 에서 Re-run 해 다시 빌드.
 - 설문 링크가 정해지면 `VITE_SURVEY_URL`, `VITE_SURVEY_CODE_ENTRY` 도 env 에 추가하고 다시 배포.
 - 환경변수를 바꾸면 다시 배포해야 반영된다(빌드 시점에 들어감).
 
