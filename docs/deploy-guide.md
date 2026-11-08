@@ -36,7 +36,7 @@ VITE_SUPABASE_ANON_KEY=eyJ...
 ### 무료 플랜 주의
 1주일 접속이 없으면 프로젝트가 일시정지된다. 파일럿 뒤 최종발표 전에 대시보드에서 Restore 한 번.
 
-## 2. Vercel (10분)
+## 2. Vercel (10분) — 2026-11-09 완료: 프로젝트 `saeip-app`, 주소 https://saeip-app.vercel.app (Hobby, GitHub 연동은 안 함 → 배포는 `vercel --prod`)
 
 ```bash
 cd ~/dev/saeip-app
