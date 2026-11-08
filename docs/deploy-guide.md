@@ -3,11 +3,18 @@
 파일럿(11/16~28)용. 처음 한 번만 하면 되고, 이후엔 main 에 병합하거나 `vercel --prod` 만 치면 된다.
 계정은 둘 다 종훈 개인 GitHub 로 가입한 무료 플랜이면 충분하다 (카드 등록 없음).
 
-## 1. Supabase 프로젝트 (10분)
+## 1. Supabase 프로젝트 (10분) — 2026-11-09 완료: 조직 saeip-team, 프로젝트 `sap`, 서울
 
 1. https://supabase.com → GitHub 로 가입 → New project. 이름 `saeip`, Region **Northeast Asia (Seoul)**, DB 비밀번호는 아무거나 길게(앱은 안 씀, 메모만).
-2. 왼쪽 **SQL Editor** → New query → `supabase/migrations/0001_init.sql` 내용을 통째로 붙여 넣고 Run. 에러 없이 끝나야 함.
+2. 왼쪽 **SQL Editor** → New query → `supabase/migrations/0001_init.sql` 내용을 통째로 붙여 넣고 Run. 에러 없이 끝나야 함. (0002·0003 은 0001 에 이미 합쳐져 있어 새 프로젝트엔 필요 없음. 11/9 에 만든 `sap` 프로젝트엔 셋 다 적용됨)
 3. 같은 방법으로 `supabase/seed.sql` Run. (워크숍 코드는 대표님께 받은 목록으로 고쳐서)
+
+터미널에서 바로 넣으려면 (libpq 설치돼 있음, 비밀번호는 키체인 `saeip-supabase-db`):
+```bash
+PGPASSWORD="$(security find-generic-password -s saeip-supabase-db -w)" /opt/homebrew/opt/libpq/bin/psql \
+  "host=aws-0-ap-northeast-2.pooler.supabase.com port=5432 dbname=postgres user=postgres.abkqocjlgsexqcpaqvdf sslmode=require" \
+  -f supabase/migrations/0001_init.sql
+```
 4. **Authentication → Sign In / Providers**: Anonymous sign-ins **켜기**. Email 은 켜진 채로 두되 "Confirm email" 은 꺼도 됨(운영자 매직링크용).
 5. **Authentication → URL Configuration**: Site URL 에 배포 주소(예: `https://saeip-app.vercel.app`), Redirect URLs 에 `https://saeip-app.vercel.app/admin`, `http://localhost:5173/admin` 추가.
 6. **Project Settings → API** 에서 `Project URL` 과 `anon public` 키를 복사.
