@@ -343,9 +343,18 @@ drop policy if exists letters_own on public.letters;
 create policy letters_own on public.letters for select to authenticated using (sender = auth.uid());
 drop policy if exists letters_send on public.letters;
 create policy letters_send on public.letters for insert to authenticated with check (sender = auth.uid() and is_seed = false);
+-- 받은 편지 읽기. letter_deliveries 를 정책 안에서 직접 보면 두 표 정책이 서로를 불러 무한 재귀가 나므로 security definer 함수로
+create or replace function public.letter_delivered_to_me(p_letter_id text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.letter_deliveries d where d.letter_id = p_letter_id and d.receiver = auth.uid());
+$$;
+create or replace function public.letter_is_mine(p_letter_id text)
+returns boolean language sql stable security definer set search_path = public as $$
+  select exists (select 1 from public.letters l where l.id = p_letter_id and l.sender = auth.uid());
+$$;
 drop policy if exists letters_read_delivered on public.letters;
 create policy letters_read_delivered on public.letters for select to authenticated
-  using (exists (select 1 from public.letter_deliveries d where d.letter_id = letters.id and d.receiver = auth.uid()));
+  using (public.letter_delivered_to_me(id));
 
 drop policy if exists deliveries_own on public.letter_deliveries;
 create policy deliveries_own on public.letter_deliveries for select to authenticated using (receiver = auth.uid());
@@ -354,7 +363,7 @@ create policy deliveries_update on public.letter_deliveries for update to authen
 -- 내가 보낸 편지의 배달 상태(답장) 읽기
 drop policy if exists deliveries_sender_read on public.letter_deliveries;
 create policy deliveries_sender_read on public.letter_deliveries for select to authenticated
-  using (exists (select 1 from public.letters l where l.id = letter_deliveries.letter_id and l.sender = auth.uid()));
+  using (public.letter_is_mine(letter_id));
 
 -- 커뮤니티: 보이는 글은 모두 읽기, 내 글 쓰기·숨기기, 공감 토글
 drop policy if exists posts_read on public.posts;
