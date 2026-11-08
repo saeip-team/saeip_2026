@@ -194,7 +194,7 @@ export const MOCK_POSTS: Omit<Post, 'empathizedByMe'>[] = [
   { id: 'p-mock-3', authorId: null, author: '해바라기', text: '오랜만에 창문 열었다', image: null, imageKind: null, isParticipant: true, createdAt: '2026-11-03T12:05:00+09:00', empathyCount: 8 },
 ]
 
-// 우체통 프로토타입: 누군가 "오늘 듣고 싶었던 말"을 대신 보낸 바람 편지 (하루 한 통씩 도착). 실제로는 서버가 날씨 비슷한 사람끼리 매칭
+// 우체통 시드 편지 (서버 없을 때 하루 한 통씩 도착). 서버 모드에선 letters 표의 is_seed 행이 이 역할 (supabase/seed.sql)
 export const MOCK_LETTERS: { text: string; stamp: import('./types').Stamp; weather: import('./types').Emotion }[] = [
   { text: '오늘 하루 버틴 것만으로도 진짜 잘한 거야. 내일은 조금 더 가벼웠으면.', stamp: 'sun', weather: 2 },
   { text: '창문 열고 바람 한 번 맞아봐. 나는 그게 꽤 도움이 됐어.', stamp: 'wind', weather: 3 },

@@ -173,7 +173,7 @@ export interface Post {
   empathizedByMe: boolean
 }
 
-/** 우체통 바람 편지 (Kind Words, Slowly, 온기우편함 참고). 오늘 내가 듣고 싶었던 말을 비슷한 날씨의 누군가에게 대신 해주기 */
+/** 우체통 바람 편지 (Kind Words, Slowly, 온기우편함 참고). 오늘 내가 듣고 싶었던 말을 누군가에게 대신 해주기 (11/7: 날씨 무관, 검수 뒤 배달) */
 export type Stamp = 'sprout' | 'sun' | 'water' | 'cloud' | 'wind' | 'flower'
 
 /** 답장 아이콘 (그린테라피 아이콘 중) */
@@ -210,15 +210,15 @@ export interface SentLetter {
   reply?: LetterReply
 }
 
-/** 바람이 데려온 편지 (비슷한 날씨를 보낸 누군가) */
+/** 바람이 데려온 편지 (누군가가 보낸 것, 하루 한 통) */
 export interface InboxLetter {
   id: string
   /** 서버 배달 id (답장·숨김 갱신용). 목 데이터는 없음 */
   deliveryId?: number
   text: string
   stamp: Stamp
-  /** 보낸 사람이 그날 고른 날씨 */
-  weather: Emotion
+  /** 보낸 사람이 그날 고른 날씨 (시드 편지는 없음. 11/7 이후 매칭엔 안 씀, 표시용) */
+  weather?: Emotion | null
   arrivedAt: string
   read?: boolean
   myReply?: LetterReply

@@ -1,7 +1,9 @@
 // 바람 편지 쓰기 (또는 ?self=1 이면 30일 뒤의 나에게)
-// 오늘 내가 듣고 싶었던 말을 오늘 비슷한 날씨인 누군가에게 대신 해주기. 내 고백이 아니라 건네는 말이라 검열할 필요가 없음
+// 오늘 내가 듣고 싶었던 말을 누군가에게 대신 해주기 (11/7 회의: 받는 사람은 날씨 무관). 내 고백이 아니라 건네는 말
+// 11/7 회의: 우표는 미션을 한 날 하루 한 장 (canSendLetterToday). 못 보내는 날엔 편지지 대신 새 잎이 이유를 말해줌 (느린 편지는 제한 없음)
+// 보낸 편지는 서버 검수를 거쳐 전달 (data/letters.ts). 금칙어·연락처가 있으면 "검수 중"으로 남아 운영자가 확인
 // 미션 끝에서 오면 그 미션 우표가 붙어 있고(?stamp=), 보내고 나면 오늘 화면으로 (식물 자란 것도 같이 보여줌)
-// 보내기 전 위기 신호가 있으면 편지 대신 도움 연락처부터 (SupportNote)
+// 보내기 전 위기 신호가 있으면 편지 대신 도움 연락처부터 (SupportNote) + 운영자 알림 (alertCrisis, 내용은 저장 안 함)
 import { useState } from 'react'
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
@@ -11,8 +13,9 @@ import { StampMark } from '../components/LetterPaper'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
 import { HelpSheet } from '../components/SupportNote'
-import { weatherDay } from '../data/emotions'
-import { availableStamps, getTodayCheckIn, hasCrisisWords, sendLetter, writeSelfLetter } from '../data/store'
+import { sendLetter } from '../data/letters'
+import { availableStamps, canSendLetterToday, didMissionToday, getTodayCheckIn, hasCrisisWords, writeSelfLetter } from '../data/store'
+import { alertCrisis } from '../data/sync'
 import type { Stamp } from '../data/types'
 import { makeCard } from '../lib/card'
 
@@ -32,23 +35,59 @@ export default function LetterWrite() {
   const [text, setText] = useState('')
   const [stamp, setStamp] = useState<Stamp>(given && owned.includes(given) ? given : (owned[owned.length - 1] ?? 'sprout'))
   const [worry, setWorry] = useState(false)
+  const [sending, setSending] = useState(false)
+  const [gate] = useState(() => (self ? { ok: true } : canSendLetterToday()))
+  // 109 안내를 띄우는 순간 운영자에게도 남김 (글 내용은 안 보냄)
+  const worried = () => {
+    alertCrisis()
+    setWorry(true)
+  }
 
   const prompt = self
     ? '30일 뒤의 나한테\n하고 싶은 말 있어?'
     : `${mood ? `오늘은 ${LEAD[mood - 1]}\n` : ''}오늘 네가 듣고 싶었던 말,\n누군가한테 대신 해줄래?`
 
-  const send = () => {
+  const send = async () => {
     const t = text.trim()
-    if (!t) return
-    if (hasCrisisWords(t)) return setWorry(true)
+    if (!t || sending) return
+    if (hasCrisisWords(t)) return worried()
     if (self) {
       writeSelfLetter(t)
       navigate('/mail', { replace: true, state: { toast: '봉투 닫았어.\n30일 뒤에 열어줄게.' } })
     } else {
-      sendLetter(t, stamp)
+      setSending(true)
+      const l = await sendLetter(t, stamp)
       if (fromMission?.grown) navigate('/', { replace: true, state: { grown: fromMission.grown } })
-      else navigate('/mail', { replace: true, state: { toast: '바람에 실어 보냈어.\n누군가한테 꼭 닿을 거야.' } })
+      else
+        navigate('/mail', {
+          replace: true,
+          state: { toast: l.status === 'pending' ? '검수 끝나면 바람이 데려갈게.' : '바람에 실어 보냈어.\n누군가한테 꼭 닿을 거야.' },
+        })
     }
+  }
+
+  // 오늘은 우표가 없음: 편지지 대신 새 잎이 이유를 말해줌
+  if (!gate.ok) {
+    const needMission = !didMissionToday()
+    return (
+      <div className="flex min-h-dvh flex-col">
+        <PageHeader title="바람 편지" back />
+        <div className="flex flex-1 flex-col items-center gap-6 px-5 pb-4 pt-2">
+          <Speech className="max-w-[92%]">{gate.reason}</Speech>
+          <BrandIcon name="wind" className="w-28 bg-primary" />
+        </div>
+        <div className="paper sticky bottom-0 flex flex-col gap-2 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
+          {needMission && (
+            <Button full onClick={() => navigate('/missions', { replace: true })}>
+              미션 하러 갈래
+            </Button>
+          )}
+          <Button full variant={needMission ? 'ghost' : 'primary'} onClick={() => navigate(-1)}>
+            돌아갈래
+          </Button>
+        </div>
+      </div>
+    )
   }
 
   return (
@@ -113,8 +152,9 @@ export default function LetterWrite() {
 
       {!worry && (
         <div className="paper sticky bottom-0 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
-          <p className="t-desc mb-2 text-center">{self ? '30일 뒤에 나한테만 도착해' : `${mood ? `${weatherDay(mood)}인 ` : ''}누군가에게 익명으로`}</p>
-          <Button full disabled={!text.trim()} onClick={send}>
+          <p className="t-desc mb-2 text-center">{self ? '30일 뒤에 나한테만 도착해' : '누군가에게 익명으로'}</p>
+          {!self && <p className="t-help mb-2 text-center">편지는 검수를 거쳐 전달돼. 욕설 같은 게 있으면 안 보내질 수도 있어.</p>}
+          <Button full disabled={!text.trim() || sending} onClick={() => void send()}>
             {self ? '봉투 닫기' : '보내기'}
           </Button>
           {/* 익명 대신 아는 사람한테: 편지 카드를 카톡으로 (우체통엔 안 들어감) */}
@@ -125,7 +165,7 @@ export default function LetterWrite() {
               make={async () => {
                 const t = text.trim()
                 if (hasCrisisWords(t)) {
-                  setWorry(true)
+                  worried()
                   return null
                 }
                 return { title: '새 잎 편지', text: t, image: await makeCard({ label: '너한테 해주고 싶은 말', text: t }) }

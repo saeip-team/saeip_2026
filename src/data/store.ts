@@ -8,6 +8,7 @@ import { CATEGORY_META, CURRENT_WEEK, MISSIONS, MOCK_LETTERS } from './mockData'
 import { replyOptions } from './replies'
 import { type TimeOfDay, timeOfDay } from './time'
 import { stageFromPoints } from './plant'
+import { isCloud } from '../lib/supabase'
 import { type Snapshot, syncCheckIn, syncConsent, syncMissionLog, syncReflection, syncSelfLetter, syncUser, syncVisit, wipeServer } from './sync'
 import {
   CONSENT_ALL,
@@ -470,8 +471,8 @@ export function listSentLetters(): SentLetter[] {
   let changed = false
   const now = Date.now()
   for (const l of list) {
-    // 프로토타입: 시간이 지나면 받은 누군가의 답장이 돌아옴
-    if (!l.reply && now - Date.parse(l.sentAt) > REPLY_AFTER_MS) {
+    // 프로토타입(서버 없을 때만): 시간이 지나면 받은 누군가의 답장이 돌아옴. 서버 모드에선 letters.ts 가 진짜 답장을 채움
+    if (!isCloud() && !l.reply && now - Date.parse(l.sentAt) > REPLY_AFTER_MS) {
       // 받은 사람도 내 편지에 맞는 답장 중 하나를 골랐다고 침
       const opts = replyOptions(l.text, l.id)
       const r = opts[hash(l.id) % opts.length]

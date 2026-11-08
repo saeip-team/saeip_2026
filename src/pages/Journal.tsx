@@ -1,5 +1,6 @@
 // 기록: 이번 달 날씨 달력(날짜 칸에 날씨, 미션 한 날엔 날짜에 연초록 형광펜, 오늘은 진하게, 누른 날엔 초록 동그라미) + 새 잎의 맞춤 한 마디 + 날짜별 그림일기 장
 // 일기 장 맨 아래엔 그날 바람 편지로 건넨 말이 우표째 붙어 있음 (우체통이 따로 놀지 않게)
+// 편지는 기기 캐시로 그림 (data/letters.ts 가 서버 결과를 같은 곳에 캐시. 서버 없으면 store 그대로)
 // TODO(개발): 달 이동, 기록 수정·삭제
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -16,8 +17,9 @@ import WeatherCircles from '../components/diary/WeatherCircles'
 import Sticker from '../components/Sticker'
 import { emotionMeta } from '../data/emotions'
 import { CATEGORY_META } from '../data/mockData'
+import { cachedInbox, cachedSent } from '../data/letters'
 import { replyIcon } from '../data/replies'
-import { currentMood, getMission, getPlant, listCheckIns, listInbox, listMissionLogs, listSentLetters, todayKey } from '../data/store'
+import { currentMood, getMission, getPlant, listCheckIns, listMissionLogs, todayKey } from '../data/store'
 import { calendarSays } from '../data/voice'
 import type { CheckIn, Emotion, InboxLetter, MissionLog, SentLetter } from '../data/types'
 
@@ -26,9 +28,9 @@ const DOW = ['월', '화', '수', '목', '금', '토', '일']
 export default function Journal() {
   const checkIns = listCheckIns()
   const logs = listMissionLogs()
-  const letters = listSentLetters()
+  const letters = cachedSent()
   // 받은 편지는 열어본 것만 그날 일기 장에 (우체통엔 이번 주 것만 남고 지난 건 여기서 봄)
-  const received = listInbox().filter((l) => l.read)
+  const received = cachedInbox().filter((l) => l.read)
   const [selected, setSelected] = useState<string | null>(null)
 
   // 날짜별 마지막 체크인 날씨
