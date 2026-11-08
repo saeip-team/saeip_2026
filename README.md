@@ -16,7 +16,7 @@ KAIST 테크포임팩트 2026 가을 · 파트너: 그린테라피
 
 - 링크를 열면 첫 화면(로그인)부터 시작한다. "로그인 없이 먼저 써볼래"로 들어가면 됨
 - 기록은 그 브라우저에만 저장된다 (Safari 개인정보 보호 창은 창을 닫으면 지워짐)
-- 정식 배포(Vercel 등)는 그린테라피 아이콘 동의 후
+- **정식 배포 (2026-11-09~)**: https://saeip-app.vercel.app — Vercel + Supabase. 폰에서 열고 "홈 화면에 추가". 운영자 화면은 `/admin`. 절차는 `docs/deploy-guide.md`
 
 ## 설치 및 실행
 
@@ -31,7 +31,9 @@ npm run lint    # 코드 검사 (oxlint)
 
 폰으로 보려면 `npm run dev -- --host` 로 켜고, 같은 와이파이에서 터미널에 나온 Network 주소로 접속.
 
-데이터는 브라우저 localStorage 에만 저장된다. 처음 상태로 돌리려면 나 탭 맨 아래 "기록 전부 지우기".
+데이터는 기기(localStorage)에 먼저 저장되고, `.env` 에 Supabase 키가 있으면 서버로도 뒤따라 올라간다(`src/data/sync.ts`). 키가 없으면 지금처럼 기기 안에서만 동작한다(우체통 배달·커뮤니티는 목 데이터). 처음 상태로 돌리려면 나 탭 맨 아래 "기록 전부 지우기"(서버의 내 기록도 같이 지움).
+
+서버 설정(Supabase 프로젝트, SQL, Vercel 환경변수)은 `docs/deploy-guide.md`, 작업 규칙은 `docs/dev-brief-server.md`.
 
 공유 링크용 빌드(주소 경로를 못 쓰는 곳, 열면 늘 첫 화면부터): `VITE_ROUTER=memory npx vite build --base ./`
 
@@ -86,7 +88,16 @@ src/
   data/
     types.ts            데이터 모델
     mockData.ts         미션, 예시 편지, 활동 목록
-    store.ts            저장 계층. localStorage 를 만지는 유일한 파일
+    store.ts            기기 저장 계층 (localStorage). 화면은 이 파일의 동기 함수만 부름
+    sync.ts             기기 → 서버 쓰기 큐 (동의 안 한 항목은 안 보냄), 서버 → 기기 복구, 사용 로그
+    letters.ts          우체통 서버 기능 (보내기·검수 상태·하루 한 통 배달·답장·신고). 서버 없으면 store 로
+    community.ts        커뮤니티 (글·사진·공감·신고). 서버 없으면 목 데이터
+    admin.ts            운영자 집계·검수 (서버 전용)
+    bootstrap.ts        앱 시작 때 서버 복구 + 동기화 시작
+  lib/
+    supabase.ts         Supabase 클라이언트, 익명 로그인, 운영자 확인
+    sound.ts            효과음·BGM (Web Audio 합성. 음원 오면 교체)
+    survey.ts           설문 링크 (참여자 번호 미리 채움)
     voice.ts            새 잎이 하는 말 (상황별 말풍선, 톡 했을 때 말·표정·낙서)
     replies.ts          편지 내용에 맞는 답장 세 개 고르기
     emotions.ts         날씨 5단계 (비, 흐림, 바람, 맑음, 쨍쨍)
@@ -98,7 +109,7 @@ src/
 
 - **디자인 (최유리)**: `DESIGN.md`, `src/styles/tokens.css`, `src/data/voice.ts`(문구), `src/components/PlantCharacter.tsx`(캐릭터 움직임)
 - **프론트 (천희영)**: `src/pages/` 각 파일 맨 위 TODO 부터. 데이터 모양은 `src/data/types.ts`
-- **백엔드·데이터 (윤종훈)**: `src/data/store.ts`. 화면은 이 파일의 함수만 부르므로, Supabase 등으로 바꿀 때 이 파일만 교체하면 된다. 편지 매칭(같은 날씨끼리), 답장 고르기(`replies.ts`)는 지금 기기 안에서 흉내만 냄
+- **백엔드·데이터 (윤종훈)**: `supabase/migrations/0001_init.sql`(표·RLS·배달 함수), `src/data/sync.ts`, `letters.ts`, `community.ts`, `admin.ts`. 화면은 `store.ts` 동기 함수를 그대로 쓰고 서버 쓰기는 큐로 뒤따라감
 
 ## 미션 추가하는 법
 
@@ -134,19 +145,17 @@ src/
 | `archive/original` | 처음 뼈대 |
 | `archive/v2-doodle` | 디자인 시안: 줄 없는 그림일기 종이 |
 | `archive/v2-before-pinterest` | 디자인 시안: 공책 줄 + 날짜·날씨 칸 |
-| `v2-greentherapy-data` | 그린테라피 데이터 작업 (윤종훈) |
+| `archive/v2-greentherapy-data` | 그린테라피 데이터 작업 (윤종훈, 10/7. 내용은 v3 에 반영됨) |
+| `feature/supabase-survey` | 서버 연결 + 11/7 회의 반영 (설문 파일럿용, 2026-11) |
 
 ## 아직 안 한 것
 
 (GitHub Issue 초안은 `ISSUES.md`)
 
-- 실제 로그인(카카오, Apple), DB 연결, 기기 간 동기화. 지금 로그인 버튼은 모두 온보딩으로 감
-- 바람 편지 서버 매칭(같은 날씨끼리), 신고 처리, 답장 고르기를 문장 분석으로
-- 그린 그림 원본 업로드 (지금은 작게 줄여 기기에만 저장)
-- 워크숍 코드 검증, 주차 전환
-- 운영자 화면 실제 집계 (지금은 이 기기 데이터만)
-- 위기 신호 대응 문구·연락처 그린테라피 검수
-- PWA 설치(홈 화면 추가), 정식 배포 (그린테라피 아이콘 동의 후)
+- 카카오·Apple 로그인 (지금은 익명 세션. 기기를 바꾸면 새 사용자가 되고, 참여자 번호로만 묶임)
+- 푸시 알림, 답장 고르기를 문장 분석으로, 주차 전환
+- 미션 그림 원본 업로드 (지금은 작게 줄인 것을 DB 에. 커뮤니티 사진만 Storage)
+- 위기 신호 대응 문구·연락처 그린테라피 검수, 약관 문구 확정
 
 ## 팀 소개
 

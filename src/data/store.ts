@@ -4,28 +4,32 @@
   (화면 코드는 아래 export 함수만 부르므로, 함수 이름·반환 타입만 유지하면 된다.
    DB로 바꾸면 반환값을 Promise 로 바꾸는 작업은 화면 쪽에서도 필요)
 */
-import { CATEGORY_META, CURRENT_WEEK, MISSIONS, MOCK_LETTERS, MOCK_POSTS } from './mockData'
+import { CATEGORY_META, CURRENT_WEEK, MISSIONS, MOCK_LETTERS } from './mockData'
 import { replyOptions } from './replies'
 import { type TimeOfDay, timeOfDay } from './time'
 import { stageFromPoints } from './plant'
-import type {
-  MissionEntry,
-  SkipKind,
-  InboxLetter,
-  LetterReply,
-  ReplyOption,
-  SelfLetter,
-  SentLetter,
-  Stamp,
-  CheckIn,
-  Emotion,
-  Likert,
-  Mission,
-  MissionLog,
-  Plant,
-  Post,
-  User,
-  WeeklyReflection,
+import { isCloud } from '../lib/supabase'
+import { type Snapshot, syncCheckIn, syncConsent, syncMissionLog, syncReflection, syncSelfLetter, syncUser, syncVisit, wipeServer } from './sync'
+import {
+  CONSENT_ALL,
+  CONSENT_NONE,
+  type Consent,
+  type MissionEntry,
+  type SkipKind,
+  type InboxLetter,
+  type LetterReply,
+  type ReplyOption,
+  type SelfLetter,
+  type SentLetter,
+  type Stamp,
+  type CheckIn,
+  type Emotion,
+  type Likert,
+  type Mission,
+  type MissionLog,
+  type Plant,
+  type User,
+  type WeeklyReflection,
 } from './types'
 
 const KEYS = {
@@ -85,14 +89,49 @@ export function thisWeekKeys(d: Date = new Date()): string[] {
 
 // ---------- User ----------
 export function getUser(): User | null {
-  const u = read<Partial<User> | null>(KEYS.user, null)
-  return u ? ({ hasPlant: true, largeText: false, plant: null, ...u } as User) : null // 이전 버전 데이터 호환
+  const u = read<(Partial<User> & { shareConsent?: boolean }) | null>(KEYS.user, null)
+  if (!u) return null
+  // 이전 버전 데이터 호환: shareConsent(boolean) → consent(항목별)
+  const { shareConsent, ...rest } = u
+  const consent: Consent = rest.consent ?? (shareConsent ? CONSENT_ALL : CONSENT_NONE)
+  return { hasPlant: true, largeText: false, plant: null, ...rest, consent } as User
 }
 
+/** 지금 동의 항목 (사용자 없으면 전부 false) */
+export const getConsent = (): Consent => getUser()?.consent ?? CONSENT_NONE
+
 export function saveUser(user: User): boolean {
+  const prev = getUser()
   const ok = write(KEYS.user, user)
   window.dispatchEvent(new Event('saeip:user')) // 글씨 크기 등 바로 반영
+  syncUser(user)
+  if (!prev || JSON.stringify(prev.consent) !== JSON.stringify(user.consent)) syncConsent(user.consent) // 동의 변경 이력
   return ok
+}
+
+/** 참여자 번호: 설문지에 적는 4자 (헷갈리는 0/O, 1/I 제외) */
+const CODE_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'
+export function newParticipantCode(): string {
+  return Array.from({ length: 4 }, () => CODE_CHARS[Math.floor(Math.random() * CODE_CHARS.length)]).join('')
+}
+
+// 서버에서 번호가 겹치면(아주 드묾) 새 번호로 다시 저장
+if (typeof window !== 'undefined') {
+  window.addEventListener('saeip:participant-code-conflict', () => {
+    const u = getUser()
+    if (u) saveUser({ ...u, participantCode: newParticipantCode() })
+  })
+}
+
+/** 서버에 남아 있던 기록으로 기기 저장소 채우기 (브라우저 저장소가 지워진 뒤 같은 세션으로 다시 들어왔을 때) */
+export function restoreSnapshot(s: Snapshot): void {
+  if (s.user) write(KEYS.user, s.user)
+  write(KEYS.checkIns, s.checkIns)
+  write(KEYS.missionLogs, s.missionLogs)
+  write(KEYS.reflections, s.reflections)
+  write(KEYS.visits, s.visits)
+  write(KEYS.selfLetters, s.selfLetters)
+  window.dispatchEvent(new Event('saeip:user'))
 }
 
 // ---------- CheckIn ----------
@@ -110,15 +149,16 @@ export function addCheckIn(emotion: Emotion, feelings: string[], memo: string): 
     createdAt: new Date().toISOString(),
   }
   write(KEYS.checkIns, [...listCheckIns(), checkIn])
+  syncCheckIn(checkIn, getConsent())
   return checkIn
 }
 
 /** 같은 화면에서 다시 고치기 (날씨를 바꾸거나 낱말, 한 줄을 덧붙일 때). 방금 적은 걸로 치게 시각도 갱신 */
 export function updateCheckIn(id: string, patch: Partial<Pick<CheckIn, 'emotion' | 'feelings' | 'memo'>>): void {
-  write(
-    KEYS.checkIns,
-    listCheckIns().map((c) => (c.id === id ? { ...c, ...patch, createdAt: new Date().toISOString() } : c)),
-  )
+  const next = listCheckIns().map((c) => (c.id === id ? { ...c, ...patch, createdAt: new Date().toISOString() } : c))
+  write(KEYS.checkIns, next)
+  const changed = next.find((c) => c.id === id)
+  if (changed) syncCheckIn(changed, getConsent())
 }
 
 /** 안전망: 오늘 '비'(1)거나, 최근 7일 중 '비'인 날이 3일 이상 */
@@ -135,7 +175,10 @@ export function needsSupport(): { show: boolean; repeated: boolean } {
 export function recordVisit(): void {
   const days = read<string[]>(KEYS.visits, [])
   const today = todayKey()
-  if (!days.includes(today)) write(KEYS.visits, [...days, today])
+  if (!days.includes(today)) {
+    write(KEYS.visits, [...days, today])
+    syncVisit(today)
+  }
 }
 
 /** 앱을 쓴 날 수 (연 날 + 기록이 남은 날, 겹치는 날은 한 번). 나 탭의 D+ */
@@ -283,7 +326,14 @@ export function addMissionLog(input: Omit<MissionLog, 'id' | 'completedAt'>, com
     log = { ...log, photo: null }
     write(KEYS.missionLogs, [...logs, log])
   }
+  syncMissionLog(log, getConsent())
   return log
+}
+
+/** 오늘 미션을 하나라도 했는지 (11/7 회의: 우표는 활동을 한 날에만 하루 한 장) */
+export function didMissionToday(): boolean {
+  const today = todayKey()
+  return listMissionLogs().some((l) => todayKey(new Date(l.completedAt)) === today)
 }
 
 // ---------- 미션 가이드 진행 상태 ----------
@@ -385,6 +435,7 @@ export function listReflections(): WeeklyReflection[] {
 export function addReflection(answers: Record<string, Likert>): WeeklyReflection {
   const r: WeeklyReflection = { id: newId('r'), date: todayKey(), answers, createdAt: new Date().toISOString() }
   write(KEYS.reflections, [...listReflections(), r])
+  syncReflection(r, getConsent())
   return r
 }
 
@@ -402,47 +453,9 @@ export function getPlant(): Plant {
   return { points, stage: stageFromPoints(points) }
 }
 
-// ---------- Post (나눔) ----------
-export function listPosts(): Post[] {
-  const mine = read<Omit<Post, 'empathizedByMe'>[]>(KEYS.posts, [])
-  const empathy = read<Record<string, boolean>>(KEYS.empathy, {})
-  return [...mine, ...MOCK_POSTS]
-    .map((p) => ({
-      ...p,
-      category: p.category ?? '식물',
-      empathizedByMe: !!empathy[p.id],
-      empathyCount: p.empathyCount + (empathy[p.id] ? 1 : 0),
-    }))
-    .sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt))
-}
-
-export function addPost(log: MissionLog, author: string, mission: Mission): void {
-  if (log.emotionAfter === null) return // 자동으로 적은 기록은 나눔에 안 올림
-  const mine = read<Omit<Post, 'empathizedByMe'>[]>(KEYS.posts, [])
-  const post: Omit<Post, 'empathizedByMe'> = {
-    id: newId('p'),
-    missionLogId: log.id,
-    author,
-    missionTitle: mission.title,
-    category: mission.category,
-    emotionAfter: log.emotionAfter,
-    memo: log.memo,
-    photo: log.photo,
-    createdAt: log.completedAt,
-    empathyCount: 0,
-  }
-  if (!write(KEYS.posts, [post, ...mine])) {
-    write(KEYS.posts, [{ ...post, photo: null }, ...mine])
-  }
-}
-
-/** 공감 켜기/끄기 (1인 1공감) */
-export function toggleEmpathy(postId: string): void {
-  const empathy = read<Record<string, boolean>>(KEYS.empathy, {})
-  if (empathy[postId]) delete empathy[postId]
-  else empathy[postId] = true
-  write(KEYS.empathy, empathy)
-}
+// ---------- 커뮤니티 ----------
+// 서버 기능이라 data/community.ts 에서 supabase 를 직접 부름 (서버 없을 땐 그 파일 안에서 목 데이터로 흉내)
+export { newId }
 
 // ---------- 우체통 (바람 편지) ----------
 // 참고: Kind Words(낯선 이에게 응원, 스티커로 답례) · Slowly(편지가 시간 걸려 도착) · 온기우편함(익명 손편지)
@@ -458,8 +471,8 @@ export function listSentLetters(): SentLetter[] {
   let changed = false
   const now = Date.now()
   for (const l of list) {
-    // 프로토타입: 시간이 지나면 받은 누군가의 답장이 돌아옴
-    if (!l.reply && now - Date.parse(l.sentAt) > REPLY_AFTER_MS) {
+    // 프로토타입(서버 없을 때만): 시간이 지나면 받은 누군가의 답장이 돌아옴. 서버 모드에선 letters.ts 가 진짜 답장을 채움
+    if (!isCloud() && !l.reply && now - Date.parse(l.sentAt) > REPLY_AFTER_MS) {
       // 받은 사람도 내 편지에 맞는 답장 중 하나를 골랐다고 침
       const opts = replyOptions(l.text, l.id)
       const r = opts[hash(l.id) % opts.length]
@@ -528,7 +541,16 @@ export function writeSelfLetter(text: string): SelfLetter {
   const now = new Date()
   const l: SelfLetter = { id: newId('s'), text, writtenAt: now.toISOString(), openAt: new Date(now.getTime() + 30 * DAY_MS).toISOString() }
   write(KEYS.selfLetters, [...listSelfLetters(), l])
+  syncSelfLetter(l)
   return l
+}
+
+/** 오늘 편지를 보낼 수 있나 (11/7 회의: 우표는 미션을 한 날에만 하루 한 장).
+ *  ok=false 면 reason 을 새 잎 말투로 화면에 */
+export function canSendLetterToday(): { ok: boolean; reason?: string } {
+  if (sentLetterToday()) return { ok: false, reason: '오늘 우표는 다 썼어.\n내일 또 한 장 줄게.' }
+  if (!didMissionToday()) return { ok: false, reason: '오늘 미션 하나 하고 오면\n우표 한 장 줄게.' }
+  return { ok: true }
 }
 
 /** 쓸 수 있는 우표: 기본 새싹 + 해본 미션 종류만큼 (Slowly 우표 수집처럼). 꽃은 꽃이 피면 */
@@ -567,9 +589,12 @@ export function markIntroSeen(): void {
 }
 
 // ---------- 초기화 ----------
+/** 기록 전부 지우기: 기기 저장소 + 서버의 내 행(동의 철회로 보고 삭제) + 세션 로그아웃(다음엔 새 익명 사용자) */
 export function resetAll(): void {
+  void wipeServer()
   try {
     Object.values(KEYS).forEach((k) => localStorage.removeItem(k))
+    localStorage.removeItem('saeip.sync.queue')
   } catch {
     // 저장소 접근 불가 시 무시
   }

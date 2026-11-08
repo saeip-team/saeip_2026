@@ -4,7 +4,7 @@
 // 앱을 새로 열 때 한 번만 (store.introSeen)
 // TODO(개발): 카카오, Apple 로그인 연결. 실제 버튼은 각 사 로그인 버튼 가이드(색, 로고, 문구)를 따라야 함. 지금은 둘 다 온보딩으로 감
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
-import { Navigate, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, useNavigate, useSearchParams, Link } from 'react-router-dom'
 import ChalkCanvas from '../components/welcome/ChalkCanvas'
 import SproutDoodle, { SPROUT_DRAW_MS } from '../components/welcome/SproutDoodle'
 import { getUser, introSeen, markIntroSeen } from '../data/store'
@@ -129,9 +129,9 @@ export default function Welcome() {
             로그인 없이 먼저 써볼래
           </button>
           <p className="t-desc mt-2 text-center text-[13px]">
-            <span className="underline underline-offset-2">이용약관</span>과
+            <Link to="/terms" className="underline underline-offset-2">이용약관</Link>과
             <br />
-            <span className="underline underline-offset-2">개인정보 처리방침</span>에 동의
+            <Link to="/terms" className="underline underline-offset-2">개인정보 처리방침</Link>에 동의
           </p>
         </div>
       </div>

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>새 잎 11/9 화면별 캡처</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700&display=swap">
+<style>
+  :root { --ink:#141414; --muted:#777; --green:#046e3d; --soft:#eef4f0; --line:#e3e3e3; --bg:#f6f6f3; --warn:#9a5b00; --warnbg:#fff6e5; }
+  * { box-sizing:border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font-family:"Noto Sans KR",sans-serif; line-height:1.7; padding:40px 16px 100px; }
+  main { max-width:1120px; margin:0 auto; }
+  h1 { font-size:26px; margin:0 0 4px; }
+  .sub { color:var(--muted); font-size:14px; margin-bottom:24px; }
+  .box { background:#fff; border-radius:12px; padding:18px 22px; margin-bottom:22px; box-shadow:0 1px 6px rgba(0,0,0,.05); }
+  .box h2 { font-size:16px; margin:0 0 6px; color:var(--green); }
+  .box p { margin:4px 0 10px; font-size:14px; color:#333; }
+  .shots { display:grid; grid-template-columns:repeat(auto-fill,minmax(230px,1fr)); gap:16px; }
+  figure { margin:0; background:var(--soft); border-radius:10px; padding:10px; }
+  figure img { width:100%; aspect-ratio:390/844; object-fit:cover; object-position:top; border-radius:14px; border:1px solid var(--line); background:#fff; display:block; cursor:zoom-in; }
+  figcaption { font-size:12.5px; margin-top:8px; }
+  figcaption b { display:block; font-size:13px; color:var(--green); }
+  figcaption .n { color:var(--muted); font-size:11.5px; margin-right:4px; }
+  .ask { background:var(--warnbg); color:var(--warn); border-radius:8px; padding:10px 14px; font-size:13.5px; margin-top:8px; }
+  ul { margin:4px 0; padding-left:20px; font-size:14px; }
+  li { margin:3px 0; }
+  code { font-size:12.5px; background:#f0f0f0; padding:1px 5px; border-radius:4px; }
+  dialog { border:0; padding:0; background:transparent; max-width:95vw; max-height:95vh; }
+  dialog img { max-height:92vh; border-radius:18px; }
+  dialog::backdrop { background:rgba(0,0,0,.7); }
+  a { color:var(--green); }
+</style>
+</head>
+<body>
+<main>
+<h1>새 잎 화면별 캡처 (2026-11-09 배포판)</h1>
+<div class="sub">배포 주소 <a href="https://saeip-app.vercel.app">saeip-app.vercel.app</a> 을 새 브라우저(시크릿 창과 같음)에서 iPhone 13 크기(390×844)로 처음부터 끝까지 눌러 본 기록 · 36장 · 사진을 누르면 크게 보임 · 전체 변경 설명은 <a href="업데이트 기록.html">업데이트 기록.html</a></div>
+
+<div class="box">
+  <h2>이 테스트에서 확인한 것</h2>
+  <ul>
+    <li>12단계 시나리오(가입 → 마음 키 재기 → 체크인 → 미션 → 편지 → 받은 편지 답장 → 커뮤니티 → 기록 → 나 → 약관)를 막힘 없이 끝까지 진행.</li>
+    <li>콘솔 에러·서버 요청 실패 0건. 받은 편지는 서버에서 배달됐고 보내기 대기열은 비어 있었음.</li>
+    <li>워크숍 코드 <code>GT-TEST</code> 로 가입한 사용자는 커뮤니티 글에 "워크숍" 배지가 붙음.</li>
+    <li>테스트로 남은 글·편지·사용자는 서버에서 지웠음. 지금 서버는 시드 편지 12통과 운영자 1명만 있는 깨끗한 상태.</li>
+  </ul>
+  <div class="ask">이 미션(식물 이야기 나누기)에는 타이머 장면이 없어 "타이머 없이 할래" 와 배경음은 이 캡처에 안 나옴. 햇빛 쬐기·산책 미션으로 폰에서 따로 확인 필요.</div>
+</div>
+
+<div class="box">
+  <h2>1. 시작과 가입</h2>
+  <p>동의는 미리 체크된 박스가 아니라 질문 하나와 버튼 둘로 묻는다(06). 워크숍 코드는 비워도 넘어갈 수 있다.</p>
+  <div class="shots">
+    <figure><img src="screens/01-인트로.png" alt=""><figcaption><b><span class="n">01</span>첫 화면 인트로</b>초록 바탕에 새싹 로고와 "새 잎" 손글씨가 그려지는 인트로.</figcaption></figure>
+    <figure><img src="screens/02-로그인.png" alt=""><figcaption><b><span class="n">02</span>첫 화면(로그인)</b>"반가워! 마음에 물 주러 갈래?" 카카오·Apple·"로그인 없이 먼저 써볼래". 카카오·Apple 은 아직 온보딩으로만 감.</figcaption></figure>
+    <figure><img src="screens/03-온보딩-첫장.png" alt=""><figcaption><b><span class="n">03</span>온보딩 첫 장</b>"워크숍에서 심은 거, 여기서 계속 키우기"와 씨앗→열매 성장 단계.</figcaption></figure>
+    <figure><img src="screens/04-온보딩-이름.png" alt=""><figcaption><b><span class="n">04</span>온보딩 1/3 이름</b>이름 "테스터" 입력.</figcaption></figure>
+    <figure><img src="screens/05-온보딩-활동식물.png" alt=""><figcaption><b><span class="n">05</span>온보딩 2/3 끌리는 활동·식물</b>식물·산책 체크, 식물 "있어" → 이름 "초록이", 종류·데려온 날.</figcaption></figure>
+    <figure><img src="screens/06-온보딩-워크숍동의.png" alt=""><figcaption><b><span class="n">06</span>온보딩 3/3 워크숍 코드·동의 질문 (새로 바뀐 것)</b>코드 GT-TEST. "그린테라피랑 기록 나눌래?" 질문과 "나눌게" / "지금은 아니야" 버튼. 사전 체크 없음.</figcaption></figure>
+    <figure><img src="screens/07-마음키-처음.png" alt=""><figcaption><b><span class="n">07</span>마음 키 재기</b>그린테라피 측정 4문항(편안함·긴장·여유·현재 집중), 1~5.</figcaption></figure>
+    <figure><img src="screens/08-마음키-응답.png" alt=""><figcaption><b><span class="n">08</span>마음 키 재기 응답</b>4문항 고른 뒤 "적어두기" / "나중에 할래".</figcaption></figure>
+  </div>
+</div>
+
+<div class="box">
+  <h2>2. 오늘 날씨와 미션</h2>
+  <p>미션 끝에 의미도·마음 점수(18)를 묻고, 우표를 받아 편지로 이어진다(19). 이 과정의 기록이 서버에 올라가 운영자 집계가 된다.</p>
+  <div class="shots">
+    <figure><img src="screens/09-오늘-홈.png" alt=""><figcaption><b><span class="n">09</span>오늘 화면(홈)</b>"처음 마음 키 재뒀어." 날짜·날씨 칸, "2일 더 돌봐주면 새싹이 나와", 오늘의 미션, 이번 주.</figcaption></figure>
+    <figure><img src="screens/10-날씨-처음.png" alt=""><figcaption><b><span class="n">10</span>오늘 날씨(체크인)</b>비·흐림·바람·맑음·쨍쨍.</figcaption></figure>
+    <figure><img src="screens/11-날씨-고름.png" alt=""><figcaption><b><span class="n">11</span>날씨 고른 뒤</b>"맑음" 고르니 낱말 칩과 "왜 그런 것 같아?" 칸.</figcaption></figure>
+    <figure><img src="screens/12-미션-목록.png" alt=""><figcaption><b><span class="n">12</span>미션 탭</b>오늘의 추천 "식물 이야기 나누기"와 다른 미션.</figcaption></figure>
+    <figure><img src="screens/13-미션-소개.png" alt=""><figcaption><b><span class="n">13</span>미션 소개</b>10분, 준비물 얘기할 사람. "해볼래".</figcaption></figure>
+    <figure><img src="screens/14-미션-가이드1of5.png" alt=""><figcaption><b><span class="n">14</span>가이드 1/5</b>"딱 한 명한테 물어보기": 보낼 문장 예시, 카톡·복사·문자.</figcaption></figure>
+    <figure><img src="screens/15-미션-가이드2of5.png" alt=""><figcaption><b><span class="n">15</span>가이드 2/5 느낀 점</b>"얘기하면서 어떤 마음이 들었지?" → "좋았어".</figcaption></figure>
+    <figure><img src="screens/16-미션-가이드3of5.png" alt=""><figcaption><b><span class="n">16</span>가이드 3/5 그림</b>"그 사람이 좋아한다던 식물 그려봐". 안 남기고 넘어감(건너뛰기도 기록됨).</figcaption></figure>
+    <figure><img src="screens/17-미션-가이드4of5.png" alt=""><figcaption><b><span class="n">17</span>가이드 4/5 지금 날씨</b>해보기 전 맑음 → 쨍쨍.</figcaption></figure>
+    <figure><img src="screens/18-미션-가이드5of5.png" alt=""><figcaption><b><span class="n">18</span>가이드 5/5 의미도·마음</b>의미도 4, 마음 5. "적어두고 새 잎 키우기".</figcaption></figure>
+    <figure><img src="screens/19-미션-끝-우표.png" alt=""><figcaption><b><span class="n">19</span>미션 끝(우표)</b>"새 우표 생겼다! 이 우표 붙여서 편지 한 통 보내볼래?" (우표는 미션을 한 날에만 하루 1장)</figcaption></figure>
+  </div>
+</div>
+
+<div class="box">
+  <h2>3. 우체통 (서버로 바뀐 부분)</h2>
+  <p>편지는 서버에 올라가 자동 검수(욕설·연락처·링크)를 거친 뒤 다른 사람에게 하루 한 통 배달된다. 받은 편지(23)는 실제로 다른 익명 사용자가 보낸 것이었다.</p>
+  <div class="shots">
+    <figure><img src="screens/20-편지-쓰기.png" alt=""><figcaption><b><span class="n">20</span>바람 편지 쓰기</b>"오늘도 수고했어" (8/80), 우표 바람. 아래 "편지는 검수를 거쳐 전달돼" 안내 (새 문구).</figcaption></figure>
+    <figure><img src="screens/21-편지-보낸뒤.png" alt=""><figcaption><b><span class="n">21</span>편지 보낸 뒤</b>홈으로. "편지까지 보냈구나. 나 조금 자랐어, 고마워!"</figcaption></figure>
+    <figure><img src="screens/22-우체통.png" alt=""><figcaption><b><span class="n">22</span>우체통</b>"바람이 편지 한 통 데려왔어!" 받은 편지 1통, 내가 보낸 편지 "바람이 데려가는 중...".</figcaption></figure>
+    <figure><img src="screens/23-편지-읽기.png" alt=""><figcaption><b><span class="n">23</span>받은 편지 읽기</b>서버에서 배달된 편지. 답장 칩 3개(편지 내용에 맞춰 고름).</figcaption></figure>
+    <figure><img src="screens/24-편지-답장고름.png" alt=""><figcaption><b><span class="n">24</span>답장 고름</b>"칭찬 고마워".</figcaption></figure>
+    <figure><img src="screens/25-편지-답장후.png" alt=""><figcaption><b><span class="n">25</span>답장 보낸 뒤</b>"'칭찬 고마워' 보냈어. 바람이 데려다줄게." 받은 편지 줄에 답장 아이콘.</figcaption></figure>
+  </div>
+</div>
+
+<div class="box">
+  <h2>4. 커뮤니티 (새 화면)</h2>
+  <p>우체통 탭 위의 토글에서 들어간다. 100자 + 그림이나 사진 1장, 닉네임만, 참여자 배지, 공감, 신고·삭제.</p>
+  <div class="shots">
+    <figure><img src="screens/26-커뮤니티.png" alt=""><figcaption><b><span class="n">26</span>커뮤니티</b>"한 조각 남길래" 버튼과 글 목록.</figcaption></figure>
+    <figure><img src="screens/27-커뮤니티-쓰기.png" alt=""><figcaption><b><span class="n">27</span>글쓰기</b>"테스트 글이야", 첨부 없음/그림/사진 칩, 남은 글자 수.</figcaption></figure>
+    <figure><img src="screens/28-커뮤니티-올린뒤.png" alt=""><figcaption><b><span class="n">28</span>올린 뒤</b>새 글이 맨 위에. 닉네임 옆 "워크숍" 배지(코드 GT-TEST 가 유효해서).</figcaption></figure>
+    <figure><img src="screens/29-커뮤니티-공감.png" alt=""><figcaption><b><span class="n">29</span>공감</b>"공감 1"로 바뀌고 채워진 모양.</figcaption></figure>
+  </div>
+</div>
+
+<div class="box">
+  <h2>5. 기록 · 나 · 약관</h2>
+  <p>나 탭에 참여자 번호(31)와 항목별 동의 체크리스트(32~33)가 새로 들어갔다. 약관(35~36)은 초안이며 대표님 확인 뒤 확정.</p>
+  <div class="shots">
+    <figure><img src="screens/30-기록.png" alt=""><figcaption><b><span class="n">30</span>기록 탭</b>11월 달력에 9일 맑음, 그날 카드(맑음, 식물 이야기 나누기, 맑음→쨍쨍, 느낀 점).</figcaption></figure>
+    <figure><img src="screens/31-나-위.png" alt=""><figcaption><b><span class="n">31</span>나 탭(위)</b>테스터·GT-TEST, D+1, <b style="display:inline;color:inherit">참여자 번호 4자</b>와 "설문지에 이 번호를 적어줘" 설명, 내 식물.</figcaption></figure>
+    <figure><img src="screens/32-나-중간.png" alt=""><figcaption><b><span class="n">32</span>나 탭(중간)</b>그동안 한 미션, 끌리는 활동, 글씨 크게·소리, "그린테라피랑 나누는 것" 5항목.</figcaption></figure>
+    <figure><img src="screens/33-나-아래.png" alt=""><figcaption><b><span class="n">33</span>나 탭(아래)</b>동의 5항목 설명, 안내 링크, 운영자 화면, 기록 전부 지우기.</figcaption></figure>
+    <figure><img src="screens/35-약관.png" alt=""><figcaption><b><span class="n">35</span>약관(/terms)</b>서비스 소개, 설문 기간, 수집하는/않는 정보, 쓰는 곳, 보관 기간.</figcaption></figure>
+    <figure><img src="screens/36-약관-아래.png" alt=""><figcaption><b><span class="n">36</span>약관 아래</b>제3자 제공, 검수, 힘든 마음(109·1577-0199), 만 14세 미만, 문의(자리 표시).</figcaption></figure>
+  </div>
+</div>
+
+<div class="box">
+  <h2>테스트에서 발견한 손볼 것</h2>
+  <ul>
+    <li><b>고침(11/9 밤)</b>: 첫 화면의 "이용약관·개인정보 처리방침" 글자가 링크가 아니었음 → /terms 로 연결. 약관의 검수 설명을 실제 동작("자동 필터에 걸린 것만 운영자 확인, 나머지는 바로 전달")에 맞게 수정. 기록 탭이 하루 기록만으로 "이번 달은 꽤 맑네"라고 하던 것 → 기록 3일 이상일 때만.</li>
+    <li><b>팀 확인</b>: 약관의 문의 메일(자리 표시)과 "초안" 문구는 11/16 전에 확정. "그동안 한 미션"에 스티커만 있고 미션 이름이 없어 알기 어려움(디자인). 온보딩 "데려온 날" 날짜 표기가 폰에서 한국식으로 나오는지.</li>
+    <li><b>폰에서 따로 볼 것</b>: 타이머 미션의 "타이머 없이 할래", 배경음·효과음, 홈 화면 추가.</li>
+  </ul>
+</div>
+</main>
+<dialog id="zoom"><img id="zoomimg" alt=""></dialog>
+<script>
+  const d = document.getElementById('zoom'), im = document.getElementById('zoomimg');
+  document.querySelectorAll('figure img').forEach(img => img.addEventListener('click', () => { im.src = img.src; d.showModal(); }));
+  d.addEventListener('click', () => d.close());
+</script>
+</body>
+</html>

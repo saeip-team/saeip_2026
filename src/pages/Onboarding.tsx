@@ -1,16 +1,21 @@
 // 온보딩 4단계: 첫 장 → 이름 → 끌리는 활동·식물 유무 → 워크숍 연결·데이터 동의
 // 일기장 첫 장에 이름 쓰는 느낌으로. 피드백 반영: 식물이 없어도 쓸 수 있다고 처음부터 알림
-// TODO(개발): 워크숍 코드 검증(현재는 아무 값이나 통과), 실제 로그인/계정 연결
+// 마지막 장 동의(11/7 회의): 미리 체크된 칸 대신 질문 + 큰 버튼 두 개(나눌게 / 지금은 아니야). 누르면 바로 시작.
+//   개인정보 가이드상 사전 체크 금지. 항목별로는 나 탭에서 언제든 바꿈
+// 워크숍 코드는 비워도 됨(비참여자). 참여자 여부는 서버(checkWorkshopCode)가 판정, 서버 없으면 코드 입력 여부
+// TODO(개발): 실제 로그인/계정 연결
 import { useState, type ReactNode } from 'react'
-import { Navigate, useNavigate } from 'react-router-dom'
+import { Link, Navigate, useNavigate } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
 import Chip from '../components/Chip'
 import CheckBox from '../components/CheckBox'
+import { checkWorkshopCode } from '../data/sync'
 import { ACTIVITIES, CATEGORY_META, PLANT_KINDS } from '../data/mockData'
 import { STAGE_ICON, STAGE_THRESHOLDS } from '../data/plant'
-import { getUser, saveUser, todayKey } from '../data/store'
-import type { Activity, PlantKind } from '../data/types'
+import { getUser, newParticipantCode, saveUser, todayKey } from '../data/store'
+import { CONSENT_ALL, CONSENT_NONE } from '../data/types'
+import type { Activity, Consent, PlantKind } from '../data/types'
 
 const STEPS = 4
 
@@ -48,24 +53,33 @@ export default function Onboarding() {
   const [plantKind, setPlantKind] = useState<PlantKind>('모르겠어')
   const [plantSince, setPlantSince] = useState(todayKey())
   const [workshopCode, setWorkshopCode] = useState(INVITE_CODE)
-  const [consent, setConsent] = useState(false)
 
   if (getUser()) return <Navigate to="/" replace />
 
   const toggle = (a: Activity) =>
     setActivities((prev) => (prev.includes(a) ? prev.filter((x) => x !== a) : [...prev, a]))
 
-  const submit = () => {
+  const submit = (consent: Consent) => {
+    const code = workshopCode.trim()
     saveUser({
       nickname: nickname.trim(),
       preferredActivities: activities,
       hasPlant: hasPlant ?? false,
       plant: hasPlant ? { name: plantName.trim() || '내 식물', kind: plantKind, since: plantSince || todayKey() } : null,
-      workshopCode: workshopCode.trim(),
-      shareConsent: consent,
+      workshopCode: code,
+      consent,
+      participantCode: newParticipantCode(),
+      isParticipant: !!code,
       largeText: false,
       createdAt: new Date().toISOString(),
     })
+    // 서버 판정은 기다리지 않고 먼저 저장 → 답이 오면 갱신 (서버 없으면 null 이라 그대로)
+    if (code) {
+      void checkWorkshopCode(code).then((ok) => {
+        const u = getUser()
+        if (ok !== null && u && u.isParticipant !== ok) saveUser({ ...u, isParticipant: ok })
+      })
+    }
     // 마지막: 시작하는 마음(GT 사전 측정) 4개. 건너뛸 수 있음
     navigate('/reflection', { replace: true, state: { onboarding: true } })
   }
@@ -105,6 +119,9 @@ export default function Onboarding() {
         <Button full onClick={() => setStep(1)}>
           시작
         </Button>
+        <Link to="/terms" className="t-meta mt-3 self-center underline underline-offset-4">
+          새 잎 안내·개인정보 처리
+        </Link>
       </div>
     )
   }
@@ -201,7 +218,7 @@ export default function Onboarding() {
 
         {step === 3 && (
           <>
-            <h1 className="t-title">같이 한 워크숍</h1>
+            <h2 className="t-q">같이 한 워크숍</h2>
             <p className="t-desc mt-1">워크숍에서 받은 코드를 적어줘.</p>
             <input
               value={workshopCode}
@@ -211,20 +228,32 @@ export default function Onboarding() {
               className="blank mt-5 py-2 text-[22px] font-bold tracking-wide placeholder:font-normal placeholder:text-[#9a948b]"
             />
 
-            <CheckBox checked={consent} onChange={setConsent} className="mt-10">
-              <span className="t-item block">그린테라피랑 날씨랑 점수만 공유하기</span>
-              <span className="t-desc block">일기 글, 그림, 사진은 빼고</span>
-            </CheckBox>
+            <p className="t-help mt-2">워크숍 안 했으면 비워둬도 돼.</p>
+
+            {/* 동의: 미리 체크하지 않고 직접 고르게. 고르면 바로 시작 */}
+            <h1 className="t-title mt-auto pt-10">그린테라피랑 기록 나눌래?</h1>
+            <p className="t-desc mt-2">식물 돌봄이 마음에 어떤 도움이 되는지 알아보는 데 써. 날씨·점수·글·그림·사진 중 뭘 나눌지는 나 탭에서 언제든 바꿀 수 있어.</p>
+            <Link to="/terms" className="t-meta mt-2 self-start underline underline-offset-4">
+              자세한 안내
+            </Link>
+            <Button full className="mt-6" onClick={() => submit(CONSENT_ALL)}>
+              나눌게
+            </Button>
+            <Button variant="ghost" full className="mt-1" onClick={() => submit(CONSENT_NONE)}>
+              지금은 아니야
+            </Button>
           </>
         )}
       </div>
 
-      {/* 내용이 길어져도(식물 종류, 데려온 날) 버튼은 화면 아래에 붙어 있게 */}
-      <div className="paper sticky bottom-0 -mx-6 px-6 pb-[max(env(safe-area-inset-bottom),4px)] pt-3">
-        <Button full disabled={!canNext} onClick={() => (step < STEPS - 1 ? setStep(step + 1) : submit())}>
-          {step < STEPS - 1 ? '다음' : '첫 장 펴기'}
-        </Button>
-      </div>
+      {/* 내용이 길어져도(식물 종류, 데려온 날) 버튼은 화면 아래에 붙어 있게. 마지막 장은 동의 버튼이 대신함 */}
+      {step < STEPS - 1 && (
+        <div className="paper sticky bottom-0 -mx-6 px-6 pb-[max(env(safe-area-inset-bottom),4px)] pt-3">
+          <Button full disabled={!canNext} onClick={() => setStep(step + 1)}>
+            다음
+          </Button>
+        </div>
+      )}
     </div>
   )
 }

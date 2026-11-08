@@ -1,5 +1,5 @@
 // 우체통 (GT 5단계 "나누기"): 내 일기는 나만 보고, 나눔은 "털어놓기" 대신 "건네기"
-//   - 바람 편지: 오늘 내가 듣고 싶었던 말을, 오늘 비슷한 날씨인 누군가에게 대신 해줌 → 바람(환기 캐릭터)이 데려다줌. 하루 한 통씩 나에게도 도착
+//   - 바람 편지: 오늘 내가 듣고 싶었던 말을, 누군가에게 대신 해줌 (11/7 회의: 날씨 무관) → 바람(환기 캐릭터)이 데려다줌. 하루 한 통씩 나에게도 도착
 //   - 미션을 하면 그 미션 우표가 생기고, 미션 끝에 그 우표로 편지 쓰자고 권함 (MissionGuide)
 //   - 답장은 짧은 한 마디 하나만. 고를 수 있는 세 개는 편지 내용을 보고 매번 다르게 (data/replies.ts)
 //   - 느린 편지: 30일 뒤의 나에게
@@ -9,8 +9,10 @@
 //   - 같은 사람 편지는 7일에 한 번까지만 받음, 보낸 사람이 누군지 알 만한 정보(워크숍, 시간대 등)는 안 보여줌
 //   - 받을 편지가 모자라면 그린테라피 선생님, 이전 기수 참여자가 미리 써둔 익명 편지를 섞음 (목 데이터 MOCK_LETTERS 가 이 역할)
 //   - 하루 한 통만 받음 (부담 없게)
-// TODO(개발): 위 매칭 규칙, 신고 처리, 아무도 답 안 하면 그린테라피 선생님이 대신 답장
-import { useState } from 'react'
+// 서버 (data/letters.ts): 배달은 deliver_letter_for_me, 보낸 편지는 검수(pending → 운영자 확인) 뒤 전달. 기기 캐시를 먼저 그리고 서버 응답이 오면 교체
+// 11/7 회의: 편지는 미션 한 날 하루 한 통 (canSendLetterToday). 못 쓰는 날 "편지 쓰기"를 누르면 새 잎이 이유를 말해줌
+// TODO(개발): 아무도 답 안 하면 그린테라피 선생님이 대신 답장
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import Envelope, { ENVELOPE_OPEN_MS } from '../components/Envelope'
@@ -19,7 +21,8 @@ import PageHeader from '../components/PageHeader'
 import ReplyArrow from '../components/ReplyArrow'
 import Speech from '../components/Speech'
 import PictureBox from '../components/diary/PictureBox'
-import { currentMood, letterStatus, listInbox, listSelfLetters, listSentLetters, sentLetterToday, todayKey, unreadLetter } from '../data/store'
+import { cachedInbox, cachedSent, fetchInbox, letterStatus, listSent } from '../data/letters'
+import { canSendLetterToday, currentMood, listSelfLetters, sentLetterToday, todayKey } from '../data/store'
 import { replyIcon } from '../data/replies'
 
 const md = (iso: string) => {
@@ -32,13 +35,34 @@ export default function Mailbox() {
   // 우체통엔 이번 주 편지만 (안 읽은 편지, 날아가는 중인 편지는 늘). 지난 편지는 기록 탭 그날 일기 장에
   const [now] = useState(() => Date.now())
   const thisWeek = (iso: string) => now - Date.parse(iso) < 7 * 86400000
-  const allInbox = listInbox()
-  const allSent = listSentLetters()
+  // 기기 캐시 먼저, 서버 응답이 오면 교체
+  const [allInbox, setAllInbox] = useState(cachedInbox)
+  const [allSent, setAllSent] = useState(cachedSent)
+  useEffect(() => {
+    let alive = true
+    void fetchInbox().then((l) => {
+      if (alive) setAllInbox(l)
+    })
+    void listSent().then((l) => {
+      if (alive) setAllSent(l)
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
   const inbox = allInbox.filter((l) => !l.read || thisWeek(l.arrivedAt))
-  const sent = allSent.filter((l) => letterStatus(l) === 'flying' || thisWeek(l.sentAt))
+  const sent = allSent.filter((l) => ['flying', 'checking'].includes(letterStatus(l)) || thisWeek(l.sentAt))
   const older = allInbox.length - inbox.length + allSent.length - sent.length
   const self = listSelfLetters()
-  const unread = unreadLetter()
+  const unread = allInbox.find((l) => !l.read)
+  // 오늘 우표가 없으면 쓰기 화면 대신 새 잎이 이유를 말함
+  const [gateNote, setGateNote] = useState<string | null>(null)
+  const guardWrite = (e: { preventDefault: () => void }) => {
+    const gate = canSendLetterToday()
+    if (gate.ok) return
+    e.preventDefault()
+    setGateNote(gate.reason ?? null)
+  }
   const navigate = useNavigate()
   const [opening, setOpening] = useState(false)
   // 새 편지: 봉투 뚜껑 열리는 걸 보여주고 나서 읽기 화면으로
@@ -48,7 +72,7 @@ export default function Mailbox() {
     setTimeout(() => navigate(`/mail/${id}`), ENVELOPE_OPEN_MS)
   }
 
-  const say = toast ?? (unread ? '바람이 편지 한 통 데려왔어!\n봉투 열어볼래?' : !sentLetterToday() ? '오늘 네가 듣고 싶었던 말,\n누군가한테 대신 해줄래?' : '편지는 바람이 잘 데려다줄게.\n내일 또 한 통 올 거야.')
+  const say = gateNote ?? toast ?? (unread ? '바람이 편지 한 통 데려왔어!\n봉투 열어볼래?' : !sentLetterToday() ? '오늘 네가 듣고 싶었던 말,\n누군가한테 대신 해줄래?' : '편지는 바람이 잘 데려다줄게.\n내일 또 한 통 올 거야.')
 
   return (
     <div>
@@ -71,7 +95,7 @@ export default function Mailbox() {
             </>
           ) : (
             <>
-              <Link to="/mail/write" className="max-w-full">
+              <Link to="/mail/write" onClick={guardWrite} className="max-w-full">
                 <Speech className="[&_.sketch]:[--sketch-line:var(--app-primary)]">{say}</Speech>
               </Link>
               <span className="anim-drift mt-5 inline-flex">
@@ -81,7 +105,7 @@ export default function Mailbox() {
           )}
           </PictureBox>
           <div className="mt-5 flex items-center gap-6 text-[16px]">
-            <Link to="/mail/write" className="sketch px-5 py-2.5 font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]">
+            <Link to="/mail/write" onClick={guardWrite} className="sketch px-5 py-2.5 font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]">
               편지 쓰기
             </Link>
             <Link to="/mail/write?self=1" className="text-muted underline underline-offset-4">
@@ -123,12 +147,20 @@ export default function Mailbox() {
             {sent.map((l) => {
               const st = letterStatus(l)
               return (
-                <div key={l.id} className="flex items-center gap-3 border-b-2 border-dashed border-line py-3">
+                <div key={l.id} className={`flex items-center gap-3 border-b-2 border-dashed border-line py-3 ${st === 'held' ? 'opacity-50' : ''}`}>
                   <StampMark stamp={l.stamp} className="size-11 scale-90" />
                   <span className="min-w-0 flex-1">
                     <span className="block truncate text-[16px] font-medium">{l.text}</span>
                     <span className="t-meta block">
-                      {st === 'flying' ? '바람이 데려가는 중…' : st === 'arrived' ? `${md(l.sentAt)} 누군가한테 닿았어` : ''}
+                      {st === 'checking'
+                        ? '검수 중'
+                        : st === 'held'
+                          ? '못 보냈어'
+                          : st === 'flying'
+                            ? '바람이 데려가는 중…'
+                            : st === 'arrived'
+                              ? `${md(l.sentAt)} 누군가한테 닿았어`
+                              : ''}
                     </span>
                     {st === 'replied' && (
                       <span className="flex items-center gap-1.5 text-[14px] font-semibold text-primary">

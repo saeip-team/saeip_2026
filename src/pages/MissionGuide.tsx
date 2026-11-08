@@ -141,6 +141,7 @@ export default function MissionGuide() {
       okay: rated ? okay : null,
       reflection: reflection.trim(),
       photo,
+      photoKind: photo ? expressBy : undefined,
       memo: '',
       shared: false,
       steps,

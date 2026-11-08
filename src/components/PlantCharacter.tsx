@@ -10,6 +10,7 @@ import { STAGE_ICON } from '../data/plant'
 import BrandIcon from './BrandIcon'
 import PlantFace, { type Face } from './PlantFace'
 import type { Burst } from '../data/voice'
+import { sfxRub, sfxTap } from '../lib/sound'
 
 const reduceMotion = () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
@@ -159,6 +160,7 @@ export default function PlantCharacter({
         if (p.moved > 70 && !rubbed.current) {
           rubbed.current = true
           setRubbing(true)
+          sfxRub()
           onRub?.()
         }
       }}
@@ -179,6 +181,7 @@ export default function PlantCharacter({
         }
         const { x, y } = local(e)
         squash()
+        sfxTap()
         const res = onPat?.()
         pop(x, y - 10, res ? res.burst : 'heart')
       }}

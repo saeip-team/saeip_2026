@@ -187,47 +187,14 @@ export const WEEKLY_ITEMS: { id: string; area: string; text: string }[] = [
 
 export const LIKERT_LABELS = ['전혀', '별로', '보통', '조금', '완전']
 
-// 다른 참여자의 가짜 게시글 (나눔 피드 채우기용)
+// 커뮤니티 목 데이터 (서버 없을 때 피드 채우기용. data/community.ts)
 export const MOCK_POSTS: Omit<Post, 'empathizedByMe'>[] = [
-  {
-    id: 'p-mock-1',
-    missionLogId: null,
-    author: '초록이',
-    missionTitle: '흙 만져보고 물 주기',
-    category: '식물',
-    emotionAfter: 4,
-    memo: '새 잎 하나 올라와 있었음!!',
-    photo: null,
-    createdAt: '2026-09-28T09:10:00+09:00',
-    empathyCount: 5,
-  },
-  {
-    id: 'p-mock-2',
-    missionLogId: null,
-    author: '느린걸음',
-    missionTitle: '10분 초록산책',
-    category: '산책',
-    emotionAfter: 3,
-    memo: '비 그친 뒤라 흙냄새 좋았음',
-    photo: null,
-    createdAt: '2026-09-27T18:40:00+09:00',
-    empathyCount: 3,
-  },
-  {
-    id: 'p-mock-3',
-    missionLogId: null,
-    author: '해바라기',
-    missionTitle: '햇빛 5분 쬐기',
-    category: '감각',
-    emotionAfter: 5,
-    memo: '오랜만에 창문 열었다',
-    photo: null,
-    createdAt: '2026-09-26T12:05:00+09:00',
-    empathyCount: 8,
-  },
+  { id: 'p-mock-1', authorId: null, author: '초록이', text: '새 잎 하나 올라와 있었음!!', image: null, imageKind: null, isParticipant: true, createdAt: '2026-11-05T09:10:00+09:00', empathyCount: 5 },
+  { id: 'p-mock-2', authorId: null, author: '느린걸음', text: '비 그친 뒤라 흙냄새 좋았음', image: null, imageKind: null, isParticipant: false, createdAt: '2026-11-04T18:40:00+09:00', empathyCount: 3 },
+  { id: 'p-mock-3', authorId: null, author: '해바라기', text: '오랜만에 창문 열었다', image: null, imageKind: null, isParticipant: true, createdAt: '2026-11-03T12:05:00+09:00', empathyCount: 8 },
 ]
 
-// 우체통 프로토타입: 누군가 "오늘 듣고 싶었던 말"을 대신 보낸 바람 편지 (하루 한 통씩 도착). 실제로는 서버가 날씨 비슷한 사람끼리 매칭
+// 우체통 시드 편지 (서버 없을 때 하루 한 통씩 도착). 서버 모드에선 letters 표의 is_seed 행이 이 역할 (supabase/seed.sql)
 export const MOCK_LETTERS: { text: string; stamp: import('./types').Stamp; weather: import('./types').Emotion }[] = [
   { text: '오늘 하루 버틴 것만으로도 진짜 잘한 거야. 내일은 조금 더 가벼웠으면.', stamp: 'sun', weather: 2 },
   { text: '창문 열고 바람 한 번 맞아봐. 나는 그게 꽤 도움이 됐어.', stamp: 'wind', weather: 3 },

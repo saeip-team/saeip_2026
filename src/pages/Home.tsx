@@ -27,10 +27,10 @@ import {
   peekNotice,
   recommendMissions,
   sentLetterToday,
-  unreadLetter,
   thisWeekKeys,
   todayKey,
 } from '../data/store'
+import { cachedInbox, fetchInbox } from '../data/letters'
 import { timeOfDay } from '../data/time'
 import { type PatLine, homeSays, patLine, rubLine, untilNext } from '../data/voice'
 
@@ -52,6 +52,17 @@ export default function Home() {
   // 산책 등 타이머 미션을 앱이 대신 "한 걸로" 적어뒀으면 한 번 알려줌 (store.settleStaleGuide)
   const [notice] = useState(peekNotice)
   useEffect(() => clearNotice(), [])
+  // 새 편지 표시: 기기 캐시 먼저, 서버 배달(fetchInbox) 뒤 갱신
+  const [newLetter, setNewLetter] = useState(() => cachedInbox().some((l) => !l.read))
+  useEffect(() => {
+    let alive = true
+    void fetchInbox().then((list) => {
+      if (alive) setNewLetter(list.some((l) => !l.read))
+    })
+    return () => {
+      alive = false
+    }
+  }, [])
   const { top } = recommendMissions()
   const today = todayKey()
   const logs = listMissionLogs()
@@ -82,7 +93,7 @@ export default function Home() {
           away: daysSinceLastVisit(),
           reflectionDue: isReflectionDue(),
           firstReflection: listReflections().length === 0,
-          newLetter: !!unreadLetter(),
+          newLetter,
           sentLetterToday: sentLetterToday(),
         })
 

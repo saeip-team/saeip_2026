@@ -155,6 +155,8 @@ export function calendarSays(checkIns: CheckIn[], now = new Date()): string {
   const byDay = new Map(checkIns.filter((c) => c.date.startsWith(ym)).map((c) => [c.date, c.emotion] as const))
   const moods = [...byDay.keys()].sort().map((d) => byDay.get(d)!)
   if (moods.length === 0) return '이번 달 첫 날씨를\n기다리는 중이야.'
+  // 하루 이틀 기록으로 "이번 달은 맑네" 라고 단정하지 않기
+  if (moods.length < 3) return '날씨가 며칠 더 쌓이면\n이번 달 얘기를 해줄게.'
 
   const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length
   const recent = moods.slice(-3)
