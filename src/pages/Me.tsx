@@ -14,7 +14,7 @@ import { ACTIVITIES, CATEGORY_META, PLANT_KINDS } from '../data/mockData'
 import { STAGE_ICON, STAGE_THRESHOLDS } from '../data/plant'
 import Sticker from '../components/Sticker'
 import { currentMood, getMission, getPlant, getUser, listMissionLogs, resetAll, saveUser, todayKey, usedDays } from '../data/store'
-import type { Activity, MyPlant, PlantKind, User } from '../data/types'
+import { type Activity, CONSENT_ALL, CONSENT_NONE, type MyPlant, type PlantKind, type User } from '../data/types'
 import KakaoShareButton from '../components/KakaoShareButton'
 import { appUrl } from '../lib/share'
 
@@ -128,9 +128,9 @@ export default function Me() {
           <span className="t-item block">글씨 크게</span>
         </CheckBox>
 
-        <CheckBox checked={user.shareConsent} onChange={(v) => update({ ...user, shareConsent: v })}>
-          <span className="t-item block">그린테라피랑 날씨랑 점수만 공유하기</span>
-          <span className="t-desc block">일기 글, 그림, 사진은 빼고</span>
+        {/* TODO(프론트): 항목별 체크리스트로 (data/types.ts Consent). 임시로 전체 켜기/끄기 */}
+        <CheckBox checked={user.consent.weather} onChange={(v) => update({ ...user, consent: v ? CONSENT_ALL : CONSENT_NONE })}>
+          <span className="t-item block">그린테라피랑 기록 나누기</span>
         </CheckBox>
 
         <div className="mt-4 flex flex-col items-center gap-3 text-[14px] font-medium">

@@ -21,6 +21,21 @@ export interface MyPlant {
   since: string // YYYY-MM-DD 데려온 날
 }
 
+/** 그린테라피와 나누는 항목 (11/7 회의: 가입 때 묻고, 나 탭에서 항목별로 언제든 바꿈)
+ *  - weather: 날씨(감정)와 감정 이름  - scores: 의미도·마음 점수·마음 키 재기
+ *  - text: 한 줄 메모·느낀 점  - drawing: 그림  - photo: 사진
+ *  동의 안 한 항목은 서버에 아예 보내지 않음 (data/sync.ts). 편지·커뮤니티 글은 원래 남에게 보내는 것이라 동의 항목이 아님 */
+export interface Consent {
+  weather: boolean
+  scores: boolean
+  text: boolean
+  drawing: boolean
+  photo: boolean
+}
+export type ConsentKey = keyof Consent
+export const CONSENT_ALL: Consent = { weather: true, scores: true, text: true, drawing: true, photo: true }
+export const CONSENT_NONE: Consent = { weather: false, scores: false, text: false, drawing: false, photo: false }
+
 export interface User {
   nickname: string
   preferredActivities: Activity[]
@@ -29,9 +44,16 @@ export interface User {
   /** 내 식물 (워크숍에서 데려온 식물 등). 미션 문구에 이름이 들어감 */
   plant?: MyPlant | null
   workshopCode: string
-  shareConsent: boolean
+  /** 그린테라피와 나누는 항목별 동의 (이전 버전의 shareConsent: boolean 은 getUser 에서 변환) */
+  consent: Consent
+  /** 설문지에 적는 참여자 번호 (4자, 기기가 바뀌어도 사람 단위로 묶기). 온보딩 때 만들어짐 */
+  participantCode?: string
+  /** 워크숍 코드가 유효해 참여자로 확인됐는지 (서버가 판정, 서버 없으면 코드 입력 여부) */
+  isParticipant?: boolean
   /** 글씨 크게 보기 (화면 전체 약 1.15배) */
   largeText: boolean
+  /** 효과음·BGM */
+  sound?: boolean
   createdAt: string // ISO
 }
 
@@ -102,6 +124,8 @@ export interface MissionLog {
   /** 돌아보기 질문에 대한 답 */
   reflection: string
   photo: string | null // 작은 data URL, 너무 크면 저장하지 않음
+  /** photo 가 그린 그림인지 찍은 사진인지 (동의 항목이 다름) */
+  photoKind?: 'draw' | 'photo'
   memo: string
   shared: boolean
   /** 실제로 거친 GT 경험 단계 (운영자 화면 "단계별 참여") */
@@ -133,15 +157,17 @@ export interface Plant {
   points: number
 }
 
+/** 커뮤니티 글 (11/7 회의: 100자 + 그림이나 사진 1장. 닉네임만, 프로필·댓글 없음. 참여자/비참여자 배지) */
 export interface Post {
   id: string
-  missionLogId: string | null // 가짜 게시글은 null
-  author: string
-  missionTitle: string
-  category: Category
-  emotionAfter: Emotion
-  memo: string
-  photo: string | null
+  /** 서버 user id (내 글인지 판단). 목 데이터는 null */
+  authorId: string | null
+  author: string // 닉네임
+  text: string // ≤ 100자
+  /** 이미지 URL (Storage 공개 주소) 또는 data URL */
+  image: string | null
+  imageKind?: 'draw' | 'photo' | null
+  isParticipant: boolean
   createdAt: string // ISO
   empathyCount: number
   empathizedByMe: boolean
@@ -166,20 +192,29 @@ export interface LetterReply {
   at: string
 }
 
+/** 검수 상태 (11/7 회의: 검수를 거쳐 전달. 금칙어는 자동으로 pending → 운영자 확인) */
+export type LetterStatus = 'pending' | 'approved' | 'rejected'
+
 /** 내가 보낸 바람 편지 */
 export interface SentLetter {
   id: string
   text: string
   stamp: Stamp
   sentAt: string
-  /** 쓴 날의 날씨: 같은 날씨인 누군가한테 감 */
+  /** 쓴 날의 날씨 (기록용. 11/7 회의 이후 매칭엔 안 씀) */
   weather?: Emotion | null
+  /** 서버 검수 상태. 서버 없으면 undefined (= 바로 보낸 걸로 침) */
+  status?: LetterStatus
+  /** 누군가에게 배달됐는지 */
+  delivered?: boolean
   reply?: LetterReply
 }
 
 /** 바람이 데려온 편지 (비슷한 날씨를 보낸 누군가) */
 export interface InboxLetter {
   id: string
+  /** 서버 배달 id (답장·숨김 갱신용). 목 데이터는 없음 */
+  deliveryId?: number
   text: string
   stamp: Stamp
   /** 보낸 사람이 그날 고른 날씨 */

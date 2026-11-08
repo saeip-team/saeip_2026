@@ -9,7 +9,8 @@ import Chip from '../components/Chip'
 import CheckBox from '../components/CheckBox'
 import { ACTIVITIES, CATEGORY_META, PLANT_KINDS } from '../data/mockData'
 import { STAGE_ICON, STAGE_THRESHOLDS } from '../data/plant'
-import { getUser, saveUser, todayKey } from '../data/store'
+import { getUser, newParticipantCode, saveUser, todayKey } from '../data/store'
+import { CONSENT_ALL, CONSENT_NONE } from '../data/types'
 import type { Activity, PlantKind } from '../data/types'
 
 const STEPS = 4
@@ -62,7 +63,9 @@ export default function Onboarding() {
       hasPlant: hasPlant ?? false,
       plant: hasPlant ? { name: plantName.trim() || '내 식물', kind: plantKind, since: plantSince || todayKey() } : null,
       workshopCode: workshopCode.trim(),
-      shareConsent: consent,
+      consent: consent ? CONSENT_ALL : CONSENT_NONE,
+      participantCode: newParticipantCode(),
+      isParticipant: !!workshopCode.trim(),
       largeText: false,
       createdAt: new Date().toISOString(),
     })

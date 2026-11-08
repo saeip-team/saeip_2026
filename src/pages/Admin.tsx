@@ -32,7 +32,7 @@ const signed = (n: number | null) => (n === null ? '–' : `${n > 0 ? '+' : ''}$
 
 export default function Admin() {
   const user = getUser()
-  const consented = !!user?.shareConsent
+  const consented = !!user?.consent.weather
   const logs = consented ? listMissionLogs() : []
   const checkIns = consented ? listCheckIns() : []
   const reflections = consented ? listReflections() : []
