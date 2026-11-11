@@ -12,5 +12,6 @@
 | done.mp3 | 미션 끝 | [100 CC0 SFX](https://opengameart.org/content/100-cc0-sfx) bell_01 | rubberduck | 음량 |
 | send.mp3 | 편지 보냄 | [Air Whoosh](https://opengameart.org/content/air-whoosh) whoosh2 | pyranostudios | 1.8초로 자름, 음량 |
 | bgm-chimes.mp3 | 미션 타이머 배경음 | [Wind Chimes](https://opengameart.org/content/wind-chimes) wind_chimes_loop_1 | pmiller | 90초로 자르고 끝·처음 10초 크로스페이드로 루프, 음량 -26 LUFS |
+| bgm-app.mp3 | 앱 전체 배경음 (11/11 팀 선택, 후보 6개 중 5번) | [Lofi again](https://opengameart.org/content/lofi-again) | omfgdude | 72초로 자르고 끝·처음 8초 크로스페이드로 루프, 음량 -24 LUFS |
 
 받은 날: 2026-11-11

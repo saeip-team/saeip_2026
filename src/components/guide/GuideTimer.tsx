@@ -97,6 +97,11 @@ export default function GuideTimer({ step, value, onChange, onFinish, checked = 
     startBgm()
     onChange({ endAt: Date.now() + left, pausedLeft: null })
   }
+  // 앱을 나갔다 돌아와 타이머가 아직 돌고 있으면 배경음도 이어서
+  useEffect(() => {
+    if (running && !done) startBgm()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   // 화면을 떠나면(미션 중단, 다음 장면) 배경음 끄기
   useEffect(() => () => stopBgm(), [])
 

@@ -8,7 +8,7 @@
 */
 import { getUser } from '../data/store'
 
-type Name = 'tap' | 'rub' | 'start' | 'done' | 'send' | 'bgm-chimes'
+type Name = 'tap' | 'rub' | 'start' | 'done' | 'send' | 'bgm-chimes' | 'bgm-app'
 
 const FILES: Record<Name, string> = {
   tap: 'tap.mp3',
@@ -17,12 +17,16 @@ const FILES: Record<Name, string> = {
   done: 'done.mp3',
   send: 'send.mp3',
   'bgm-chimes': 'bgm-chimes.mp3',
+  'bgm-app': 'bgm-app.mp3', // 앱 전체에 작게 깔리는 로파이 루프 (72초, 11/11 팀 선택)
 }
 /** 파일별 재생 음량 (파일 자체는 비슷한 크기로 맞춰 둠) */
-const GAIN: Record<Name, number> = { tap: 0.5, rub: 0.45, start: 0.5, done: 0.5, send: 0.45, 'bgm-chimes': 0.35 }
+const GAIN: Record<Name, number> = { tap: 0.5, rub: 0.45, start: 0.5, done: 0.5, send: 0.45, 'bgm-chimes': 0.35, 'bgm-app': 0.16 }
 
 let ctx: AudioContext | null = null
 let bgm: { stop: () => void } | null = null
+let appBgm: { stop: () => void } | null = null
+let unlocked = false
+let appBgmPaused = false // 미션 타이머 배경음이 도는 동안 전체 배경음은 멈춤
 const buffers = new Map<Name, AudioBuffer>()
 const loading = new Map<Name, Promise<AudioBuffer | null>>()
 
@@ -65,11 +69,70 @@ function load(name: Name): Promise<AudioBuffer | null> {
   return p
 }
 
-/** 첫 터치에서 한 번: 오디오 컨텍스트 깨우기 (소리는 안 남) + 짧은 효과음 미리 받기 */
+/** 첫 터치에서 한 번: 오디오 컨텍스트 깨우기 (소리는 안 남) + 짧은 효과음 미리 받기 + 전체 배경음 시작 */
 export function unlock(): void {
   const c = context()
   if (c && c.state === 'suspended') void c.resume()
   for (const n of ['tap', 'rub', 'start', 'done', 'send'] as Name[]) void load(n)
+  unlocked = true
+  startAppBgm()
+}
+
+/** 전체 배경음을 틀 수 있는 상황인지: 터치 뒤·소리 켜짐·화면 보임·운영자 화면 아님 */
+function appBgmAllowed(): boolean {
+  return unlocked && enabled() && !appBgmPaused && document.visibilityState === 'visible' && !location.pathname.startsWith('/admin')
+}
+
+/** 앱 전체 배경음 (로파이 루프). 이미 켜져 있으면 그대로. 파일을 못 받으면 조용히 포기 */
+export function startAppBgm(): void {
+  if (appBgm || !appBgmAllowed()) return
+  const c = context()
+  if (!c) return
+  let cancelled = false
+  let stopNow: (() => void) | null = null
+  appBgm = {
+    stop: () => {
+      cancelled = true
+      stopNow?.()
+    },
+  }
+  void load('bgm-app').then((buf) => {
+    if (cancelled || !buf) {
+      if (!cancelled) appBgm = null
+      return
+    }
+    const out = c.createGain()
+    out.gain.setValueAtTime(0, c.currentTime)
+    out.connect(c.destination)
+    const src = c.createBufferSource()
+    src.buffer = buf
+    src.loop = true
+    src.connect(out)
+    src.start()
+    out.gain.linearRampToValueAtTime(GAIN['bgm-app'], c.currentTime + 3)
+    stopNow = () => {
+      const t = c.currentTime
+      out.gain.cancelScheduledValues(t)
+      out.gain.setValueAtTime(out.gain.value, t)
+      out.gain.linearRampToValueAtTime(0, t + 0.8)
+      src.stop(t + 0.9)
+    }
+  })
+}
+
+export function stopAppBgm(): void {
+  appBgm?.stop()
+  appBgm = null
+}
+
+/** 소리 설정이 바뀌거나(나 탭), 앱이 뒤로 가거나 돌아올 때 전체 배경음을 맞춤 */
+function syncAppBgm(): void {
+  if (appBgmAllowed()) startAppBgm()
+  else stopAppBgm()
+}
+if (typeof window !== 'undefined') {
+  window.addEventListener('saeip:user', syncAppBgm)
+  document.addEventListener('visibilitychange', syncAppBgm)
 }
 
 /** 디코딩된 파일이 있으면 바로 재생하고 true. 없으면 받기 시작하고 false (호출한 쪽이 합성음을 냄) */
@@ -139,6 +202,8 @@ export function startBgm(): void {
   const c = context()
   if (!c) return
   if (c.state === 'suspended') void c.resume()
+  appBgmPaused = true // 타이머 동안 전체 배경음은 멈춤 (둘이 겹치지 않게)
+  stopAppBgm()
   let cancelled = false
   let stopNow: (() => void) | null = null
   bgm = {
@@ -202,4 +267,8 @@ export function startBgm(): void {
 export function stopBgm(): void {
   bgm?.stop()
   bgm = null
+  if (appBgmPaused) {
+    appBgmPaused = false
+    syncAppBgm() // 타이머가 끝나면 전체 배경음 다시
+  }
 }
