@@ -18,6 +18,7 @@ import { availableStamps, canSendLetterToday, didMissionToday, getTodayCheckIn, 
 import { alertCrisis } from '../data/sync'
 import type { Stamp } from '../data/types'
 import { makeCard } from '../lib/card'
+import { sfxSend } from '../lib/sound'
 
 const ALL: Stamp[] = ['sprout', 'water', 'sun', 'cloud', 'wind', 'flower']
 
@@ -56,6 +57,7 @@ export default function LetterWrite() {
       navigate('/mail', { replace: true, state: { toast: '봉투 닫았어.\n30일 뒤에 열어줄게.' } })
     } else {
       setSending(true)
+      sfxSend()
       const l = await sendLetter(t, stamp)
       if (fromMission?.grown) navigate('/', { replace: true, state: { grown: fromMission.grown } })
       else
