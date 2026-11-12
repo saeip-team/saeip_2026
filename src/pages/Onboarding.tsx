@@ -232,7 +232,7 @@ export default function Onboarding() {
 
             {/* 동의: 미리 체크하지 않고 직접 고르게. 고르면 바로 시작 */}
             <h1 className="t-title mt-auto pt-10">그린테라피랑 기록 나눌래?</h1>
-            <p className="t-desc mt-2">식물 돌봄이 마음에 어떤 도움이 되는지 알아보는 데 써. 날씨·점수·글·그림·사진 중 뭘 나눌지는 나 탭에서 언제든 바꿀 수 있어.</p>
+            <p className="t-desc mt-2">마음 돌봄 혁신을 위해 써. 너의 마음 돌봄 피드백에도 사용될 예정이야. '나' 탭에서 언제든 날씨, 점수, 글, 그림, 사진 중 뭘 나눌지를 바꿀 수 있어.</p>
             <Link to="/terms" className="t-meta mt-2 self-start underline underline-offset-4">
               자세한 안내
             </Link>
