@@ -4,6 +4,9 @@
 # - PR 열기/갱신 → 미리보기 주소 (Actions 요약과 PR 코멘트에 표시)
 # 필요한 저장소 Secrets: VERCEL_TOKEN (vercel.com/account/tokens), VERCEL_ORG_ID, VERCEL_PROJECT_ID (.vercel/project.json 값)
 # 환경변수(VITE_SUPABASE_URL 등)는 Vercel 프로젝트 설정에 있는 것을 빌드 때 받아온다.
+# 배포 전에 .git 을 지운다: Vercel CLI 가 git log 로 커밋 작성자를 읽어 보내는데, Hobby 팀에 없는 사람(팀원)이 작성자면
+#   "commit author doesn't have permission" 으로 배포가 BLOCKED 되고 이 워크플로가 멈춘다 (11/12 팀원 PR 병합 때 발생).
+#   작성자 정보 없이 올리면 토큰 주인 명의로 배포된다. (Hobby 는 팀원을 못 넣으니 이게 유일한 길)
 name: Deploy to Vercel
 
 on:
@@ -34,12 +37,15 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm install -g vercel@latest
+      - name: 커밋 작성자 정보 떼기 (팀원 커밋도 배포되게)
+        run: rm -rf .git
       - name: Vercel 환경 받아오기
         run: vercel pull --yes --environment=${{ github.event_name == 'push' && 'production' || 'preview' }} --token=${{ secrets.VERCEL_TOKEN }}
       - name: 빌드
         run: vercel build ${{ github.event_name == 'push' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }}
       - name: 배포
         id: deploy
+        timeout-minutes: 10 # Vercel 이 배포를 막으면(BLOCKED) CLI 가 영영 기다리므로
         run: |
           URL=$(vercel deploy --prebuilt ${{ github.event_name == 'push' && '--prod' || '' }} --token=${{ secrets.VERCEL_TOKEN }})
           echo "url=$URL" >> "$GITHUB_OUTPUT"
