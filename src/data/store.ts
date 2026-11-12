@@ -235,6 +235,10 @@ export function inviteFor(m: Mission): string {
 export interface Recommendation {
   mission: Mission
   reason: string
+  /** 왜 이걸 골랐는지 → 새 잎이 하는 말이 달라짐
+   *  liked: 관심 활동에서 / other: 관심 밖 활동에서 / random: 관심 활동 없음
+   *  best: 점수가 가장 높았던 것 / untried: 아직 안 해본 것 */
+  kind: 'liked' | 'other' | 'random' | 'best' | 'untried'
 }
 
 /**
@@ -270,15 +274,35 @@ export function missionPreferences(): MissionPreference[] {
 }
 
 /** 날짜로 정하는 "랜덤" (같은 날엔 몇 번 열어도 같은 미션, 날이 바뀌면 바뀜) */
-function dayPick<T>(items: T[], day = todayKey()): T {
-  let h = 0
-  for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return items[h % items.length]
+// 날짜로 정하는 "랜덤": 같은 날엔 몇 번 열어도 같은 결과, 날이 바뀌면 바뀜
+// 날짜 글자를 잘 섞어서 씀 (단순 합으로 하면 날마다 목록 순서대로 하나씩 돌아가서 랜덤처럼 안 보였음)
+function dayRandom(salt: string, day = todayKey()): number {
+  let h = 2166136261
+  for (const ch of day + salt) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  h ^= h >>> 16
+  h = Math.imul(h, 0x85ebca6b)
+  h ^= h >>> 13
+  h = Math.imul(h, 0xc2b2ae35)
+  h ^= h >>> 16
+  return (h >>> 0) / 4294967296
+}
+function dayPick<T>(items: T[], salt = ''): T {
+  return items[Math.floor(dayRandom('pick' + salt) * items.length)]
 }
 
-/** 오늘의 추천 미션: 할 수 있는 미션 중에서 날마다 랜덤으로 하나
- *  - 지금 시간대에 안 맞는 것(밤에 햇빛 쬐기 등), 식물이 없는데 식물이 필요한 것은 빼고 고름
- *  - 마음이 무거운 날(비, 흐림)엔 5분 이하 가벼운 것 중에서
+/** 관심 활동 비율: 0.8 은 고른 활동에서, 0.2 는 다른 활동에서 */
+const LIKED_RATE = 0.8
+/** 이만큼 서로 다른 미션을 해보면 "점수 높은 것 / 안 해본 것" 추천으로 바뀜 */
+const EXPERIENCED = 3
+
+/** 오늘의 추천 미션 (날마다 하나, 같은 날엔 그대로)
+ *  공통: 지금 시간대에 안 맞는 것(밤에 햇빛 쬐기 등), 식물이 없는데 식물이 필요한 것은 뺌.
+ *        마음이 무거운 날(비, 흐림)엔 고른 후보 중 5분 이하 가벼운 것에서 (없으면 그대로)
+ *  처음: 관심 활동(식물·산책·감각·대화)에서 0.8, 관심 밖 활동에서 0.2 확률로 (관심 활동이 없으면 전체에서)
+ *  미션을 3가지 이상 해본 뒤: 반반으로
+ *    - 점수(의미도, 같으면 마음)가 가장 높았던 미션
+ *    - 아직 안 해본 미션 ("안 해본 이 활동은 어때?")
+ *    둘 중 고를 게 없으면 처음 방식으로
  *  나머지(rest)는 선호 활동·안 해본 것 순으로 정렬 */
 export function recommendMissions(): { top: Recommendation | null; rest: Mission[] } {
   const user = getUser()
@@ -291,18 +315,48 @@ export function recommendMissions(): { top: Recommendation | null; rest: Mission
   if (!all.length) return { top: null, rest: [] }
 
   const doable = all.filter((m) => !isOffTime(m, now) && !(m.needsPlant && !hasPlant))
-  let pool = doable.length ? doable : all
-  const light = pool.filter((m) => m.minutes <= 5)
-  if (mood !== null && mood <= 2 && light.length) pool = light
-  const top = dayPick(pool)
+  const base = doable.length ? doable : all
+  const heavy = mood !== null && mood <= 2
+  // 마음 무거운 날엔 후보 중 가벼운 것만 (가벼운 게 없으면 후보 그대로)
+  const ease = (ms: Mission[]) => {
+    const light = ms.filter((m) => m.minutes <= 5)
+    return heavy && light.length ? light : ms
+  }
+
+  let pick: { mission: Mission; kind: Recommendation['kind'] } | null = null
+
+  if (done.size >= EXPERIENCED) {
+    const untried = ease(base.filter((m) => !done.has(m.id)))
+    const scored = missionPreferences()
+      .filter((p) => base.includes(p.mission) && (p.meaning !== null || p.okay !== null))
+      .sort((a, b) => (b.meaning ?? 0) - (a.meaning ?? 0) || (b.okay ?? 0) - (a.okay ?? 0))
+    const best = scored[0]?.mission
+    const wantUntried = dayRandom('untried') < 0.5
+    if (untried.length && (wantUntried || !best)) pick = { mission: dayPick(untried, 'u'), kind: 'untried' }
+    else if (best) pick = { mission: best, kind: 'best' }
+  }
+
+  if (!pick) {
+    const liked = base.filter((m) => preferred.includes(m.category))
+    const other = base.filter((m) => !preferred.includes(m.category))
+    if (!liked.length) pick = { mission: dayPick(ease(base)), kind: 'random' }
+    else if (!other.length || dayRandom('liked') < LIKED_RATE) pick = { mission: dayPick(ease(liked)), kind: 'liked' }
+    else pick = { mission: dayPick(ease(other)), kind: 'other' }
+  }
+  const top = pick.mission
 
   const score = (m: Mission) =>
     (isOffTime(m, now) ? -20 : 0) + (m.needsPlant && !hasPlant ? -10 : 0) + (preferred.includes(m.category) ? 2 : 0) + (done.has(m.id) ? 0 : 1.5)
   const rest = all.filter((m) => m !== top).sort((a, b) => score(b) - score(a))
 
-  let reason = '오늘 새 잎이 골라본 거야'
-  if (mood !== null && mood <= 2 && pool === light) reason = `마음 무거운 날엔 ${top.minutes}분짜리 가벼운 것부터 하자`
-  return { top: { mission: top, reason }, rest }
+  const reason = {
+    liked: `네가 끌린다고 한 '${top.category}'에서 골라봤어`,
+    other: `가끔은 '${top.category}'도 해보자`,
+    random: '오늘 새 잎이 골라본 거야',
+    best: '네가 제일 의미 있었다고 한 거야',
+    untried: '안 해본 이 활동은 어때?',
+  }[pick.kind]
+  return { top: { mission: top, reason, kind: pick.kind }, rest }
 }
 
 // ---------- MissionLog ----------

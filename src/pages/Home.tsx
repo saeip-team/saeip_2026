@@ -219,7 +219,11 @@ export default function Home() {
             top && (
               <>
                 <p className="t-section">오늘의 미션</p>
-                <MissionCard mission={top.mission} entry="recommend" />
+                <MissionCard
+                  mission={top.mission}
+                  entry="recommend"
+                  note={top.kind === 'untried' ? '안 해본 활동' : top.kind === 'best' ? '제일 의미 있었던 거' : undefined}
+                />
               </>
             )
           )}
