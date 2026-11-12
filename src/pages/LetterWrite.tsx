@@ -101,83 +101,70 @@ export default function LetterWrite() {
           <BrandIcon name={self ? 'seed' : 'wind'} className={`mt-4 bg-primary ${self ? 'h-14' : 'w-28'}`} />
         </div>
 
-        {worry ? (
-          <div className="flex flex-col gap-4">
-            <HelpSheet open onClose={() => setWorry(false)} />
-            <p className="t-body">이 마음은 낯선 사람보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해.</p>
-            <Button variant="ghost" onClick={() => setWorry(false)}>
-              다시 쓸래
-            </Button>
-          </div>
-        ) : (
-          <>
-            <label className="block">
-              <span className="sr-only">편지 내용</span>
-              <textarea
-                autoFocus
-                value={text}
-                onChange={(e) => setText(e.target.value)}
-                placeholder={self ? '예: 30일 동안 잘 해냈어. 그때도 천천히 가자' : '예: 오늘 하루 버틴 것만으로도 잘한 거야'}
-                rows={4}
-                maxLength={80}
-                className="ruled w-full resize-none bg-transparent font-hand text-[23px] outline-none"
-              />
-              <span className="t-meta block text-right">{text.length}/80</span>
-            </label>
+        <HelpSheet open={worry} onClose={() => setWorry(false)} body="이 마음은 낯선 사람보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해." />
+        <label className="block">
+          <span className="sr-only">편지 내용</span>
+          <textarea
+            autoFocus
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+            placeholder={self ? '예: 30일 동안 잘 해냈어. 그때도 천천히 가자' : '예: 오늘 하루 버틴 것만으로도 잘한 거야'}
+            rows={4}
+            maxLength={80}
+            className="ruled w-full resize-none bg-transparent font-hand text-[23px] outline-none"
+          />
+          <span className="t-meta block text-right">{text.length}/80</span>
+        </label>
 
-            {!self && (
-              <section>
-                <p className="t-section">우표</p>
-                <div className="mt-2 grid grid-cols-6 gap-1.5">
-                  {ALL.map((s) => {
-                    const has = owned.includes(s)
-                    return (
-                      <button
-                        key={s}
-                        disabled={!has}
-                        onClick={() => setStamp(s)}
-                        aria-pressed={stamp === s}
-                        aria-label={has ? `${s} 우표` : '아직 없는 우표'}
-                        className={`aspect-square rounded-sm ${stamp === s ? 'ring-2 ring-primary ring-offset-2' : ''} ${has ? '' : 'opacity-25'}`}
-                      >
-                        <StampMark stamp={s} className="size-full" />
-                      </button>
-                    )
-                  })}
-                </div>
-                <p className="t-desc mt-1">미션을 하면 우표가 늘어나</p>
-              </section>
-            )}
-          </>
+        {!self && (
+          <section>
+            <p className="t-section">우표</p>
+            <div className="mt-2 grid grid-cols-6 gap-1.5">
+              {ALL.map((s) => {
+                const has = owned.includes(s)
+                return (
+                  <button
+                    key={s}
+                    disabled={!has}
+                    onClick={() => setStamp(s)}
+                    aria-pressed={stamp === s}
+                    aria-label={has ? `${s} 우표` : '아직 없는 우표'}
+                    className={`aspect-square rounded-sm ${stamp === s ? 'ring-2 ring-primary ring-offset-2' : ''} ${has ? '' : 'opacity-25'}`}
+                  >
+                    <StampMark stamp={s} className="size-full" />
+                  </button>
+                )
+              })}
+            </div>
+            <p className="t-desc mt-1">미션을 하면 우표가 늘어나</p>
+          </section>
         )}
       </div>
 
-      {!worry && (
-        <div className="paper sticky bottom-0 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
-          <p className="t-desc mb-2 text-center">{self ? '30일 뒤에 나한테만 도착해' : '누군가에게 익명으로'}</p>
-          {!self && <p className="t-help mb-2 text-center">편지는 검수를 거쳐 전달돼. 욕설 같은 게 있으면 안 보내질 수도 있어.</p>}
-          <Button full disabled={!text.trim() || sending} onClick={() => void send()}>
-            {self ? '봉투 닫기' : '보내기'}
-          </Button>
-          {/* 익명 대신 아는 사람한테: 편지 카드를 카톡으로 (우체통엔 안 들어감) */}
-          {!self && text.trim() && (
-            <KakaoShareButton
-              variant="link"
-              className="mt-1"
-              make={async () => {
-                const t = text.trim()
-                if (hasCrisisWords(t)) {
-                  worried()
-                  return null
-                }
-                return { title: '새 잎 편지', text: t, image: await makeCard({ label: '너한테 해주고 싶은 말', text: t }) }
-              }}
-            >
-              아는 사람한테 카톡으로 보낼래
-            </KakaoShareButton>
-          )}
-        </div>
-      )}
+      <div className="paper sticky bottom-0 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
+        <p className="t-desc mb-2 text-center">{self ? '30일 뒤에 나한테만 도착해' : '누군가에게 익명으로'}</p>
+        {!self && <p className="t-help mb-2 text-center">편지는 검수를 거쳐 전달돼. 부적절한 내용이면 전달되지 않고 신고될 수 있어.</p>}
+        <Button full disabled={!text.trim() || sending} onClick={() => void send()}>
+          {self ? '봉투 닫기' : '보내기'}
+        </Button>
+        {/* 익명 대신 아는 사람한테: 편지 카드를 카톡으로 (우체통엔 안 들어감) */}
+        {!self && text.trim() && (
+          <KakaoShareButton
+            variant="link"
+            className="mt-1"
+            make={async () => {
+              const t = text.trim()
+              if (hasCrisisWords(t)) {
+                worried()
+                return null
+              }
+              return { title: '새 잎 편지', text: t, image: await makeCard({ label: '너한테 해주고 싶은 말', text: t }) }
+            }}
+          >
+            아는 사람한테 카톡으로 보낼래
+          </KakaoShareButton>
+        )}
+      </div>
     </div>
   )
 }

@@ -29,11 +29,14 @@ import {
   getMission,
   getPlant,
   getTodayCheckIn,
+  hasCrisisWords,
   getUser,
   saveGuideProgress,
   sentLetterToday,
 } from '../data/store'
 import type { Emotion, MissionEntry, SkipKind, ExperienceStep, GuideStep, Likert, Stamp } from '../data/types'
+import { alertCrisis } from '../data/sync'
+import { HelpSheet } from '../components/SupportNote'
 import { makeCard } from '../lib/card'
 import { appUrl } from '../lib/share'
 
@@ -106,8 +109,14 @@ export default function MissionGuide() {
     setChecked([])
     window.scrollTo(0, 0)
   }
+  // 느낀 점에 위기 단어가 있으면 도움 안내를 먼저 (닫으면 다음 장면으로)
+  const [help, setHelp] = useState(false)
   const next = () => {
     if (cur.kind === 'before' && before) addCheckIn(before, [], '')
+    if (cur.kind === 'reflect' && hasCrisisWords(reflection)) {
+      alertCrisis()
+      return setHelp(true)
+    }
     go(scene + 1)
   }
 
@@ -384,6 +393,13 @@ export default function MissionGuide() {
         </div>
       </footer>
 
+      <HelpSheet
+        open={help}
+        onClose={() => {
+          setHelp(false)
+          go(scene + 1)
+        }}
+      />
       <ConfirmSheet
         open={askQuit}
         title="여기까지만 할래?"
