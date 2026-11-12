@@ -111,6 +111,8 @@ export default function MissionGuide() {
   }
   // 느낀 점에 위기 단어가 있으면 도움 안내를 먼저 (닫으면 다음 장면으로)
   const [help, setHelp] = useState(false)
+  // 미션 끝 "마음은 괜찮아?" 2점 이하 → 저장 후 도움 안내. 닫으면 이어서 할 일
+  const [lowOkay, setLowOkay] = useState<(() => void) | null>(null)
   const next = () => {
     if (cur.kind === 'before' && before) addCheckIn(before, [], '')
     if (cur.kind === 'reflect' && hasCrisisWords(reflection)) {
@@ -160,9 +162,14 @@ export default function MissionGuide() {
     clearGuideProgress()
     const grown = { before: points, after: getPlant().points }
     const letter = !sentLetterToday()
-    if (!letter && !photo) return navigate('/', { replace: true, state: { grown } })
-    setInvite({ stamp, isNew, grown, letter, drawing: photo })
-    window.scrollTo(0, 0)
+    const then = () => {
+      if (!letter && !photo) return navigate('/', { replace: true, state: { grown } })
+      setInvite({ stamp, isNew, grown, letter, drawing: photo })
+      window.scrollTo(0, 0)
+    }
+    // "마음은 괜찮아?"가 2점 이하면: 기록은 저장하고, 도움 안내를 먼저 띄운 뒤 닫으면 원래 다음 화면으로
+    if (rated && okay !== null && okay <= 2) return setLowOkay(() => then)
+    then()
   }
 
   if (invite) {
@@ -393,6 +400,15 @@ export default function MissionGuide() {
         </div>
       </footer>
 
+      <HelpSheet
+        open={!!lowOkay}
+        body="마음이 많이 힘들어 보여. 혼자 견디지 않아도 돼, 지금 바로 얘기할 수 있는 곳이 있어."
+        onClose={() => {
+          const then = lowOkay
+          setLowOkay(null)
+          then?.()
+        }}
+      />
       <HelpSheet
         open={help}
         onClose={() => {
