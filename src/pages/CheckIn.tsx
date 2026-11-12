@@ -11,7 +11,9 @@ import PlantCharacter from '../components/PlantCharacter'
 import Speech from '../components/Speech'
 import PictureBox from '../components/diary/PictureBox'
 import { emotionMeta, feelingsFor } from '../data/emotions'
-import { addCheckIn, getPlant, updateCheckIn } from '../data/store'
+import { HelpSheet } from '../components/SupportNote'
+import { addCheckIn, getPlant, hasCrisisWords, updateCheckIn } from '../data/store'
+import { alertCrisis } from '../data/sync'
 import { CHECKIN_SAYS, type PatLine, patLine } from '../data/voice'
 import type { Emotion } from '../data/types'
 
@@ -43,8 +45,14 @@ export default function CheckIn() {
     // 낱말, 한 줄은 이미 저장된 오늘 날씨에 덧붙임
     if (savedId) updateCheckIn(savedId, { emotion, feelings, memo: memo.trim() })
     else addCheckIn(emotion, feelings, memo.trim())
+    // 한 줄에 위기 단어가 있으면: 기록은 그대로 두고 도움 안내를 먼저 띄움 (닫으면 미션으로)
+    if (hasCrisisWords(memo)) {
+      alertCrisis()
+      return setHelp(true)
+    }
     navigate('/missions', { replace: true, state: { fromCheckIn: true } })
   }
+  const [help, setHelp] = useState(false)
 
   return (
     <div className="flex min-h-dvh flex-col">
@@ -106,6 +114,7 @@ export default function CheckIn() {
           적어두기
         </Button>
       </div>
+      <HelpSheet open={help} onClose={() => navigate('/missions', { replace: true, state: { fromCheckIn: true } })} />
     </div>
   )
 }

@@ -10,7 +10,9 @@ import PhotoPicker from '../components/PhotoPicker'
 import SketchPad from '../components/SketchPad'
 import Speech from '../components/Speech'
 import { addPost, hideMyPost, listPosts, myAuthorId, reportPost, toggleEmpathy } from '../data/community'
-import { listMissionLogs, todayKey } from '../data/store'
+import { hasCrisisWords, listMissionLogs, todayKey } from '../data/store'
+import { alertCrisis } from '../data/sync'
+import { HelpSheet } from '../components/SupportNote'
 import type { Post } from '../data/types'
 
 const MAX = 100
@@ -78,8 +80,15 @@ export default function Community() {
           ? todayPic
           : null
 
+  // 위기 단어가 있으면 올리지 않고 도움 안내부터 (편지와 같음, 글 내용은 운영자에게 안 보냄)
+  const [help, setHelp] = useState(false)
   const send = async () => {
     if (sending || !text.trim()) return
+    if (hasCrisisWords(text)) {
+      alertCrisis()
+      setHelp(true)
+      return
+    }
     setSending(true)
     setSendFailed(false)
     const post = await addPost(text, image)
@@ -267,6 +276,7 @@ export default function Community() {
         onConfirm={confirmMenu}
         onCancel={closeMenu}
       />
+      <HelpSheet open={help} onClose={() => setHelp(false)} body="이 마음은 여럿이 보는 곳보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해." />
     </div>
   )
 }

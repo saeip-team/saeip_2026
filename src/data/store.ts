@@ -565,7 +565,11 @@ export function availableStamps(): Stamp[] {
 }
 
 /** 보내기 전 확인: 위기 신호면 편지 대신 도움 연락처를 먼저 (TODO(그린테라피 협의): 단어 목록·운영자 알림) */
-const CRISIS = ['죽고 싶', '죽고싶', '자살', '사라지고 싶', '끝내고 싶', '살기 싫', '자해']
+// 띄어쓰기는 무시하고 비교. 너무 넓으면 일상 말에도 뜨니 분명한 표현만
+const CRISIS = [
+  '죽고 싶', '죽고싶', '죽을래', '죽어버리', '죽을까', '자살', '자해', '사라지고 싶', '없어지고 싶', '끝내고 싶', '살기 싫', '살고 싶지 않',
+  '목숨을 끊', '유서', '뛰어내리', '극단적 선택', '손목을 긋', '그만 살',
+]
 export function hasCrisisWords(text: string): boolean {
   return CRISIS.some((w) => text.replace(/\s/g, '').includes(w.replace(/\s/g, '')))
 }

@@ -9,6 +9,7 @@ import PageHeader from '../components/PageHeader'
 import LikertScale from '../components/LikertScale'
 import Speech from '../components/Speech'
 import { WEEKLY_ITEMS } from '../data/mockData'
+import { HelpSheet } from '../components/SupportNote'
 import { addReflection, listReflections } from '../data/store'
 import type { Likert } from '../data/types'
 import { reflectionSays } from '../data/voice'
@@ -22,12 +23,19 @@ export default function Reflection() {
   const [answers, setAnswers] = useState<Record<string, Likert>>({})
   const done = WEEKLY_ITEMS.every((q) => answers[q.id])
 
-  const save = () => {
-    addReflection(answers)
+  // 평균 3점 이하면 저장 후 바로 넘어가지 않고 도움 안내부터 (닫으면 오늘 화면으로)
+  const [help, setHelp] = useState(false)
+  const goHome = () =>
     navigate('/', {
       replace: true,
       state: { toast: first ? '처음 마음 키 재뒀어.\n다음 달 1일에 또 재보자.' : '이번 달 마음 키 재뒀어.\n고마워!' },
     })
+  const save = () => {
+    addReflection(answers)
+    const vals = Object.values(answers)
+    const avg = vals.reduce((a, b) => a + b, 0) / vals.length
+    if (avg <= 3) return setHelp(true)
+    goHome()
   }
 
   return (
@@ -65,6 +73,7 @@ export default function Reflection() {
           </Link>
         )}
       </div>
+      <HelpSheet open={help} onClose={goHome} body="이번 달 마음이 많이 지쳐 보여. 혼자 견디지 않아도 돼, 지금 바로 얘기할 수 있는 곳이 있어." />
     </div>
   )
 }

@@ -11,6 +11,7 @@ import Button from '../components/Button'
 import Chip from '../components/Chip'
 import CheckBox from '../components/CheckBox'
 import { checkWorkshopCode } from '../data/sync'
+import { sfxTap } from '../lib/sound'
 import { ACTIVITIES, CATEGORY_META, PLANT_KINDS } from '../data/mockData'
 import { STAGE_ICON, STAGE_THRESHOLDS } from '../data/plant'
 import { getUser, newParticipantCode, saveUser, todayKey } from '../data/store'
@@ -53,6 +54,9 @@ export default function Onboarding() {
   const [plantKind, setPlantKind] = useState<PlantKind>('모르겠어')
   const [plantSince, setPlantSince] = useState(todayKey())
   const [workshopCode, setWorkshopCode] = useState(INVITE_CODE)
+  // 소리 (효과음·배경음). 기본은 켜짐, 나 탭에서 언제든 바꿈
+  const [sound, setSound] = useState(true)
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
 
   if (getUser()) return <Navigate to="/" replace />
 
@@ -71,6 +75,7 @@ export default function Onboarding() {
       participantCode: newParticipantCode(),
       isParticipant: !!code,
       largeText: false,
+      sound,
       createdAt: new Date().toISOString(),
     })
     // 서버 판정은 기다리지 않고 먼저 저장 → 답이 오면 갱신 (서버 없으면 null 이라 그대로)
@@ -150,6 +155,26 @@ export default function Onboarding() {
               aria-label="닉네임"
               className="blank mt-6 py-2 text-[26px] font-bold placeholder:font-normal"
             />
+
+            <h2 className="t-q mt-12">소리 켤까?</h2>
+            <p className="t-desc mt-1">새 잎을 누를 때 나는 소리랑 잔잔한 배경음이야.</p>
+            <div role="radiogroup" aria-label="소리" className="mt-3 grid grid-cols-2 gap-3">
+              <Choice
+                selected={sound}
+                onClick={() => {
+                  setSound(true)
+                  sfxTap() // 켜면 어떤 소리인지 바로 들려줌
+                }}
+              >
+                켤래
+              </Choice>
+              <Choice selected={!sound} onClick={() => setSound(false)}>
+                끌래
+              </Choice>
+            </div>
+            <p className={`t-help mt-3 ${ios ? 'font-semibold text-text' : ''}`}>
+              {ios ? '아이폰은 무음 모드를 꺼야 소리가 나.' : '아이폰이면 무음 모드를 꺼야 소리가 나.'} 나 탭에서 언제든 바꿀 수 있어.
+            </p>
           </>
         )}
 
@@ -232,7 +257,7 @@ export default function Onboarding() {
 
             {/* 동의: 미리 체크하지 않고 직접 고르게. 고르면 바로 시작 */}
             <h1 className="t-title mt-auto pt-10">그린테라피랑 기록 나눌래?</h1>
-            <p className="t-desc mt-2">식물 돌봄이 마음에 어떤 도움이 되는지 알아보는 데 써. 날씨·점수·글·그림·사진 중 뭘 나눌지는 나 탭에서 언제든 바꿀 수 있어.</p>
+            <p className="t-desc mt-2">마음 돌봄 혁신을 위해 써. 너의 마음 돌봄 피드백에도 사용될 예정이야. '나' 탭에서 언제든 날씨, 점수, 글, 그림, 사진 중 뭘 나눌지를 바꿀 수 있어.</p>
             <Link to="/terms" className="t-meta mt-2 self-start underline underline-offset-4">
               자세한 안내
             </Link>
