@@ -1,5 +1,5 @@
 // 미션: 이번 주 추천 미션 하나 + 해볼 만한 다른 미션
-// 추천은 store.recommendMissions: 지금 할 수 있는 미션 중 날마다 랜덤으로 하나. 이유 설명 대신 새 잎이 권하는 말로
+// 추천은 store.recommendMissions: 관심 활동 0.8 / 다른 활동 0.2, 여러 개 해본 뒤엔 점수 높은 것 또는 안 해본 것. 이유 설명 대신 새 잎이 권하는 말로
 // 아래 "나의 선호도": 미션 끝에 준 의미도·마음 점수 평균. 안 해본 건 해보자고 권함
 // TODO(개발): 주차 전환
 import { Link } from 'react-router-dom'
@@ -26,7 +26,11 @@ export default function Missions() {
           <Link to={`/missions/${top.mission.id}`} state={{ entry: 'recommend' }} className="block" aria-label={`${top.mission.title} 해보기`}>
             <PictureBox mood={mood}>
               <Speech className="max-w-full" typing>
-                {missionSays(mood, inviteFor(top.mission))}
+                {top.kind === 'untried'
+                  ? '안 해본 이 활동은 어때?'
+                  : top.kind === 'best'
+                    ? '네가 제일 의미 있었다고 한 거야.\n오늘 또 해볼까?'
+                    : missionSays(mood, inviteFor(top.mission))}
               </Speech>
               <span className="anim-wiggle mt-6 inline-flex">
                 <BrandIcon name={CATEGORY_META[top.mission.category].icon} className="anim-breathe h-24 max-w-32 bg-primary" />
