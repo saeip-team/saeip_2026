@@ -270,15 +270,21 @@ export function missionPreferences(): MissionPreference[] {
 }
 
 /** 날짜로 정하는 "랜덤" (같은 날엔 몇 번 열어도 같은 미션, 날이 바뀌면 바뀜) */
+// 날짜 글자를 잘 섞어서 고름 (단순 합으로 하면 날마다 목록 순서대로 하나씩 돌아가서 랜덤처럼 안 보였음)
 function dayPick<T>(items: T[], day = todayKey()): T {
-  let h = 0
-  for (const ch of day) h = (h * 31 + ch.charCodeAt(0)) >>> 0
-  return items[h % items.length]
+  let h = 2166136261
+  for (const ch of day) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  h ^= h >>> 15
+  h = Math.imul(h, 2246822507)
+  h ^= h >>> 13
+  return items[(h >>> 0) % items.length]
 }
 
-/** 오늘의 추천 미션: 할 수 있는 미션 중에서 날마다 랜덤으로 하나
+/** 오늘의 추천 미션: 날마다 랜덤으로 하나
  *  - 지금 시간대에 안 맞는 것(밤에 햇빛 쬐기 등), 식물이 없는데 식물이 필요한 것은 빼고 고름
- *  - 마음이 무거운 날(비, 흐림)엔 5분 이하 가벼운 것 중에서
+ *  - 온보딩·나 탭에서 고른 관심 활동(식물, 산책, 감각, 대화)이 있으면 그 활동의 미션 중에서
+ *    (고른 게 없거나, 지금 할 수 있는 관심 활동 미션이 없으면 할 수 있는 미션 전체에서)
+ *  - 마음이 무거운 날(비, 흐림)엔 그중 5분 이하 가벼운 것에서 (없으면 그대로)
  *  나머지(rest)는 선호 활동·안 해본 것 순으로 정렬 */
 export function recommendMissions(): { top: Recommendation | null; rest: Mission[] } {
   const user = getUser()
@@ -292,6 +298,8 @@ export function recommendMissions(): { top: Recommendation | null; rest: Mission
 
   const doable = all.filter((m) => !isOffTime(m, now) && !(m.needsPlant && !hasPlant))
   let pool = doable.length ? doable : all
+  const liked = pool.filter((m) => preferred.includes(m.category))
+  if (liked.length) pool = liked
   const light = pool.filter((m) => m.minutes <= 5)
   if (mood !== null && mood <= 2 && light.length) pool = light
   const top = dayPick(pool)
@@ -300,7 +308,7 @@ export function recommendMissions(): { top: Recommendation | null; rest: Mission
     (isOffTime(m, now) ? -20 : 0) + (m.needsPlant && !hasPlant ? -10 : 0) + (preferred.includes(m.category) ? 2 : 0) + (done.has(m.id) ? 0 : 1.5)
   const rest = all.filter((m) => m !== top).sort((a, b) => score(b) - score(a))
 
-  let reason = '오늘 새 잎이 골라본 거야'
+  let reason = liked.length ? `네가 끌린다고 한 '${top.category}'에서 골라봤어` : '오늘 새 잎이 골라본 거야'
   if (mood !== null && mood <= 2 && pool === light) reason = `마음 무거운 날엔 ${top.minutes}분짜리 가벼운 것부터 하자`
   return { top: { mission: top, reason }, rest }
 }
