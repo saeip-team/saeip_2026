@@ -8,9 +8,10 @@ import { useState } from 'react'
 const MAIN = { tel: '109', name: '자살예방 상담전화' }
 const MORE = [{ tel: '1577-0199', name: '정신건강 위기상담' }]
 
-/** 도움 안내 창: 질문 한 줄 + "도움이 필요해"(상담센터로 전화) + 회색 작은 "괜찮아."
+/** 도움 안내 창: 질문 한 줄 + "도움이 필요해"(상담센터로 전화) + 회색 작은 "괜찮아. 다음에 도움 요청할게."
  *  - 위기 단어가 나왔을 때 (편지, 커뮤니티 글, 일기 한 줄, 미션 느낀 점)
  *  - 한 달에 한 번 마음 키 재기 평균이 3점 이하일 때 (Reflection)
+ *  - 미션 끝 "마음은 괜찮아?"가 2점 이하일 때 (MissionGuide)
  *  - "누군가랑 얘기하고 싶을 땐" 을 눌렀을 때 (SupportNote) */
 export function HelpSheet({
   open,
@@ -42,7 +43,9 @@ export function HelpSheet({
           도움이 필요해
         </a>
         <p className="t-meta mt-2 text-center">
-          {MAIN.tel} {MAIN.name}로 연결돼. 24시간, 비밀 지켜줘.
+          버튼을 누르면 {MAIN.tel} 자살 예방 상담 전화로 연결돼.
+          <br />
+          24시간이고 비밀을 지켜줘.
         </p>
         <p className="t-meta text-center">
           {MORE.map((l) => (
@@ -52,7 +55,7 @@ export function HelpSheet({
           ))}
         </p>
         <button type="button" onClick={onClose} className="mx-auto mt-3 block min-h-11 px-4 text-[14px] text-[#9a948b]">
-          괜찮아.
+          괜찮아. 다음에 도움 요청할게.
         </button>
       </div>
     </div>
