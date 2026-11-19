@@ -62,16 +62,16 @@ export function HelpSheet({
 }
 
 // 가벼운 안내에 보여줄 곳 (작게). 2026-11 기준 공식 안내로 확인
-//  - 마들랜: 보건복지부·한국생명존중희망재단 자살예방 SNS 상담. 카카오톡 '마들랜' 채널, 문자 109, 24시간 익명 채팅
+//  - 마들랜: 보건복지부·한국생명존중희망재단 SNS 상담, 24시간 익명 채팅. 카카오 버튼은 공식 채널(pf.kakao.com/_DAxbYG)의 채널 추가 화면으로
 //  - 1577-0199: 정신건강 위기상담, 가까운 정신건강복지센터로 연결 (24시간)
-//  - 109: 자살예방 상담전화 (24시간)
-const GENTLE_LINES: { label: string; detail: string; href?: string }[] = [
-  { label: '마들랜 채팅 상담', detail: "카카오톡 '마들랜' 채널 · 문자 109", href: 'sms:109' },
-  { label: '정신건강 상담 1577-0199', detail: '가까운 정신건강복지센터로 연결', href: 'tel:15770199' },
-  { label: '상담전화 109', detail: '24시간', href: 'tel:109' },
+//  힘들다는 말에 자살 상담전화(109)까지 보여주는 건 과해서 뺌 (분명한 위기 단어는 HelpSheet 에서 109)
+const MADLAN_KAKAO = 'https://pf.kakao.com/_DAxbYG/friend'
+const GENTLE_LINES: { label: string; detail?: string; href: string; action: 'kakao' | 'tel' }[] = [
+  { label: '마들랜 채팅 상담', detail: '보건복지부 비대면 상담 서비스', href: MADLAN_KAKAO, action: 'kakao' },
+  { label: '정신건강 상담 1577-0199', detail: '가까운 정신건강복지센터로 연결', href: 'tel:15770199', action: 'tel' },
 ]
 
-/** 가벼운 안내: "마음이 힘들면 가까운 심리 상담을 받아보세요." + 작게 채팅·전화 + "아니야. 괜찮아."
+/** 가벼운 안내: "마음이 힘들면 가까운 심리 상담을 받아보세요." + 작게 마들랜(카카오)·1577-0199 + "아니야. 괜찮아."
  *  - 힘들다는 말(힘들어, 우울해, 지쳐 …)이 나왔을 때 (오늘 날씨 한 줄, 미션 느낀 점, 커뮤니티 글)
  *  - 마음 키 재기 평균 3점 이하, 미션 끝 "마음은 괜찮아?" 2점 이하
  *  자살·자해처럼 분명한 위기 단어는 이것 말고 HelpSheet(109 바로 연결) */
@@ -90,12 +90,25 @@ export function GentleSheet({ open, onClose }: { open: boolean; onClose: () => v
         <ul className="mt-4">
           {GENTLE_LINES.map((l) => (
             <li key={l.label}>
-              <a href={l.href} className="flex min-h-11 items-center justify-between gap-3 border-t border-dashed border-line py-1.5">
+              <a
+                href={l.href}
+                {...(l.action === 'kakao' ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                className="flex min-h-11 items-center justify-between gap-3 border-t border-dashed border-line py-1.5"
+              >
                 <span className="min-w-0">
                   <span className="block text-[14px] font-semibold">{l.label}</span>
-                  <span className="t-meta block">{l.detail}</span>
+                  {l.detail && <span className="t-meta block">({l.detail})</span>}
                 </span>
-                <span className="shrink-0 text-[13px] font-bold text-primary">{l.href?.startsWith('sms') ? '문자' : '전화'}</span>
+                {l.action === 'kakao' ? (
+                  <span className="flex shrink-0 items-center gap-1 rounded-full bg-[#FEE500] px-2.5 py-1 text-[13px] font-bold text-[#191919]">
+                    <svg aria-hidden viewBox="0 0 24 24" className="size-3.5">
+                      <path fill="currentColor" d="M12 3C6.5 3 2 6.6 2 11c0 2.8 1.9 5.3 4.7 6.7l-1 3.6c-.1.3.3.6.6.4l4.3-2.8c.5.1.9.1 1.4.1 5.5 0 10-3.6 10-8S17.5 3 12 3z" />
+                    </svg>
+                    카카오
+                  </span>
+                ) : (
+                  <span className="shrink-0 text-[13px] font-bold text-primary">전화</span>
+                )}
               </a>
             </li>
           ))}
