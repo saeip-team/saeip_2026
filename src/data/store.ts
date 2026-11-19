@@ -628,6 +628,13 @@ export function hasCrisisWords(text: string): boolean {
   return CRISIS.some((w) => text.replace(/\s/g, '').includes(w.replace(/\s/g, '')))
 }
 
+// 힘들다는 말: 위기까진 아니어도 가벼운 상담 안내(GentleSheet)를 띄움
+const HARD = ['힘들', '힘드', '우울', '지쳐', '지친', '지쳤', '외로', '괴로', '불안', '무기력', '버겁', '못 버티', '못버티', '못 견디', '울고 싶', '눈물이', '숨막', '숨이 막', '공허', '막막']
+export function hasHardWords(text: string): boolean {
+  const t = text.replace(/\s/g, '')
+  return HARD.some((w) => t.includes(w.replace(/\s/g, '')))
+}
+
 // ---------- 첫 화면 (초록 인트로) ----------
 // 앱을 새로 열 때 한 번만 보여줌 (같은 탭에서 새로고침, 화면 이동 땐 다시 안 나옴)
 const INTRO_KEY = 'saeip.introSeen'

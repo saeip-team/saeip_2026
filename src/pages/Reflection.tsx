@@ -9,7 +9,7 @@ import PageHeader from '../components/PageHeader'
 import LikertScale from '../components/LikertScale'
 import Speech from '../components/Speech'
 import { WEEKLY_ITEMS } from '../data/mockData'
-import { HelpSheet } from '../components/SupportNote'
+import { GentleSheet } from '../components/SupportNote'
 import { addReflection, listReflections } from '../data/store'
 import type { Likert } from '../data/types'
 import { reflectionSays } from '../data/voice'
@@ -73,7 +73,7 @@ export default function Reflection() {
           </Link>
         )}
       </div>
-      <HelpSheet open={help} onClose={goHome} body="이번 달 마음이 많이 지쳐 보여. 혼자 견디지 않아도 돼, 지금 바로 얘기할 수 있는 곳이 있어." />
+      <GentleSheet open={help} onClose={goHome} />
     </div>
   )
 }
