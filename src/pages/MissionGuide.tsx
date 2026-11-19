@@ -30,13 +30,14 @@ import {
   getPlant,
   getTodayCheckIn,
   hasCrisisWords,
+  hasHardWords,
   getUser,
   saveGuideProgress,
   sentLetterToday,
 } from '../data/store'
 import type { Emotion, MissionEntry, SkipKind, ExperienceStep, GuideStep, Likert, Stamp } from '../data/types'
 import { alertCrisis } from '../data/sync'
-import { HelpSheet } from '../components/SupportNote'
+import { GentleSheet, HelpSheet } from '../components/SupportNote'
 import { makeCard } from '../lib/card'
 import { appUrl } from '../lib/share'
 
@@ -109,9 +110,10 @@ export default function MissionGuide() {
     setChecked([])
     window.scrollTo(0, 0)
   }
-  // 느낀 점에 위기 단어가 있으면 도움 안내를 먼저 (닫으면 다음 장면으로)
+  // 느낀 점에 위기 단어가 있으면 109 안내, 힘들다는 말이면 가벼운 상담 안내를 먼저 (닫으면 다음 장면으로)
   const [help, setHelp] = useState(false)
-  // 미션 끝 "마음은 괜찮아?" 2점 이하 → 저장 후 도움 안내. 닫으면 이어서 할 일
+  const [gentle, setGentle] = useState(false)
+  // 미션 끝 "마음은 괜찮아?" 2점 이하 → 저장 후 가벼운 상담 안내. 닫으면 이어서 할 일
   const [lowOkay, setLowOkay] = useState<(() => void) | null>(null)
   const next = () => {
     if (cur.kind === 'before' && before) addCheckIn(before, [], '')
@@ -119,6 +121,7 @@ export default function MissionGuide() {
       alertCrisis()
       return setHelp(true)
     }
+    if (cur.kind === 'reflect' && hasHardWords(reflection)) return setGentle(true)
     go(scene + 1)
   }
 
@@ -400,9 +403,15 @@ export default function MissionGuide() {
         </div>
       </footer>
 
-      <HelpSheet
+      <GentleSheet
+        open={gentle}
+        onClose={() => {
+          setGentle(false)
+          go(scene + 1)
+        }}
+      />
+      <GentleSheet
         open={!!lowOkay}
-        body="마음이 많이 힘들어 보여. 혼자 견디지 않아도 돼, 지금 바로 얘기할 수 있는 곳이 있어."
         onClose={() => {
           const then = lowOkay
           setLowOkay(null)

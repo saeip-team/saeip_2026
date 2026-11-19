@@ -10,9 +10,9 @@ import PhotoPicker from '../components/PhotoPicker'
 import SketchPad from '../components/SketchPad'
 import Speech from '../components/Speech'
 import { addPost, hideMyPost, listPosts, myAuthorId, reportPost, toggleEmpathy } from '../data/community'
-import { hasCrisisWords, listMissionLogs, todayKey } from '../data/store'
+import { hasCrisisWords, hasHardWords, listMissionLogs, todayKey } from '../data/store'
 import { alertCrisis } from '../data/sync'
-import { HelpSheet } from '../components/SupportNote'
+import { GentleSheet, HelpSheet } from '../components/SupportNote'
 import type { Post } from '../data/types'
 
 const MAX = 100
@@ -82,6 +82,8 @@ export default function Community() {
 
   // 위기 단어가 있으면 올리지 않고 도움 안내부터 (편지와 같음, 글 내용은 운영자에게 안 보냄)
   const [help, setHelp] = useState(false)
+  // 힘들다는 말이면 글은 그대로 올리고, 올린 뒤 가벼운 상담 안내
+  const [gentle, setGentle] = useState(false)
   const send = async () => {
     if (sending || !text.trim()) return
     if (hasCrisisWords(text)) {
@@ -99,6 +101,7 @@ export default function Community() {
     }
     setPosts((ps) => [post, ...(ps ?? [])])
     setMe(post.authorId)
+    if (hasHardWords(text)) setGentle(true)
     setWriting(false)
     setText('')
     setAttach('none')
@@ -277,6 +280,7 @@ export default function Community() {
         onCancel={closeMenu}
       />
       <HelpSheet open={help} onClose={() => setHelp(false)} body="이 마음은 여럿이 보는 곳보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해." />
+      <GentleSheet open={gentle} onClose={() => setGentle(false)} />
     </div>
   )
 }

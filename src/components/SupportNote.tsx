@@ -1,6 +1,6 @@
 // 많이 힘든 날의 안전망 — 대놓고 띄우지 않음.
 // 화면엔 부드러운 한 줄 링크만, 누르면 아래에서 "지금 얘기할 수 있는 곳"이 올라옴 (번호는 그때만)
-// 위기 단어처럼 신호가 분명할 때, 마음 키 재기 평균이 3점 이하일 때만 바로 띄움
+// 위기 단어처럼 신호가 분명할 때만 109 안내(HelpSheet), 힘들다는 말·낮은 점수엔 가벼운 상담 안내(GentleSheet)
 // TODO(그린테라피 협의): 문구, 운영자 알림 기준, 기관별 연락처
 import { useState } from 'react'
 
@@ -8,11 +8,10 @@ import { useState } from 'react'
 const MAIN = { tel: '109', name: '자살예방 상담전화' }
 const MORE = [{ tel: '1577-0199', name: '정신건강 위기상담' }]
 
-/** 도움 안내 창: 질문 한 줄 + "도움이 필요해"(상담센터로 전화) + 회색 작은 "괜찮아. 다음에 도움 요청할게."
- *  - 위기 단어가 나왔을 때 (편지, 커뮤니티 글, 일기 한 줄, 미션 느낀 점)
- *  - 한 달에 한 번 마음 키 재기 평균이 3점 이하일 때 (Reflection)
- *  - 미션 끝 "마음은 괜찮아?"가 2점 이하일 때 (MissionGuide)
- *  - "누군가랑 얘기하고 싶을 땐" 을 눌렀을 때 (SupportNote) */
+/** 위기 안내 창: 질문 한 줄 + "도움이 필요해"(109로 전화) + 회색 작은 "괜찮아. 다음에 도움 요청할게."
+ *  - 자살·자해처럼 분명한 위기 단어가 나왔을 때 (편지, 커뮤니티 글, 일기 한 줄, 미션 느낀 점)
+ *  - "누군가랑 얘기하고 싶을 땐" 을 눌렀을 때 (SupportNote)
+ *  점수가 낮거나 힘들다는 말 정도면 GentleSheet */
 export function HelpSheet({
   open,
   onClose,
@@ -56,6 +55,53 @@ export function HelpSheet({
         </p>
         <button type="button" onClick={onClose} className="mx-auto mt-3 block min-h-11 px-4 text-[14px] text-[#9a948b]">
           괜찮아. 다음에 도움 요청할게.
+        </button>
+      </div>
+    </div>
+  )
+}
+
+// 가벼운 안내에 보여줄 곳 (작게). 2026-11 기준 공식 안내로 확인
+//  - 마들랜: 보건복지부·한국생명존중희망재단 자살예방 SNS 상담. 카카오톡 '마들랜' 채널, 문자 109, 24시간 익명 채팅
+//  - 1577-0199: 정신건강 위기상담, 가까운 정신건강복지센터로 연결 (24시간)
+//  - 109: 자살예방 상담전화 (24시간)
+const GENTLE_LINES: { label: string; detail: string; href?: string }[] = [
+  { label: '마들랜 채팅 상담', detail: "카카오톡 '마들랜' 채널 · 문자 109", href: 'sms:109' },
+  { label: '정신건강 상담 1577-0199', detail: '가까운 정신건강복지센터로 연결', href: 'tel:15770199' },
+  { label: '상담전화 109', detail: '24시간', href: 'tel:109' },
+]
+
+/** 가벼운 안내: "마음이 힘들면 가까운 심리 상담을 받아보세요." + 작게 채팅·전화 + "아니야. 괜찮아."
+ *  - 힘들다는 말(힘들어, 우울해, 지쳐 …)이 나왔을 때 (오늘 날씨 한 줄, 미션 느낀 점, 커뮤니티 글)
+ *  - 마음 키 재기 평균 3점 이하, 미션 끝 "마음은 괜찮아?" 2점 이하
+ *  자살·자해처럼 분명한 위기 단어는 이것 말고 HelpSheet(109 바로 연결) */
+export function GentleSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
+  if (!open) return null
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center bg-text/25" onClick={onClose}>
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-label="심리 상담 안내"
+        onClick={(e) => e.stopPropagation()}
+        className="sketch anim-fade-up paper mx-3 mb-[max(env(safe-area-inset-bottom),12px)] w-full max-w-[406px] px-5 pb-4 pt-6 [--sketch-fill:var(--app-bg)]"
+      >
+        <p className="t-q">마음이 힘들면 가까운 심리 상담을 받아보세요.</p>
+        <ul className="mt-4">
+          {GENTLE_LINES.map((l) => (
+            <li key={l.label}>
+              <a href={l.href} className="flex min-h-11 items-center justify-between gap-3 border-t border-dashed border-line py-1.5">
+                <span className="min-w-0">
+                  <span className="block text-[14px] font-semibold">{l.label}</span>
+                  <span className="t-meta block">{l.detail}</span>
+                </span>
+                <span className="shrink-0 text-[13px] font-bold text-primary">{l.href?.startsWith('sms') ? '문자' : '전화'}</span>
+              </a>
+            </li>
+          ))}
+        </ul>
+        <button type="button" onClick={onClose} className="mx-auto mt-3 block min-h-11 px-4 text-[15px] text-muted">
+          아니야. 괜찮아.
         </button>
       </div>
     </div>
