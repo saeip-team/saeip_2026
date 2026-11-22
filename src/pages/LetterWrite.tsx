@@ -9,7 +9,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
 import KakaoShareButton from '../components/KakaoShareButton'
-import LetterSheetIcon from '../components/LetterSheetIcon'
+import Envelope from '../components/Envelope'
 import MailboxIcon, { EmptyMailbox } from '../components/MailboxIcon'
 import { StampMark } from '../components/LetterPaper'
 import PageHeader from '../components/PageHeader'
@@ -104,7 +104,7 @@ export default function LetterWrite() {
       <div className="flex flex-1 flex-col gap-6 px-5 pb-4 pt-2">
         <div className="flex flex-col items-center">
           <Speech className="max-w-[92%]">{prompt}</Speech>
-          {self ? <BrandIcon name="seed" className="mt-4 h-14 bg-primary" /> : <LetterSheetIcon className="mt-3 size-24 text-text" />}
+          {self ? <BrandIcon name="seed" className="mt-4 h-14 bg-primary" /> : <Envelope open className="mt-12 w-28" />}
         </div>
 
         <HelpSheet open={worry} onClose={() => setWorry(false)} body="이 마음은 낯선 사람보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해." />
