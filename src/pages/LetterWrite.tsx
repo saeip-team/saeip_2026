@@ -9,6 +9,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
 import KakaoShareButton from '../components/KakaoShareButton'
+import Envelope from '../components/Envelope'
 import MailboxIcon from '../components/MailboxIcon'
 import { StampMark } from '../components/LetterPaper'
 import PageHeader from '../components/PageHeader'
@@ -75,11 +76,15 @@ export default function LetterWrite() {
     return (
       <div className="flex min-h-dvh flex-col">
         <PageHeader title="익명 편지" back />
-        <div className="flex flex-1 flex-col items-center gap-6 px-5 pb-4 pt-2">
-          <Speech className="max-w-[92%]">{gate.reason}</Speech>
-          <MailboxIcon className="mt-6 size-52 text-text" />
+        <div className="flex flex-1 flex-col items-center px-5 pb-4 pt-2">
+          <Speech className="mt-10 max-w-[92%]">{gate.reason}</Speech>
+          {/* 말풍선과 아래 버튼 사이 가운데. 우표가 없는 날도, 오늘 이미 보낸 날도 같은 우체통 (크기·자리 같게) */}
+          <div className="flex flex-1 items-center justify-center py-6">
+            <MailboxIcon className="size-52 text-text" />
+          </div>
         </div>
-        <div className="paper sticky bottom-0 flex flex-col gap-2 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
+        {/* 버튼이 하나여도 둘일 때와 높이를 같게 해서 우체통 자리가 두 경우 똑같게 */}
+        <div className="paper sticky bottom-0 flex min-h-[136px] flex-col justify-end gap-2 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
           {needMission && (
             <Button full onClick={() => navigate('/missions', { replace: true })}>
               미션 하러 갈래
@@ -99,7 +104,7 @@ export default function LetterWrite() {
       <div className="flex flex-1 flex-col gap-6 px-5 pb-4 pt-2">
         <div className="flex flex-col items-center">
           <Speech className="max-w-[92%]">{prompt}</Speech>
-          {self ? <BrandIcon name="seed" className="mt-4 h-14 bg-primary" /> : <MailboxIcon className="mt-3 size-28 text-text" />}
+          {self ? <BrandIcon name="seed" className="mt-4 h-14 bg-primary" /> : <Envelope open stamp={stamp} className="mt-12 w-36" />}
         </div>
 
         <HelpSheet open={worry} onClose={() => setWorry(false)} body="이 마음은 낯선 사람보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해." />
