@@ -141,7 +141,7 @@ function LetterMissionCard() {
   return (
     <Link to="/mail/write" className="flex items-center gap-4 border-b-2 border-dashed border-line py-3.5 active:opacity-70">
       <span className="flex w-12 shrink-0 justify-center">
-        <MailboxIcon letter className="size-9 text-text" />
+        <MailboxIcon className="size-9 text-text" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="t-item flex items-center gap-1.5">
