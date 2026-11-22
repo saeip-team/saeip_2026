@@ -11,13 +11,15 @@ const SCENE_FILL: Record<Emotion, string> = { 1: '#eef2f6', 2: '#f3f2ee', 3: '#f
 // 밤(20시~5시): 같은 날씨라도 하늘이 옅은 남색으로. 글씨가 잘 보이게 아주 진하게는 안 함
 const NIGHT_FILL: Record<Emotion, string> = { 1: '#dfe4ee', 2: '#e2e3ea', 3: '#dfe6ec', 4: '#e2e5f4', 5: '#e2e5f4' }
 
-export default function PictureBox({ mood = null, children, className = '' }: { mood?: Emotion | null; children: ReactNode; className?: string }) {
+/** help: 사용법 안내(PageHelp)가 이 칸을 가리킬 때 쓰는 이름 */
+export default function PictureBox({ mood = null, children, className = '', help }: { mood?: Emotion | null; children: ReactNode; className?: string; help?: string }) {
   const night = timeOfDay() === 'night'
   // 비, 흐림이 아니면 밤엔 구석에 달 + 별
   const clearNight = night && (mood === null || mood >= 3)
   const fill = night ? (mood ? NIGHT_FILL[mood] : '#e6e8f4') : mood ? SCENE_FILL[mood] : '#fffefa'
   return (
     <section
+      data-help={help}
       className={`sketch relative flex flex-col items-center px-3.5 pb-5 pt-11 transition-colors duration-700 [--sketch-w:2.5px] ${className}`}
       style={{ '--sketch-fill': fill } as React.CSSProperties}
     >

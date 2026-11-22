@@ -23,7 +23,7 @@ export default function Missions() {
       <div className="flex flex-col gap-6 px-5 pb-8 pt-2">
         {/* 그림 칸: 새 잎이 권하는 오늘 미션 (오늘 화면과 같은 그림일기 한 칸) */}
         {top && (
-          <Link to={`/missions/${top.mission.id}`} state={{ entry: 'recommend' }} className="block" aria-label={`${top.mission.title} 해보기`}>
+          <Link to={`/missions/${top.mission.id}`} state={{ entry: 'recommend' }} data-help="recommend" className="block" aria-label={`${top.mission.title} 해보기`}>
             <PictureBox mood={mood}>
               <Speech className="max-w-full" typing>
                 {top.kind === 'untried'
@@ -49,7 +49,7 @@ export default function Missions() {
           const ms = [...(top ? [top.mission] : []), ...rest].filter((m) => m.category === cat).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }))
           if (!ms.length && cat !== '대화') return null
           return (
-            <section key={cat} className="mt-2">
+            <section key={cat} className="mt-2" data-help={cat === '식물' ? 'categories' : cat === '대화' ? 'letter-mission' : undefined}>
               <h2 className="flex items-center gap-2 border-b-2 border-text pb-1.5">
                 <BrandIcon name={CATEGORY_META[cat].icon} className="h-6 w-7 max-w-none bg-primary" />
                 <span className="t-q">{cat}</span>
@@ -84,7 +84,7 @@ function PreferenceSection() {
   const fmt = (v: number | null) => (v === null ? '-' : Number.isInteger(v) ? String(v) : v.toFixed(1))
 
   return (
-    <section className="mt-4">
+    <section className="mt-4" data-help="prefs">
       <h2 className="t-q">나의 선호도</h2>
       <p className="t-desc">5점 만점</p>
       <ul className="mt-2 flex flex-col">

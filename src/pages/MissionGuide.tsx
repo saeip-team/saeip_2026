@@ -101,6 +101,12 @@ export default function MissionGuide() {
 
   const markDone = useCallback(() => setStepDone(true), [setStepDone])
 
+  // 느낀 점에 위기 단어가 있으면 109 안내, 힘들다는 말이면 가벼운 상담 안내를 먼저 (닫으면 다음 장면으로)
+  const [help, setHelp] = useState(false)
+  const [gentle, setGentle] = useState(false)
+  // 미션 끝 "마음은 괜찮아?" 2점 이하 → 저장 후 가벼운 상담 안내. 닫으면 이어서 할 일
+  const [lowOkay, setLowOkay] = useState<(() => void) | null>(null)
+
   if (!mission) return <Navigate to="/missions" replace />
 
   const go = (n: number) => {
@@ -110,11 +116,6 @@ export default function MissionGuide() {
     setChecked([])
     window.scrollTo(0, 0)
   }
-  // 느낀 점에 위기 단어가 있으면 109 안내, 힘들다는 말이면 가벼운 상담 안내를 먼저 (닫으면 다음 장면으로)
-  const [help, setHelp] = useState(false)
-  const [gentle, setGentle] = useState(false)
-  // 미션 끝 "마음은 괜찮아?" 2점 이하 → 저장 후 가벼운 상담 안내. 닫으면 이어서 할 일
-  const [lowOkay, setLowOkay] = useState<(() => void) | null>(null)
   const next = () => {
     if (cur.kind === 'before' && before) addCheckIn(before, [], '')
     if (cur.kind === 'reflect' && hasCrisisWords(reflection)) {

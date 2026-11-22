@@ -119,6 +119,7 @@ export default function Home() {
           </div>
           <Link
             to="/checkin"
+            data-help="weather"
             className="sketch sketch-alt flex w-24 flex-col items-center justify-center gap-0.5 py-2 [--sketch-fill:#fffefa]"
             aria-label={shownMood ? `오늘 날씨 ${emotionMeta(shownMood).weather}, 다시 적기` : '오늘 마음 날씨 적기'}
           >
@@ -135,7 +136,7 @@ export default function Home() {
 
         {/* 그림 칸: 굵은 손그림 네모. 새 잎과 말풍선이 그림 */}
         {/* 그림 구석에 오늘 날씨를 작게 (아이들 그림일기 구석의 해처럼) */}
-        <PictureBox className="mt-4" mood={shownMood}>
+        <PictureBox className="mt-4" mood={shownMood} help="plant">
           {pat ? (
             <Speech key={pat.text} className="max-w-full" typing>
               {pat.text}
@@ -201,7 +202,7 @@ export default function Home() {
       </div>
       <div className="flex flex-col px-5">
         {/* 오늘의 미션 */}
-        <section className="mt-10">
+        <section className="mt-10" data-help="today-mission">
           {inProgressMission ? (
             <>
               <p className="t-section">이어서 하기</p>
@@ -233,7 +234,7 @@ export default function Home() {
         </section>
 
         {/* 이번 주: 날씨 적은 날엔 날씨, 미션 한 날엔 연초록 형광펜, 오늘은 진하게 (기록 달력과 같은 표기) */}
-        <section className="mt-8">
+        <section className="mt-8" data-help="week">
           <p className="t-section">이번 주</p>
           <ol className="mt-2 grid grid-cols-7">
             {week.map((d, i) => {

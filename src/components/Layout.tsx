@@ -29,7 +29,7 @@ export default function Layout({ showTabs = true }: { showTabs?: boolean }) {
       </main>
       {showTabs && <BottomTabBar />}
       {/* 사용법 ? 버튼과 설명: 탭 화면에서만 */}
-      {showTabs && <HelpTour />}
+      {showTabs && <HelpTour key={pathname} />}
     </div>
   )
 }

@@ -81,7 +81,7 @@ export default function Mailbox() {
       <div className="flex flex-col gap-8 px-5 pb-10 pt-2">
         {/* 그림 칸: 우체통 */}
         <section className="flex flex-col items-center">
-          <PictureBox className="w-full" mood={currentMood()}>
+          <PictureBox className="w-full" mood={currentMood()} help="mailbox">
           {unread ? (
             <button onClick={() => openLetter(unread.id)} className="max-w-full">
               <Speech className="[&_.sketch]:[--sketch-line:var(--app-primary)]">{say}</Speech>
@@ -102,7 +102,7 @@ export default function Mailbox() {
             </span>
           )}
           </PictureBox>
-          <div className="mt-5 flex items-center gap-6 text-[16px]">
+          <div className="mt-5 flex items-center gap-6 text-[16px]" data-help="letter-write">
             <Link to="/mail/write" onClick={guardWrite} className="sketch px-5 py-2.5 font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]">
               익명 편지 작성
             </Link>
@@ -115,7 +115,7 @@ export default function Mailbox() {
         </section>
 
         {/* 받은 편지 목록. 제목 자리엔 바람 그림 + '바람이 데려온 편지' */}
-        <section className="sketch px-4 pb-2 pt-3 [--sketch-fill:#fffefa]">
+        <section data-help="inbox" className="sketch px-4 pb-2 pt-3 [--sketch-fill:#fffefa]">
           <p className="flex items-center gap-2 border-b-2 border-dashed border-line pb-2">
             <BrandIcon name="wind" className="h-6 w-9 max-w-none bg-primary" />
             <span className="t-meta">바람이 데려온 편지</span>

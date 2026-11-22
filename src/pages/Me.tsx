@@ -94,7 +94,7 @@ export default function Me() {
       <div className="flex flex-col gap-8 px-5 pb-8">
         {/* 그림 칸: 나와 내 새 잎 (그림일기 첫 장의 자기소개처럼) */}
         <div>
-          <PictureBox className="pt-6" mood={currentMood()}>
+          <PictureBox className="pt-6" mood={currentMood()} help="me-plant">
             {pat && (
               <Speech key={pat.text} className="mb-4 max-w-full" typing>
                 {pat.text}
@@ -174,22 +174,25 @@ export default function Me() {
           </div>
         </section>
 
-        <CheckBox checked={user.largeText} onChange={(v) => update({ ...user, largeText: v })}>
-          <span className="t-item block">글씨 크게</span>
-        </CheckBox>
+        {/* 화면 설정: 글씨, 소리, 사용법 ? 버튼 */}
+        <div data-help="settings" className="flex flex-col gap-4">
+          <CheckBox checked={user.largeText} onChange={(v) => update({ ...user, largeText: v })}>
+            <span className="t-item block">글씨 크게</span>
+          </CheckBox>
 
-        {/* 소리 자체는 다른 곳에서 user.sound 를 읽어 처리 */}
-        <CheckBox checked={user.sound ?? true} onChange={(v) => update({ ...user, sound: v })} className="-mt-4">
-          <span className="t-item block">소리</span>
-        </CheckBox>
+          {/* 소리 자체는 다른 곳에서 user.sound 를 읽어 처리 */}
+          <CheckBox checked={user.sound ?? true} onChange={(v) => update({ ...user, sound: v })}>
+            <span className="t-item block">소리</span>
+          </CheckBox>
 
-        {/* 오른쪽 위 초록 ? 버튼 (탭을 하나씩 넘기며 사용법 설명) */}
-        <CheckBox checked={user.showHelp ?? true} onChange={(v) => update({ ...user, showHelp: v })} className="-mt-4">
-          <span className="t-item block">사용법 ? 버튼</span>
-        </CheckBox>
+          {/* 오른쪽 위 초록 ? 버튼 (탭을 하나씩 넘기며 사용법 설명) */}
+          <CheckBox checked={user.showHelp ?? true} onChange={(v) => update({ ...user, showHelp: v })}>
+            <span className="t-item block">사용법 ? 버튼</span>
+          </CheckBox>
+        </div>
 
         {/* 그린테라피와 나누는 것: 항목별로 언제든 켜고 끔 */}
-        <section>
+        <section data-help="consent">
           <h2 className="t-section">그린테라피랑 나누는 것</h2>
           <ul className="mt-2 flex flex-col">
             {CONSENT_ITEMS.map(({ key, label }) => (
