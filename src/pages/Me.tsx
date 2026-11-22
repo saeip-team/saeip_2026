@@ -183,6 +183,11 @@ export default function Me() {
           <span className="t-item block">소리</span>
         </CheckBox>
 
+        {/* 오른쪽 위 초록 ? 버튼 (탭을 하나씩 넘기며 사용법 설명) */}
+        <CheckBox checked={user.showHelp ?? true} onChange={(v) => update({ ...user, showHelp: v })} className="-mt-4">
+          <span className="t-item block">사용법 ? 버튼</span>
+        </CheckBox>
+
         {/* 그린테라피와 나누는 것: 항목별로 언제든 켜고 끔 */}
         <section>
           <h2 className="t-section">그린테라피랑 나누는 것</h2>
