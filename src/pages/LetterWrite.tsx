@@ -77,7 +77,7 @@ export default function LetterWrite() {
         <PageHeader title="익명 편지" back />
         <div className="flex flex-1 flex-col items-center gap-6 px-5 pb-4 pt-2">
           <Speech className="max-w-[92%]">{gate.reason}</Speech>
-          <MailboxIcon className="size-28 text-text" />
+          <MailboxIcon className="mt-6 size-52 text-text" />
         </div>
         <div className="paper sticky bottom-0 flex flex-col gap-2 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
           {needMission && (
@@ -99,7 +99,7 @@ export default function LetterWrite() {
       <div className="flex flex-1 flex-col gap-6 px-5 pb-4 pt-2">
         <div className="flex flex-col items-center">
           <Speech className="max-w-[92%]">{prompt}</Speech>
-          <BrandIcon name={self ? 'seed' : 'wind'} className={`mt-4 bg-primary ${self ? 'h-14' : 'w-28'}`} />
+          {self ? <BrandIcon name="seed" className="mt-4 h-14 bg-primary" /> : <MailboxIcon className="mt-3 size-28 text-text" />}
         </div>
 
         <HelpSheet open={worry} onClose={() => setWorry(false)} body="이 마음은 낯선 사람보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해." />
@@ -143,8 +143,15 @@ export default function LetterWrite() {
       </div>
 
       <div className="paper sticky bottom-0 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
-        <p className="t-desc mb-2 text-center">{self ? '30일 뒤에 나한테만 도착해' : '누군가에게 익명으로'}</p>
-        {!self && <p className="t-help mb-2 text-center">편지는 검수를 거쳐 전달돼. 부적절한 내용이면 전달되지 않고 신고될 수 있어.</p>}
+        {self ? (
+          <p className="t-desc mb-2 text-center">30일 뒤에 나한테만 도착해</p>
+        ) : (
+          <p className="t-desc mb-2 text-center">
+            누군가에게 익명으로 편지는 검수를 거쳐 전달돼.
+            <br />
+            부적절한 내용이면 전달되지 않고 신고될 수 있어.
+          </p>
+        )}
         <Button full disabled={!text.trim() || sending} onClick={() => void send()}>
           {self ? '봉투 닫기' : '보내기'}
         </Button>
