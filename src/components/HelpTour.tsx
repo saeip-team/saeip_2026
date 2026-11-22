@@ -1,96 +1,189 @@
-// 사용법 안내: 오른쪽 위 초록 동그라미 ? 버튼 → 탭을 하나씩 넘기며 설명 (홈 → 미션 → 내 기록 → 커뮤니티 → 우체통 → 프로필)
-// - 신규 이용자: ? 버튼만 빼고 화면을 옅게 어둡게 + "사용 설명을 보려면 이 버튼을 누르세요" (한 번 열거나 닫으면 다시 안 뜸, 기기에 저장)
-// - 설명하는 동안에도 뒤 화면은 옅게 어둡게 (보이긴 함), 설명 칸과 ? 버튼만 밝게
+// 사용법 안내: 오른쪽 위 초록 동그라미 ? 버튼 → 지금 보고 있는 페이지를 몇 칸으로 나눠 하나씩 설명
+// - 설명할 곳(data-help="...")으로 화면을 스크롤하고 그 부분만 밝게, 나머지는 옅게 어둡게 (보이긴 함)
+// - 페이지마다 처음 들어오면: ? 버튼만 빼고 옅게 어둡게 + "해당 페이지에 대한 설명을 보려면 이 버튼을 누르세요"
+//   (한 번 열거나 닫으면 그 페이지에선 다시 안 뜸, 기기에 저장)
 // - 프로필에서 "사용법 ? 버튼" 을 끄면 안 보임 (User.showHelp)
-// - 설명 칸은 아래 탭 바로 위에 떠서 화면을 가리지 않게
+// 화면 확대(글씨 크게, zoom) 영향을 안 받게 body 에 바로 그림 (portal). 페이지가 바뀌면 Layout 이 key 로 새로 만듦
 import { useEffect, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
+import { createPortal } from 'react-dom'
+import { useLocation } from 'react-router-dom'
 import { getUser } from '../data/store'
 
-const STEPS: { path: string; title: string; text: string }[] = [
-  { path: '/', title: '홈', text: '여기에서 현재 너의 식물이 얼마나 자랐는지 알 수 있어.\n단계별로 씨앗 → 새싹 → 꽃 → 나무 → 열매 순서로 자라.' },
-  { path: '/missions', title: '미션', text: '오늘 해볼 미션을 고르는 곳이야.\n위에는 오늘의 추천 미션, 아래에는 활동 종류별 미션이 있어. 미션을 끝내면 새 잎이 자라고 우표가 생겨.' },
-  { path: '/journal', title: '내 기록', text: '적어둔 날씨와 한 미션이 달력에 모여.\n날짜를 누르면 그날 일기 장을 볼 수 있어.' },
-  { path: '/community', title: '커뮤니티', text: '다른 사람들이 남긴 하루를 볼 수 있어.\n게시물 작성으로 글, 그림, 사진을 올리고 공감도 눌러봐.' },
-  { path: '/mail', title: '우체통', text: '오늘 네가 듣고 싶었던 말을 누군가에게 익명 편지로 건네는 곳이야.\n다른 미션을 한 날 우표가 생기고, 바람이 데려온 편지는 우체통에 쌓여.' },
-  { path: '/me', title: '프로필', text: '내 새 잎과 식물, 글씨 크기, 소리, 그린테라피랑 나누는 기록을 바꿀 수 있어.\n오른쪽 위 ? 버튼도 여기서 끌 수 있어.' },
-]
+type Step = { target: string; text: string }
 
-const SEEN_KEY = 'saeip.helpSeen'
-const seen = () => {
+const PAGES: Record<string, { title: string; steps: Step[] }> = {
+  '/': {
+    title: '홈',
+    steps: [
+      { target: 'plant', text: '여기에서 현재 너의 식물이 얼마나 자랐는지 알 수 있어.\n단계별로 씨앗 → 새싹 → 꽃 → 나무 → 열매 순서로 자라.' },
+      { target: 'weather', text: '오늘 마음 날씨를 적는 칸이야.\n눌러서 하나 골라줘.' },
+      { target: 'today-mission', text: '오늘의 추천 미션이야.\n눌러서 바로 해볼 수 있어.' },
+      { target: 'week', text: '이번 주에 날씨를 적고 미션을 한 날이 여기 모여.' },
+    ],
+  },
+  '/missions': {
+    title: '미션',
+    steps: [
+      { target: 'recommend', text: '새 잎이 오늘 해볼 미션을 하나 골라줬어.\n누르면 바로 시작할 수 있어.' },
+      { target: 'categories', text: '활동 종류별로 미션이 모여 있어.\n물방울은 식물, 구름은 산책, 해는 감각, 바람은 대화야.' },
+      { target: 'letter-mission', text: '익명 편지는 특별 미션이야.\n다른 미션을 한 날 우표가 생겨서 보낼 수 있어.' },
+      { target: 'prefs', text: '미션 끝에 준 점수를 모아서 보여줘.\n안 해본 미션도 여기서 찾을 수 있어.' },
+    ],
+  },
+  '/journal': {
+    title: '내 기록',
+    steps: [{ target: 'calendar', text: '적어둔 날씨와 한 미션이 달력에 모여.\n날짜를 누르면 아래에서 그날 일기 장을 볼 수 있어.' }],
+  },
+  '/community': {
+    title: '커뮤니티',
+    steps: [
+      { target: 'toggle', text: '위에서 커뮤니티와 익명 편지를 오갈 수 있어.' },
+      { target: 'write', text: '게시물 작성으로 오늘 하루를 글, 그림, 사진으로 남겨봐.\n닉네임만 보여.' },
+      { target: 'feed', text: '다른 사람들이 남긴 하루야.\n공감을 눌러 마음을 전해봐.' },
+    ],
+  },
+  '/mail': {
+    title: '우체통',
+    steps: [
+      { target: 'mailbox', text: '오늘 네가 듣고 싶었던 말을 누군가에게 익명 편지로 건네는 곳이야.\n새 편지가 오면 우체통을 눌러 열어봐.' },
+      { target: 'letter-write', text: '다른 미션을 한 날 우표가 한 장 생겨서 익명 편지를 쓸 수 있어.\n30일 뒤의 나에게도 써볼 수 있어.' },
+      { target: 'inbox', text: '바람이 데려온 편지가 여기 쌓여.\n읽고 짧게 답장해봐.' },
+    ],
+  },
+  '/me': {
+    title: '프로필',
+    steps: [
+      { target: 'me-plant', text: '내 새 잎과 함께한 날(D+)을 볼 수 있어.' },
+      { target: 'settings', text: '글씨 크기와 소리를 바꿀 수 있어.\n오른쪽 위 ? 버튼도 여기서 끌 수 있어.' },
+      { target: 'consent', text: '그린테라피랑 나눌 기록을 항목별로 고를 수 있어.' },
+    ],
+  },
+}
+
+const seenKey = (page: string) => `saeip.helpSeen:${page}`
+const wasSeen = (page: string) => {
   try {
-    return localStorage.getItem(SEEN_KEY) === '1'
+    return localStorage.getItem(seenKey(page)) === '1'
   } catch {
     return true
   }
 }
 
+const find = (target: string) => document.querySelector<HTMLElement>(`[data-help="${target}"]`)
+// ? 버튼 아래부터 보이게 (위쪽 여백)
+const TOP_GAP = 76
+
 export default function HelpTour() {
-  const navigate = useNavigate()
   const { pathname } = useLocation()
+  const page = PAGES[pathname] ? pathname : null
   const [show, setShow] = useState(() => getUser()?.showHelp ?? true)
   const [step, setStep] = useState<number | null>(null)
-  const [fresh, setFresh] = useState(() => !seen())
+  const [fresh, setFresh] = useState(() => (page ? !wasSeen(page) : false))
+  const [rect, setRect] = useState<DOMRect | null>(null)
+
   useEffect(() => {
     const on = () => setShow(getUser()?.showHelp ?? true)
     window.addEventListener('saeip:user', on)
     return () => window.removeEventListener('saeip:user', on)
   }, [])
 
-  const go = (i: number) => {
-    setStep(i)
-    if (pathname !== STEPS[i].path) navigate(STEPS[i].path)
-  }
+  const steps = page ? PAGES[page].steps : []
+  const cur = step !== null ? steps[step] : null
+
+  // 설명할 곳으로 스크롤하고, 스크롤하는 동안 밝은 칸이 따라가게 위치를 잼
+  const target = cur?.target
+  useEffect(() => {
+    if (!target) return
+    const el = find(target)
+    if (el) window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - TOP_GAP), behavior: 'smooth' })
+    let raf = 0
+    const measure = () => {
+      cancelAnimationFrame(raf)
+      raf = requestAnimationFrame(() => {
+        const e = find(target)
+        setRect(e ? e.getBoundingClientRect() : null)
+      })
+    }
+    measure()
+    window.addEventListener('scroll', measure, { passive: true })
+    window.addEventListener('resize', measure)
+    const t = setTimeout(measure, 450)
+    return () => {
+      cancelAnimationFrame(raf)
+      window.removeEventListener('scroll', measure)
+      window.removeEventListener('resize', measure)
+      clearTimeout(t)
+    }
+  }, [target])
+
   const markSeen = () => {
     setFresh(false)
+    if (!page) return
     try {
-      localStorage.setItem(SEEN_KEY, '1')
+      localStorage.setItem(seenKey(page), '1')
     } catch {
       // 무시
     }
   }
+  // 화면에 없는 칸(예: 편지가 없을 때)은 건너뜀
+  const next = (from: number) => {
+    for (let i = from; i < steps.length; i++) if (find(steps[i].target)) return setStep(i)
+    setStep(null)
+  }
   const start = () => {
     markSeen()
-    go(0)
+    next(0)
   }
   const end = () => setStep(null)
 
-  if (!show && step === null) return null
-  const cur = step !== null ? STEPS[step] : null
-  const last = step === STEPS.length - 1
+  if (!page || (!show && step === null)) return null
+  const hasNext = step !== null && steps.slice(step + 1).some((s) => find(s.target))
+  const pad = 6
 
-  // 처음 온 사람에게 안내하는 중이거나 설명하는 중이면 뒤를 옅게 어둡게
-  const dim = !!cur || (fresh && show)
-
-  return (
+  return createPortal(
     <>
-      {dim && (
-        <div
-          className="anim-fade-up fixed inset-0 z-30 bg-text/45"
-          // 처음 안내는 바깥을 누르면 닫힘 (다음부턴 안 뜸). 설명 중엔 바깥을 눌러도 그대로
-          onClick={cur ? undefined : markSeen}
-          aria-hidden
-        />
+      {/* 어둡게: 설명 중엔 설명할 곳만 뚫린 그림자, 처음 안내 땐 전체 */}
+      {cur ? (
+        <>
+          <div className="fixed inset-0 z-[60]" aria-hidden />
+          {rect && target ? (
+            <div
+              aria-hidden
+              className="pointer-events-none fixed z-[60] rounded-2xl ring-2 ring-primary transition-all duration-300"
+              style={{
+                left: rect.left - pad,
+                top: rect.top - pad,
+                width: rect.width + pad * 2,
+                height: rect.height + pad * 2,
+                boxShadow: '0 0 0 9999px rgba(51,51,51,.45)',
+              }}
+            />
+          ) : (
+            <div className="pointer-events-none fixed inset-0 z-[60] bg-text/45" aria-hidden />
+          )}
+        </>
+      ) : (
+        fresh && show && <div className="anim-fade-up fixed inset-0 z-[60] bg-text/45" onClick={markSeen} aria-hidden />
       )}
-      {/* ? 버튼: 화면 오른쪽 위 (가운데 430px 틀 기준). 어둡게 깔린 막보다 위 */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 mx-auto w-full max-w-[430px]">
+
+      {/* ? 버튼: 화면 오른쪽 위 (가운데 430px 틀 기준) */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-[70] mx-auto w-full max-w-[430px]">
         <button
           type="button"
           onClick={cur ? end : start}
-          aria-label={cur ? '사용법 설명 끝내기' : '사용법 보기'}
+          aria-label={cur ? '설명 끝내기' : '이 페이지 설명 보기'}
           className="pointer-events-auto absolute right-2 top-[max(env(safe-area-inset-top),4px)] flex size-11 items-center justify-center"
         >
           <span className="relative flex size-8 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold leading-none text-on-primary shadow-sm">
-            {fresh && <span className="absolute inset-0 animate-ping rounded-full bg-primary/60" aria-hidden />}
-            ?
+            {fresh && <span className="absolute inset-0 animate-ping rounded-full bg-primary/60" aria-hidden />}?
           </span>
         </button>
-        {/* 신규 이용자 첫 안내: ? 버튼 바로 아래 말풍선 */}
-        {fresh && !cur && (
-          <div className="anim-fade-up pointer-events-auto absolute right-3 top-[calc(max(env(safe-area-inset-top),4px)+48px)] w-[220px]">
+        {/* 이 페이지에 처음 왔을 때: ? 버튼 바로 아래 말풍선 */}
+        {fresh && show && !cur && (
+          <div className="anim-fade-up pointer-events-auto absolute right-3 top-[calc(max(env(safe-area-inset-top),4px)+48px)] w-[230px]">
             <span aria-hidden className="absolute -top-2 right-4 size-4 rotate-45 bg-bg" />
             <div className="relative rounded-2xl bg-bg px-4 py-3 shadow-lg">
-              <p className="text-[15px] font-bold leading-snug">사용 설명을 보려면 이 버튼을 누르세요</p>
+              <p className="text-[15px] font-bold leading-snug">해당 페이지에 대한 설명을 보려면 이 버튼을 누르세요.</p>
               <button type="button" onClick={markSeen} className="mt-1 min-h-8 text-[13px] text-muted">
                 나중에 볼게
               </button>
@@ -101,23 +194,23 @@ export default function HelpTour() {
 
       {/* 설명 칸: 아래 탭 바로 위 */}
       {cur && (
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-40 mx-auto w-full max-w-[430px] px-3">
-          <div role="dialog" aria-label={`${cur.title} 설명`} className="sketch anim-fade-up px-5 pb-3 pt-4 [--sketch-fill:var(--app-bg)]">
+        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[70] mx-auto w-full max-w-[430px] px-3">
+          <div role="dialog" aria-label={`${PAGES[page].title} 설명`} className="sketch anim-fade-up px-5 pb-3 pt-4 [--sketch-fill:var(--app-bg)]" key={step}>
             <p className="flex items-center justify-between">
-              <span className="t-q text-primary">{cur.title}</span>
+              <span className="t-q text-primary">{PAGES[page].title}</span>
               <span className="t-meta">
-                {step! + 1} / {STEPS.length}
+                {step! + 1} / {steps.length}
               </span>
             </p>
             <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed">{cur.text}</p>
             <button
               type="button"
-              onClick={() => (last ? end() : go(step! + 1))}
+              onClick={() => (hasNext ? next(step! + 1) : end())}
               className="sketch mt-3 flex min-h-11 w-full items-center justify-center text-[16px] font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]"
             >
-              {last ? '설명 끝내기' : '다음 설명 →'}
+              {hasNext ? '다음 설명 →' : '설명 끝내기'}
             </button>
-            {!last && (
+            {hasNext && (
               <button type="button" onClick={end} className="mx-auto mt-1 block min-h-9 px-3 text-[13px] text-muted">
                 설명 끝내기
               </button>
@@ -125,6 +218,7 @@ export default function HelpTour() {
           </div>
         </div>
       )}
-    </>
+    </>,
+    document.body,
   )
 }

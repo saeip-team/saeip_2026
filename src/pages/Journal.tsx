@@ -58,7 +58,7 @@ export default function Journal() {
     <div>
       <PageHeader title="내 기록" />
       <div className="flex flex-col gap-8 px-5 pb-8">
-        <section className="sketch px-3 pb-3 pt-3 [--sketch-fill:#fffefa] [--sketch-w:2.5px]">
+        <section data-help="calendar" className="sketch px-3 pb-3 pt-3 [--sketch-fill:#fffefa] [--sketch-w:2.5px]">
           <div className="flex items-baseline justify-between px-1">
             <h2 className="t-q">{now.getMonth() + 1}월</h2>
             {selected && (

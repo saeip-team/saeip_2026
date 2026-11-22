@@ -149,7 +149,7 @@ export default function Community() {
         <Speech className="self-center [&_.sketch]:[--sketch-line:var(--app-primary)]">오늘 네 하루 한 조각, 여기 두고 가.</Speech>
 
         {/* 글쓰기 */}
-        <section className="mt-3">
+        <section className="mt-3" data-help="write">
           {!writing ? (
             <Button full onClick={() => setWriting(true)}>
               게시물 작성
@@ -209,7 +209,7 @@ export default function Community() {
         )}
 
         {/* 목록 */}
-        <section className="flex flex-col gap-4" aria-busy={!posts && !failed}>
+        <section className="flex flex-col gap-4" data-help="feed" aria-busy={!posts && !failed}>
           {failed && !posts && <p className="t-desc py-6 text-center">지금은 못 불러왔어. 잠시 뒤 다시 열어줘</p>}
           {!posts &&
             !failed &&
