@@ -189,11 +189,13 @@ export default function Home() {
             <path d="M4 12c26-4 48 3 76-1s48-3 78 0 48 3 78-2" />
             <path d="M34 11l-3-7M37 11l2-6M188 10l-2-6M191 10l3-5M196 10l1-3" stroke="var(--app-primary)" strokeWidth="2" />
           </svg>
+          {/* 다음 단계까지 남은 날: 새 잎 그림 칸 안, 땅 바로 아래 (누르는 곳 아님) */}
+          <p className="font-hand mt-2 text-center text-[17px] text-muted">{untilNext(left, nextStage)}</p>
         </PictureBox>
 
-        {/* 그림 아래 한 줄: 다음 단계까지 남은 날 (그림일기 아래 글 칸처럼 밑줄 한 줄 위에) */}
-        <Link to="/me" className="block">
-          <Caption>{untilNext(left, nextStage)}</Caption>
+        {/* 그림 아래 한 줄: 누르면 미션 탭으로 */}
+        <Link to="/missions" className="block">
+          <Caption action>오늘의 미션 완료하기 →</Caption>
         </Link>
       </div>
       <div className="flex flex-col px-5">
