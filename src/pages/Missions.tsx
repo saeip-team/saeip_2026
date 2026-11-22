@@ -44,9 +44,10 @@ export default function Missions() {
         )}
 
         {/* 나머지 미션: 아이콘(물방울·구름·해·바람) = 활동 종류별로 묶음. 미션이 없는 종류는 안 보임
-            대화 칸 끝엔 특별 미션 "익명 편지"(우체통)가 늘 있음 */}
+            대화 칸 끝엔 특별 미션 "익명 편지"(우체통)가 늘 있음. 추천 미션도 자기 칸에 같이 나옴 */}
         {ACTIVITIES.map((cat) => {
-          const ms = rest.filter((m) => m.category === cat)
+          // 오늘 추천으로 뽑힌 미션도 자기 칸에 그대로 둠 (빠지면 '없어진 줄' 알아서)
+          const ms = [...(top ? [top.mission] : []), ...rest].filter((m) => m.category === cat).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }))
           if (!ms.length && cat !== '대화') return null
           return (
             <section key={cat} className="mt-2">
@@ -61,7 +62,7 @@ export default function Missions() {
                   mission={m}
                   entry="list"
                   dim={(m.needsPlant && !hasPlant) || isOffTime(m)}
-                  note={m.needsPlant && !hasPlant ? '식물과 함께' : isOffTime(m) ? '낮에 하기 좋아' : undefined}
+                  note={m === top?.mission ? '오늘의 추천' : m.needsPlant && !hasPlant ? '식물과 함께' : isOffTime(m) ? '낮에 하기 좋아' : undefined}
                 />
               ))}
               {cat === '대화' && <LetterMissionCard />}
