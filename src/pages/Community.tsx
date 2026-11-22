@@ -209,7 +209,7 @@ export default function Community() {
         )}
 
         {/* 목록 */}
-        <section className="flex flex-col gap-4" data-help="feed" aria-busy={!posts && !failed}>
+        <section className="flex flex-col gap-4" aria-busy={!posts && !failed}>
           {failed && !posts && <p className="t-desc py-6 text-center">지금은 못 불러왔어. 잠시 뒤 다시 열어줘</p>}
           {!posts &&
             !failed &&
@@ -221,8 +221,8 @@ export default function Community() {
               </div>
             ))}
           {posts?.length === 0 && <p className="t-desc py-6 text-center">아직 아무도 안 남겼어. 네가 첫 조각 남겨볼래?</p>}
-          {posts?.map((p) => (
-            <article key={p.id} className="sketch flex flex-col gap-2 p-4 [--sketch-fill:#fff]">
+          {posts?.map((p, i) => (
+            <article key={p.id} data-help={i === 0 ? 'feed' : undefined} className="sketch flex flex-col gap-2 p-4 [--sketch-fill:#fff]">
               <header className="flex items-center gap-2">
                 <span className="t-item">{p.author}</span>
                 {p.isParticipant && (

@@ -4,7 +4,7 @@
 //   (한 번 열거나 닫으면 그 페이지에선 다시 안 뜸, 기기에 저장)
 // - 프로필에서 "사용법 ? 버튼" 을 끄면 안 보임 (User.showHelp)
 // 화면 확대(글씨 크게, zoom) 영향을 안 받게 body 에 바로 그림 (portal). 페이지가 바뀌면 Layout 이 key 로 새로 만듦
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLocation } from 'react-router-dom'
 import { getUser } from '../data/store'
@@ -71,7 +71,9 @@ const wasSeen = (page: string) => {
 
 const find = (target: string) => document.querySelector<HTMLElement>(`[data-help="${target}"]`)
 // ? 버튼 아래부터 보이게 (위쪽 여백)
-const TOP_GAP = 76
+const TOP_GAP = 60
+// 아래 탭 윗선 (아이폰 홈 막대 자리까지 포함해서 실제 위치로)
+const tabTop = () => document.querySelector('nav.fixed')?.getBoundingClientRect().top ?? window.innerHeight - 72
 
 export default function HelpTour() {
   const { pathname } = useLocation()
@@ -80,6 +82,15 @@ export default function HelpTour() {
   const [step, setStep] = useState<number | null>(null)
   const [fresh, setFresh] = useState(() => (page ? !wasSeen(page) : false))
   const [rect, setRect] = useState<DOMRect | null>(null)
+  // 설명 칸을 위에 둘지 아래에 둘지: 설명하는 곳을 덜 가리는 쪽
+  const [place, setPlace] = useState<'top' | 'bottom'>('bottom')
+  const cardRef = useRef<HTMLDivElement>(null)
+  const [splash, setSplash] = useState(() => document.body.dataset.splash === '1')
+  useEffect(() => {
+    const on = () => setSplash(document.body.dataset.splash === '1')
+    window.addEventListener('saeip:splash', on)
+    return () => window.removeEventListener('saeip:splash', on)
+  }, [])
 
   useEffect(() => {
     const on = () => setShow(getUser()?.showHelp ?? true)
@@ -97,17 +108,42 @@ export default function HelpTour() {
     const el = find(target)
     if (el) window.scrollTo({ top: Math.max(0, window.scrollY + el.getBoundingClientRect().top - TOP_GAP), behavior: 'smooth' })
     let raf = 0
+    // 위·아래 중 덜 가리는 쪽 고르기
+    const decide = (r: DOMRect) => {
+      const ch = cardRef.current?.offsetHeight ?? 150
+      const bottomCardTop = tabTop() - ch - 12
+      const topCardBottom = TOP_GAP + ch + 8
+      const overBottom = Math.max(0, r.bottom + 6 - bottomCardTop)
+      const overTop = Math.max(0, topCardBottom - (r.top - 6))
+      return { side: overBottom <= overTop ? ('bottom' as const) : ('top' as const), overTop, topCardBottom }
+    }
     const measure = () => {
       cancelAnimationFrame(raf)
       raf = requestAnimationFrame(() => {
         const e = find(target)
-        setRect(e ? e.getBoundingClientRect() : null)
+        const r = e ? e.getBoundingClientRect() : null
+        if (!r) return setRect(null)
+        const d = decide(r)
+        setPlace(d.side)
+        // 화면보다 긴 칸(나의 선호도 등)은 설명 칸에 안 가려진 부분만 밝게
+        const ch = cardRef.current?.offsetHeight ?? 150
+        const top = d.side === 'top' ? Math.max(r.top, d.topCardBottom + 8) : r.top
+        const bottom = d.side === 'bottom' ? Math.min(r.bottom, tabTop() - ch - 20) : Math.min(r.bottom, tabTop() - 8)
+        setRect(new DOMRect(r.left, top, r.width, Math.max(24, bottom - top)))
       })
     }
     measure()
     window.addEventListener('scroll', measure, { passive: true })
     window.addEventListener('resize', measure)
-    const t = setTimeout(measure, 450)
+    // 스크롤이 끝난 뒤: 맨 아래라 더 못 내려가서 설명 칸이 위로 갔는데 여전히 겹치면, 그만큼 살짝 올려서 칸 아래로 보이게
+    const t = setTimeout(() => {
+      const e = find(target)
+      if (e) {
+        const d = decide(e.getBoundingClientRect())
+        if (d.side === 'top' && d.overTop > 0) window.scrollBy({ top: -d.overTop, behavior: 'smooth' })
+      }
+      measure()
+    }, 500)
     return () => {
       cancelAnimationFrame(raf)
       window.removeEventListener('scroll', measure)
@@ -136,7 +172,7 @@ export default function HelpTour() {
   }
   const end = () => setStep(null)
 
-  if (!page || (!show && step === null)) return null
+  if (!page || splash || (!show && step === null)) return null
   const hasNext = step !== null && steps.slice(step + 1).some((s) => find(s.target))
   const pad = 6
 
@@ -192,29 +228,37 @@ export default function HelpTour() {
         )}
       </div>
 
-      {/* 설명 칸: 아래 탭 바로 위 */}
+      {/* 설명 칸: 설명하는 곳을 덜 가리는 쪽(아래 탭 바로 위, 또는 ? 버튼 아래)에 */}
       {cur && (
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-[70] mx-auto w-full max-w-[430px] px-3">
-          <div role="dialog" aria-label={`${PAGES[page].title} 설명`} className="sketch anim-fade-up px-5 pb-3 pt-4 [--sketch-fill:var(--app-bg)]" key={step}>
+        <div
+          className={`fixed inset-x-0 z-[70] mx-auto w-full max-w-[430px] px-3 ${
+            place === 'bottom' ? 'bottom-[calc(env(safe-area-inset-bottom)+72px)]' : 'top-[calc(max(env(safe-area-inset-top),4px)+52px)]'
+          }`}
+        >
+          <div ref={cardRef} role="dialog" aria-label={`${PAGES[page].title} 설명`} className="sketch anim-fade-up px-4 pb-3 pt-3 [--sketch-fill:var(--app-bg)]" key={step}>
             <p className="flex items-center justify-between">
-              <span className="t-q text-primary">{PAGES[page].title}</span>
+              <span className="text-[15px] font-bold text-primary">{PAGES[page].title}</span>
               <span className="t-meta">
                 {step! + 1} / {steps.length}
               </span>
             </p>
-            <p className="mt-1.5 whitespace-pre-line text-[15px] leading-relaxed">{cur.text}</p>
-            <button
-              type="button"
-              onClick={() => (hasNext ? next(step! + 1) : end())}
-              className="sketch mt-3 flex min-h-11 w-full items-center justify-center text-[16px] font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]"
-            >
-              {hasNext ? '다음 설명 →' : '설명 끝내기'}
-            </button>
-            {hasNext && (
-              <button type="button" onClick={end} className="mx-auto mt-1 block min-h-9 px-3 text-[13px] text-muted">
-                설명 끝내기
+            <p className="mt-1 whitespace-pre-line text-[14px] leading-relaxed">{cur.text}</p>
+            <div className="mt-2.5 flex items-center justify-between gap-3">
+              {hasNext ? (
+                <button type="button" onClick={end} className="min-h-10 px-1 text-[13px] text-muted">
+                  설명 끝내기
+                </button>
+              ) : (
+                <span />
+              )}
+              <button
+                type="button"
+                onClick={() => (hasNext ? next(step! + 1) : end())}
+                className="sketch flex min-h-10 items-center justify-center px-5 text-[15px] font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]"
+              >
+                {hasNext ? '다음 설명 →' : '설명 끝내기'}
               </button>
-            )}
+            </div>
           </div>
         </div>
       )}
