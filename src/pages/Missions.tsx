@@ -4,7 +4,6 @@
 // TODO(개발): 주차 전환
 import { Link } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
-import MailboxIcon from '../components/MailboxIcon'
 import MissionCard from '../components/MissionCard'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
@@ -141,7 +140,7 @@ function LetterMissionCard() {
   return (
     <Link to="/mail/write" className="flex items-center gap-4 border-b-2 border-dashed border-line py-3.5 active:opacity-70">
       <span className="flex w-12 shrink-0 justify-center">
-        <MailboxIcon className="size-9 text-text" />
+        <BrandIcon name="wind" className="h-9 max-w-full bg-text" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="t-item flex items-center gap-1.5">

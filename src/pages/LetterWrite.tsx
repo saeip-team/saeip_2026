@@ -9,6 +9,7 @@ import { useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
 import KakaoShareButton from '../components/KakaoShareButton'
+import MailboxIcon from '../components/MailboxIcon'
 import { StampMark } from '../components/LetterPaper'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
@@ -76,7 +77,7 @@ export default function LetterWrite() {
         <PageHeader title="익명 편지" back />
         <div className="flex flex-1 flex-col items-center gap-6 px-5 pb-4 pt-2">
           <Speech className="max-w-[92%]">{gate.reason}</Speech>
-          <BrandIcon name="wind" className="w-28 bg-primary" />
+          <MailboxIcon className="size-28 text-text" />
         </div>
         <div className="paper sticky bottom-0 flex flex-col gap-2 px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
           {needMission && (
