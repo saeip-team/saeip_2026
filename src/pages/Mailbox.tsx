@@ -15,6 +15,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
+import MailboxIcon from '../components/MailboxIcon'
 import Envelope, { ENVELOPE_OPEN_MS } from '../components/Envelope'
 import { StampMark } from '../components/LetterPaper'
 import PageHeader from '../components/PageHeader'
@@ -22,7 +23,7 @@ import ReplyArrow from '../components/ReplyArrow'
 import Speech from '../components/Speech'
 import PictureBox from '../components/diary/PictureBox'
 import { cachedInbox, cachedSent, fetchInbox, letterStatus, listSent } from '../data/letters'
-import { canSendLetterToday, currentMood, listSelfLetters, sentLetterToday, todayKey } from '../data/store'
+import { canSendLetterToday, currentMood, didMissionToday, listSelfLetters, sentLetterToday, todayKey } from '../data/store'
 import { replyIcon } from '../data/replies'
 
 const md = (iso: string) => {
@@ -76,7 +77,7 @@ export default function Mailbox() {
 
   return (
     <div>
-      <PageHeader title="우체통" />
+      <PageHeader title="익명 편지" />
       <div className="flex flex-col gap-8 px-5 pb-10 pt-2">
         {/* 그림 칸: 우체부 바람. 새 편지가 오면 봉투를 들고 옴 */}
         <section className="flex flex-col items-center">
@@ -106,17 +107,23 @@ export default function Mailbox() {
           </PictureBox>
           <div className="mt-5 flex items-center gap-6 text-[16px]">
             <Link to="/mail/write" onClick={guardWrite} className="sketch px-5 py-2.5 font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]">
-              편지 쓰기
+              익명 편지 작성
             </Link>
             <Link to="/mail/write?self=1" className="text-muted underline underline-offset-4">
               30일 뒤의 나에게
             </Link>
           </div>
+          {/* 우표가 없는 날: 익명 편지는 특별 미션이라 다른 미션을 해야 우표가 생김 */}
+          {!didMissionToday() && !sentLetterToday() && <p className="t-help mt-2">다른 미션을 해야 우표가 생겨</p>}
         </section>
 
-        {/* 받은 편지 */}
-        <section>
-          <p className="t-section">바람이 데려온 편지</p>
+        {/* 우체통: 받은 편지. 편지가 있으면 우체통에 편지가 꽂혀 있고, 없으면 빈 우체통 */}
+        <section className="sketch px-4 pb-2 pt-3 [--sketch-fill:#fffefa]">
+          <p className="flex items-center gap-2 border-b-2 border-dashed border-line pb-2">
+            <MailboxIcon letter={inbox.length > 0} className={`size-8 ${inbox.length ? 'text-text' : 'text-muted'}`} />
+            <span className="t-q">우체통</span>
+            <span className="t-meta">바람이 데려온 편지</span>
+          </p>
           {inbox.length === 0 && <p className="t-desc py-3 text-[15px]">이번 주엔 아직 안 왔어</p>}
           {inbox.map((l) => (
             <Link

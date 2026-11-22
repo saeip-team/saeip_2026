@@ -4,6 +4,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
+import MailboxIcon from '../components/MailboxIcon'
 import MissionCard from '../components/MissionCard'
 import WindGusts from '../components/WindGusts'
 import PictureBox, { Caption } from '../components/diary/PictureBox'
@@ -260,14 +261,3 @@ export default function Home() {
   )
 }
 
-/** 우체통 (탭 아이콘과 같은 손그림). 새 편지 말풍선 안에 */
-function MailboxIcon() {
-  return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ filter: 'url(#wobble)' }} aria-hidden>
-      <path d="M4.5 10.5c0-3 2.4-5.4 5.4-5.4h4.4c2.9 0 5.2 2.4 5.2 5.3v8.3c-5 .3-10 .3-15 0z" />
-      <path d="M9.8 5.2c2.6.1 4.6 2.4 4.5 5.2v8.4M12 4.9V2.8h3.2" />
-      <path d="M7 11.3h4.5" />
-      <path d="M12 19v2.6" />
-    </svg>
-  )
-}

@@ -73,7 +73,7 @@ export default function LetterWrite() {
     const needMission = !didMissionToday()
     return (
       <div className="flex min-h-dvh flex-col">
-        <PageHeader title="바람 편지" back />
+        <PageHeader title="익명 편지" back />
         <div className="flex flex-1 flex-col items-center gap-6 px-5 pb-4 pt-2">
           <Speech className="max-w-[92%]">{gate.reason}</Speech>
           <BrandIcon name="wind" className="w-28 bg-primary" />
@@ -94,7 +94,7 @@ export default function LetterWrite() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <PageHeader title={self ? '나에게 쓰는 편지' : '바람 편지'} back />
+      <PageHeader title={self ? '나에게 쓰는 편지' : '익명 편지'} back />
       <div className="flex flex-1 flex-col gap-6 px-5 pb-4 pt-2">
         <div className="flex flex-col items-center">
           <Speech className="max-w-[92%]">{prompt}</Speech>

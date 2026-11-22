@@ -4,6 +4,7 @@
 // TODO(개발): 주차 전환
 import { Link } from 'react-router-dom'
 import BrandIcon from '../components/BrandIcon'
+import MailboxIcon from '../components/MailboxIcon'
 import MissionCard from '../components/MissionCard'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
@@ -42,10 +43,11 @@ export default function Missions() {
           </Link>
         )}
 
-        {/* 나머지 미션: 아이콘(물방울·구름·해·바람) = 활동 종류별로 묶음. 미션이 없는 종류는 안 보임 */}
+        {/* 나머지 미션: 아이콘(물방울·구름·해·바람) = 활동 종류별로 묶음. 미션이 없는 종류는 안 보임
+            대화 칸 끝엔 특별 미션 "익명 편지"(우체통)가 늘 있음 */}
         {ACTIVITIES.map((cat) => {
           const ms = rest.filter((m) => m.category === cat)
-          if (!ms.length) return null
+          if (!ms.length && cat !== '대화') return null
           return (
             <section key={cat} className="mt-2">
               <h2 className="flex items-center gap-2 border-b-2 border-text pb-1.5">
@@ -62,6 +64,7 @@ export default function Missions() {
                   note={m.needsPlant && !hasPlant ? '식물과 함께' : isOffTime(m) ? '낮에 하기 좋아' : undefined}
                 />
               ))}
+              {cat === '대화' && <LetterMissionCard />}
             </section>
           )
         })}
@@ -128,5 +131,24 @@ function PreferenceSection() {
         ))}
       </ul>
     </section>
+  )
+}
+
+/** 특별 미션: 익명 편지 (우체통). 다른 미션을 한 날에만 우표가 있어서 보낼 수 있음
+ *  우표가 없으면 편지 쓰기 화면에서 "우체통 미션은 특별 미션이야. 다른 활동을 해야 우표를 받을 수 있어." */
+function LetterMissionCard() {
+  return (
+    <Link to="/mail/write" className="flex items-center gap-4 border-b-2 border-dashed border-line py-3.5 active:opacity-70">
+      <span className="flex w-12 shrink-0 justify-center">
+        <MailboxIcon letter className="size-9 text-text" />
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="t-item flex items-center gap-1.5">
+          익명 편지
+          <span className="rounded-full bg-sun px-2 py-0.5 text-[11px] font-bold text-text">특별 미션</span>
+        </span>
+        <span className="t-desc block">오늘 듣고 싶었던 말, 누군가한테 건네기</span>
+      </span>
+    </Link>
   )
 }
