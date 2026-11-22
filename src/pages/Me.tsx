@@ -92,9 +92,9 @@ export default function Me() {
     <div>
       <PageHeader title="프로필" />
       <div className="flex flex-col gap-8 px-5 pb-8">
-        {/* 그림 칸: 나와 내 새 잎 (그림일기 첫 장의 자기소개처럼) */}
-        <div>
-          <PictureBox className="pt-6" mood={currentMood()} help="me-plant">
+        {/* 그림 칸: 나와 내 새 잎 (그림일기 첫 장의 자기소개처럼). 사용법 안내는 아래 D+ 까지 한 번에 가리킴 */}
+        <div data-help="me-plant">
+          <PictureBox className="pt-6" mood={currentMood()}>
             {pat && (
               <Speech key={pat.text} className="mb-4 max-w-full" typing>
                 {pat.text}
@@ -185,9 +185,16 @@ export default function Me() {
             <span className="t-item block">소리</span>
           </CheckBox>
 
-          {/* 오른쪽 위 초록 ? 버튼 (탭을 하나씩 넘기며 사용법 설명) */}
+          {/* 오른쪽 위 초록 동그라미 ? 버튼 (지금 페이지 사용법 설명). 이름에도 같은 동그라미 ? 를 그려서 뭘 켜고 끄는지 알게 */}
           <CheckBox checked={user.showHelp ?? true} onChange={(v) => update({ ...user, showHelp: v })}>
-            <span className="t-item block">사용법 ? 버튼</span>
+            <span className="t-item flex items-center gap-1.5">
+              사용법
+              <span aria-hidden className="inline-flex size-6 items-center justify-center rounded-full bg-primary text-[14px] font-extrabold leading-none text-on-primary">
+                ?
+              </span>
+              <span className="sr-only">물음표</span>
+              버튼 보이기
+            </span>
           </CheckBox>
         </div>
 
