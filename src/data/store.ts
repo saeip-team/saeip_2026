@@ -603,7 +603,8 @@ export function writeSelfLetter(text: string): SelfLetter {
  *  ok=false 면 reason 을 새 잎 말투로 화면에 */
 export function canSendLetterToday(): { ok: boolean; reason?: string } {
   if (sentLetterToday()) return { ok: false, reason: '오늘 우표는 다 썼어.\n내일 또 한 장 줄게.' }
-  if (!didMissionToday()) return { ok: false, reason: '오늘 미션 하나 하고 오면\n우표 한 장 줄게.' }
+  // 익명 편지는 특별 미션: 다른 미션을 해야 그날 우표가 생김
+  if (!didMissionToday()) return { ok: false, reason: '우체통 미션은 특별 미션이야.\n다른 활동을 해야 우표를 받을 수 있어.' }
   return { ok: true }
 }
 

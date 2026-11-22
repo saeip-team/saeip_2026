@@ -1,4 +1,4 @@
-// "커뮤니티" 탭: 커뮤니티 | 우체통 토글 (탭을 6개로 늘리지 않으려고 한 탭 안에 둘). 경로 /community = 커뮤니티(탭 첫 화면), /mail = 우체통
+// "커뮤니티" 탭: 커뮤니티 | 익명 편지(우체통) 토글 (탭을 6개로 늘리지 않으려고 한 탭 안에 둘). 경로 /community = 커뮤니티(탭 첫 화면), /mail = 우체통
 import { Link, useLocation } from 'react-router-dom'
 import Community from './Community'
 import Mailbox from './Mailbox'
@@ -14,7 +14,7 @@ export default function Together() {
             커뮤니티
           </Link>
           <Link to="/mail" role="tab" aria-selected={!community} className={`t-item min-h-10 rounded-full px-5 leading-10 transition-colors ${community ? 'text-muted' : 'bg-primary text-on-primary'}`}>
-            우체통
+            익명 편지
           </Link>
         </div>
       </div>

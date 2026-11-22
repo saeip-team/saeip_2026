@@ -152,7 +152,7 @@ export default function Community() {
         <section className="mt-3">
           {!writing ? (
             <Button full onClick={() => setWriting(true)}>
-              한 조각 남길래
+              게시물 작성
             </Button>
           ) : (
             <div className="sketch flex flex-col gap-3 p-4 [--sketch-fill:#fff]">
