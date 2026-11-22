@@ -1,5 +1,6 @@
 // 사용법 안내: 오른쪽 위 초록 동그라미 ? 버튼 → 탭을 하나씩 넘기며 설명 (홈 → 미션 → 내 기록 → 커뮤니티 → 우체통 → 프로필)
-// - 처음엔 버튼이 살짝 퍼지듯 반짝여서 눈에 띄게 (한 번 열어보면 멈춤, 기기에 저장)
+// - 신규 이용자: ? 버튼만 빼고 화면을 옅게 어둡게 + "사용 설명을 보려면 이 버튼을 누르세요" (한 번 열거나 닫으면 다시 안 뜸, 기기에 저장)
+// - 설명하는 동안에도 뒤 화면은 옅게 어둡게 (보이긴 함), 설명 칸과 ? 버튼만 밝게
 // - 프로필에서 "사용법 ? 버튼" 을 끄면 안 보임 (User.showHelp)
 // - 설명 칸은 아래 탭 바로 위에 떠서 화면을 가리지 않게
 import { useEffect, useState } from 'react'
@@ -40,13 +41,16 @@ export default function HelpTour() {
     setStep(i)
     if (pathname !== STEPS[i].path) navigate(STEPS[i].path)
   }
-  const start = () => {
+  const markSeen = () => {
     setFresh(false)
     try {
       localStorage.setItem(SEEN_KEY, '1')
     } catch {
       // 무시
     }
+  }
+  const start = () => {
+    markSeen()
     go(0)
   }
   const end = () => setStep(null)
@@ -55,10 +59,21 @@ export default function HelpTour() {
   const cur = step !== null ? STEPS[step] : null
   const last = step === STEPS.length - 1
 
+  // 처음 온 사람에게 안내하는 중이거나 설명하는 중이면 뒤를 옅게 어둡게
+  const dim = !!cur || (fresh && show)
+
   return (
     <>
-      {/* ? 버튼: 화면 오른쪽 위 (가운데 430px 틀 기준) */}
-      <div className="pointer-events-none fixed inset-x-0 top-0 z-30 mx-auto w-full max-w-[430px]">
+      {dim && (
+        <div
+          className="anim-fade-up fixed inset-0 z-30 bg-text/45"
+          // 처음 안내는 바깥을 누르면 닫힘 (다음부턴 안 뜸). 설명 중엔 바깥을 눌러도 그대로
+          onClick={cur ? undefined : markSeen}
+          aria-hidden
+        />
+      )}
+      {/* ? 버튼: 화면 오른쪽 위 (가운데 430px 틀 기준). 어둡게 깔린 막보다 위 */}
+      <div className="pointer-events-none fixed inset-x-0 top-0 z-40 mx-auto w-full max-w-[430px]">
         <button
           type="button"
           onClick={cur ? end : start}
@@ -66,15 +81,27 @@ export default function HelpTour() {
           className="pointer-events-auto absolute right-2 top-[max(env(safe-area-inset-top),4px)] flex size-11 items-center justify-center"
         >
           <span className="relative flex size-8 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold leading-none text-on-primary shadow-sm">
-            {fresh && <span className="absolute inset-0 animate-ping rounded-full bg-primary/50" aria-hidden />}
+            {fresh && <span className="absolute inset-0 animate-ping rounded-full bg-primary/60" aria-hidden />}
             ?
           </span>
         </button>
+        {/* 신규 이용자 첫 안내: ? 버튼 바로 아래 말풍선 */}
+        {fresh && !cur && (
+          <div className="anim-fade-up pointer-events-auto absolute right-3 top-[calc(max(env(safe-area-inset-top),4px)+48px)] w-[220px]">
+            <span aria-hidden className="absolute -top-2 right-4 size-4 rotate-45 bg-bg" />
+            <div className="relative rounded-2xl bg-bg px-4 py-3 shadow-lg">
+              <p className="text-[15px] font-bold leading-snug">사용 설명을 보려면 이 버튼을 누르세요</p>
+              <button type="button" onClick={markSeen} className="mt-1 min-h-8 text-[13px] text-muted">
+                나중에 볼게
+              </button>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* 설명 칸: 아래 탭 바로 위 */}
       {cur && (
-        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-30 mx-auto w-full max-w-[430px] px-3">
+        <div className="fixed inset-x-0 bottom-[calc(env(safe-area-inset-bottom)+72px)] z-40 mx-auto w-full max-w-[430px] px-3">
           <div role="dialog" aria-label={`${cur.title} 설명`} className="sketch anim-fade-up px-5 pb-3 pt-4 [--sketch-fill:var(--app-bg)]">
             <p className="flex items-center justify-between">
               <span className="t-q text-primary">{cur.title}</span>
