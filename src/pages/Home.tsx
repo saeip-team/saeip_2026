@@ -108,7 +108,7 @@ export default function Home() {
       {/* 공책 위에 붙인 그림일기 한 장: 큰 날짜, 날씨 칸 → 흰 속지 그림 칸(새 잎이 살아 움직임) → 밑줄 한 줄 */}
       <div className="px-5 pb-2 pt-[max(env(safe-area-inset-top),16px)]">
         {/* 그림일기 머리: 큰 날짜 칸 + 날씨 칸 (공책 위에 손으로 그린 네모) */}
-        <header className="flex items-stretch gap-3 pt-2">
+        <header className="flex items-stretch gap-3 pr-9 pt-2">
           <div className="sketch flex flex-1 items-center gap-3 px-4 py-2 [--sketch-fill:#fffefa]">
             <span className="text-[40px] font-bold leading-none tabular-nums">{now.getDate()}</span>
             <span className="text-[15px] font-medium leading-tight">

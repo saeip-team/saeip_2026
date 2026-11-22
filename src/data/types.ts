@@ -54,6 +54,8 @@ export interface User {
   largeText: boolean
   /** 효과음·BGM */
   sound?: boolean
+  /** 오른쪽 위 사용법 ? 버튼 (기본 보임, 프로필에서 끔) */
+  showHelp?: boolean
   createdAt: string // ISO
 }
 
