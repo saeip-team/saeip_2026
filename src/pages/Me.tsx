@@ -90,7 +90,7 @@ export default function Me() {
 
   return (
     <div>
-      <PageHeader title="나" />
+      <PageHeader title="프로필" />
       <div className="flex flex-col gap-8 px-5 pb-8">
         {/* 그림 칸: 나와 내 새 잎 (그림일기 첫 장의 자기소개처럼) */}
         <div>
