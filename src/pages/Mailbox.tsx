@@ -77,9 +77,9 @@ export default function Mailbox() {
 
   return (
     <div>
-      <PageHeader title="익명 편지" />
+      <PageHeader title="우체통" />
       <div className="flex flex-col gap-8 px-5 pb-10 pt-2">
-        {/* 그림 칸: 우체통. 새 편지가 오면 우체통에 편지가 꽂힘 */}
+        {/* 그림 칸: 우체통 */}
         <section className="flex flex-col items-center">
           <PictureBox className="w-full" mood={currentMood()}>
           {unread ? (
@@ -91,17 +91,16 @@ export default function Mailbox() {
               <Speech className="[&_.sketch]:[--sketch-line:var(--app-primary)]">{say}</Speech>
             </Link>
           )}
-          {/* 우체통: 새 편지가 있으면 편지가 꽂혀 있고(누르면 열림), 없으면 빈 우체통 */}
+          {/* 우체통 그림 (새 편지가 있으면 누르면 열림) */}
           {unread ? (
             <button onClick={() => openLetter(unread.id)} aria-label="새 편지 열기" className={`mt-4 ${opening ? 'anim-pop' : 'anim-bob'}`}>
-              <MailboxIcon letter className="size-36 text-text" />
+              <MailboxIcon className="size-36 text-text" />
             </button>
           ) : (
             <span className="mt-4">
-              <MailboxIcon className="size-36 text-muted" />
+              <MailboxIcon className="size-36 text-text" />
             </span>
           )}
-          <span className="t-q mt-1">우체통</span>
           </PictureBox>
           <div className="mt-5 flex items-center gap-6 text-[16px]">
             <Link to="/mail/write" onClick={guardWrite} className="sketch px-5 py-2.5 font-bold text-on-primary [--sketch-fill:var(--app-primary)] [--sketch-line:var(--app-primary)]">
@@ -115,10 +114,10 @@ export default function Mailbox() {
           {!didMissionToday() && !sentLetterToday() && <p className="t-help mt-2">다른 미션을 해야 우표가 생겨</p>}
         </section>
 
-        {/* 받은 편지 목록. 제목 자리엔 우체통 그림만 (편지 있으면 꽂힌 우체통, 없으면 빈 우체통) */}
+        {/* 받은 편지 목록. 제목 자리엔 바람 그림 + '바람이 데려온 편지' */}
         <section className="sketch px-4 pb-2 pt-3 [--sketch-fill:#fffefa]">
           <p className="flex items-center gap-2 border-b-2 border-dashed border-line pb-2">
-            <MailboxIcon letter={inbox.length > 0} className={`size-8 ${inbox.length ? 'text-text' : 'text-muted'}`} />
+            <BrandIcon name="wind" className="h-6 w-9 max-w-none bg-primary" />
             <span className="t-meta">바람이 데려온 편지</span>
           </p>
           {inbox.length === 0 && <p className="t-desc py-3 text-[15px]">이번 주엔 아직 안 왔어</p>}
