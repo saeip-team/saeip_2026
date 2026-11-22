@@ -32,6 +32,15 @@ export function Splash({ onDone }: { onDone: () => void }) {
     const t = setTimeout(() => setLeaving(true), reduceMotion() ? 400 : INTRO_MS)
     return () => clearTimeout(t)
   }, [])
+  // 시작 화면이 떠 있는 동안엔 사용법 ? 버튼을 숨김 (HelpTour 가 이 표시를 봄)
+  useEffect(() => {
+    document.body.dataset.splash = '1'
+    window.dispatchEvent(new Event('saeip:splash'))
+    return () => {
+      delete document.body.dataset.splash
+      window.dispatchEvent(new Event('saeip:splash'))
+    }
+  }, [])
   useEffect(() => {
     if (!leaving) return
     const t = setTimeout(onDone, reduceMotion() ? 0 : 650)
