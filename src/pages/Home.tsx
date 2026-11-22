@@ -220,7 +220,7 @@ export default function Home() {
           ) : (
             top && (
               <>
-                <p className="t-section">오늘의 미션</p>
+                <p className="t-section">오늘의 추천 미션</p>
                 <MissionCard
                   mission={top.mission}
                   entry="recommend"

@@ -1,4 +1,4 @@
-// 미션: 이번 주 추천 미션 하나 + 해볼 만한 다른 미션
+// 미션: 이번 주 추천 미션 하나 + 나머지는 활동 종류(식물·산책·감각·대화)별로 나눠서
 // 추천은 store.recommendMissions: 관심 활동 0.8 / 다른 활동 0.2, 여러 개 해본 뒤엔 점수 높은 것 또는 안 해본 것. 이유 설명 대신 새 잎이 권하는 말로
 // 아래 "나의 선호도": 미션 끝에 준 의미도·마음 점수 평균. 안 해본 건 해보자고 권함
 // TODO(개발): 주차 전환
@@ -8,7 +8,7 @@ import MissionCard from '../components/MissionCard'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
 import PictureBox, { Caption } from '../components/diary/PictureBox'
-import { CATEGORY_META, CURRENT_WEEK } from '../data/mockData'
+import { ACTIVITIES, CATEGORY_META, CURRENT_WEEK } from '../data/mockData'
 import { currentMood, getUser, inviteFor, isOffTime, missionPreferences, recommendMissions } from '../data/store'
 import { missionSays } from '../data/voice'
 
@@ -42,18 +42,29 @@ export default function Missions() {
           </Link>
         )}
 
-        <section className="mt-4">
-          <h2 className="t-section">해볼 만한 다른 미션</h2>
-          {rest.map((m) => (
-            <MissionCard
-              key={m.id}
-              mission={m}
-              entry="list"
-              dim={(m.needsPlant && !hasPlant) || isOffTime(m)}
-              note={m.needsPlant && !hasPlant ? '식물과 함께' : isOffTime(m) ? '낮에 하기 좋아' : undefined}
-            />
-          ))}
-        </section>
+        {/* 나머지 미션: 아이콘(물방울·구름·해·바람) = 활동 종류별로 묶음. 미션이 없는 종류는 안 보임 */}
+        {ACTIVITIES.map((cat) => {
+          const ms = rest.filter((m) => m.category === cat)
+          if (!ms.length) return null
+          return (
+            <section key={cat} className="mt-2">
+              <h2 className="flex items-center gap-2 border-b-2 border-text pb-1.5">
+                <BrandIcon name={CATEGORY_META[cat].icon} className="h-6 w-7 max-w-none bg-primary" />
+                <span className="t-q">{cat}</span>
+                <span className="t-meta">{CATEGORY_META[cat].hint}</span>
+              </h2>
+              {ms.map((m) => (
+                <MissionCard
+                  key={m.id}
+                  mission={m}
+                  entry="list"
+                  dim={(m.needsPlant && !hasPlant) || isOffTime(m)}
+                  note={m.needsPlant && !hasPlant ? '식물과 함께' : isOffTime(m) ? '낮에 하기 좋아' : undefined}
+                />
+              ))}
+            </section>
+          )
+        })}
 
         <PreferenceSection />
       </div>
