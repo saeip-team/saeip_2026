@@ -10,7 +10,7 @@ import BrandIcon from '../components/BrandIcon'
 import Button from '../components/Button'
 import KakaoShareButton from '../components/KakaoShareButton'
 import Envelope from '../components/Envelope'
-import MailboxIcon, { EmptyMailbox } from '../components/MailboxIcon'
+import MailboxIcon from '../components/MailboxIcon'
 import { StampMark } from '../components/LetterPaper'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
@@ -77,10 +77,10 @@ export default function LetterWrite() {
       <div className="flex min-h-dvh flex-col">
         <PageHeader title="익명 편지" back />
         <div className="flex flex-1 flex-col items-center px-5 pb-4 pt-2">
-          <Speech className="max-w-[92%]">{gate.reason}</Speech>
-          {/* 말풍선과 아래 버튼 사이 가운데. 우표가 없는 날은 문 열린 텅 빈 우체통, 오늘 이미 보낸 날은 그냥 우체통 (크기·자리 같게) */}
+          <Speech className="mt-10 max-w-[92%]">{gate.reason}</Speech>
+          {/* 말풍선과 아래 버튼 사이 가운데. 우표가 없는 날도, 오늘 이미 보낸 날도 같은 우체통 (크기·자리 같게) */}
           <div className="flex flex-1 items-center justify-center py-6">
-            {needMission ? <EmptyMailbox className="size-52 text-text" /> : <MailboxIcon className="size-52 text-text" />}
+            <MailboxIcon className="size-52 text-text" />
           </div>
         </div>
         {/* 버튼이 하나여도 둘일 때와 높이를 같게 해서 우체통 자리가 두 경우 똑같게 */}
@@ -104,7 +104,7 @@ export default function LetterWrite() {
       <div className="flex flex-1 flex-col gap-6 px-5 pb-4 pt-2">
         <div className="flex flex-col items-center">
           <Speech className="max-w-[92%]">{prompt}</Speech>
-          {self ? <BrandIcon name="seed" className="mt-4 h-14 bg-primary" /> : <Envelope open className="mt-12 w-28" />}
+          {self ? <BrandIcon name="seed" className="mt-4 h-14 bg-primary" /> : <Envelope open stamp={stamp} className="mt-12 w-36" />}
         </div>
 
         <HelpSheet open={worry} onClose={() => setWorry(false)} body="이 마음은 낯선 사람보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해." />
