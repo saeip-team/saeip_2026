@@ -9,11 +9,12 @@ import PageHeader from '../components/PageHeader'
 import PhotoPicker from '../components/PhotoPicker'
 import SketchPad from '../components/SketchPad'
 import Speech from '../components/Speech'
-import { addPost, hideMyPost, listPosts, myAuthorId, reportPost, toggleEmpathy } from '../data/community'
+import { addPost, hideMyPost, listPosts, myAuthorId, reportPost, toggleEmpathy, updateMyPost } from '../data/community'
 import { hasCrisisWords, hasHardWords, listMissionLogs, todayKey } from '../data/store'
 import { alertCrisis } from '../data/sync'
 import { GentleSheet, HelpSheet } from '../components/SupportNote'
 import type { Post } from '../data/types'
+import { type Flag, moderate } from '../lib/moderation'
 
 const MAX = 100
 const REASONS = ['욕설·비방', '개인정보', '광고·기타']
@@ -84,6 +85,14 @@ export default function Community() {
   const [help, setHelp] = useState(false)
   // 힘들다는 말이면 글은 그대로 올리고, 올린 뒤 가벼운 상담 안내
   const [gentle, setGentle] = useState(false)
+  // 자동 검열: 남의 번호·개인정보·욕설이 있으면 무엇이 가려지는지 보여주고, 가린 글로 올리거나 고치게
+  const [review, setReview] = useState<{ flags: Flag[]; masked: string; go: () => void } | null>(null)
+  const screen = (raw: string, go: (body: string) => void) => {
+    const r = moderate(raw)
+    if (!r.flags.length) return go(raw)
+    setReview({ flags: r.flags, masked: r.masked, go: () => go(r.masked) })
+  }
+
   const send = async () => {
     if (sending || !text.trim()) return
     if (hasCrisisWords(text)) {
@@ -91,9 +100,12 @@ export default function Community() {
       setHelp(true)
       return
     }
+    screen(text, (body) => void doSend(body))
+  }
+  const doSend = async (body: string) => {
     setSending(true)
     setSendFailed(false)
-    const post = await addPost(text, image)
+    const post = await addPost(body, image)
     setSending(false)
     if (!post) {
       setSendFailed(true)
@@ -141,6 +153,33 @@ export default function Community() {
   }
 
   const len = text.length
+
+  // 내 글 고치기 (글만, 그림·사진은 그대로)
+  const [editing, setEditing] = useState<string | null>(null)
+  const [editText, setEditText] = useState('')
+  const [editFailed, setEditFailed] = useState(false)
+  const startEdit = (p: Post) => {
+    setEditing(p.id)
+    setEditText(p.text)
+    setEditFailed(false)
+  }
+  const saveEdit = (p: Post) => {
+    const raw = editText.trim()
+    if (!raw) return
+    if (hasCrisisWords(raw)) {
+      alertCrisis()
+      setHelp(true)
+      return
+    }
+    screen(raw, async (body) => {
+      const ok = await updateMyPost(p.id, body)
+      if (!ok) return setEditFailed(true)
+      setPosts((ps) => ps?.map((x) => (x.id === p.id ? { ...x, text: body, editedAt: new Date().toISOString() } : x)) ?? ps)
+      setEditing(null)
+      setNotice('고쳤어.')
+      if (hasHardWords(body)) setGentle(true)
+    })
+  }
 
   return (
     <div>
@@ -199,7 +238,7 @@ export default function Community() {
               </div>
             </div>
           )}
-          <p className="t-help mt-2">닉네임만 보여. 다른 사람 얼굴이나 연락처는 올리지 말아줘.</p>
+          <p className="t-help mt-2">닉네임만 보여. 번호·주소 같은 개인정보나 욕설은 자동으로 가려져.</p>
         </section>
 
         {notice && (
@@ -231,9 +270,36 @@ export default function Community() {
                     워크숍
                   </span>
                 )}
-                <span className="t-meta ml-auto">{md(p.createdAt)}</span>
+                <span className="t-meta ml-auto">
+                  {md(p.createdAt)}
+                  {p.editedAt && ' · 수정됨'}
+                </span>
               </header>
-              <p className="t-body whitespace-pre-line break-words">{p.text}</p>
+              {editing === p.id ? (
+                <div className="flex flex-col gap-2">
+                  <textarea
+                    value={editText}
+                    onChange={(e) => setEditText(e.target.value.slice(0, MAX))}
+                    maxLength={MAX}
+                    rows={3}
+                    autoFocus
+                    aria-label="고칠 글 (100자까지)"
+                    className="t-body w-full resize-none rounded-lg bg-[#fafaf6] p-2 outline-none"
+                  />
+                  <p className={`t-meta text-right ${editText.length > 90 ? 'text-danger' : ''}`}>{MAX - editText.length}자 남았어</p>
+                  {editFailed && <p className="t-help text-danger">지금은 못 고쳤어. 잠시 뒤 다시 해줘.</p>}
+                  <div className="flex items-center gap-3">
+                    <Button variant="ghost" onClick={() => setEditing(null)}>
+                      그만둘래
+                    </Button>
+                    <Button className="flex-1" disabled={!editText.trim() || editText.trim() === p.text} onClick={() => saveEdit(p)}>
+                      고친 걸로 올릴래
+                    </Button>
+                  </div>
+                </div>
+              ) : (
+                <p className="t-body whitespace-pre-line break-words">{p.text}</p>
+              )}
               {p.image && (
                 <img src={p.image} alt={p.imageKind === 'draw' ? '그림' : '사진'} loading="lazy" className={`w-full rounded-xl ${p.imageKind === 'draw' ? 'bg-white' : ''}`} />
               )}
@@ -249,7 +315,12 @@ export default function Community() {
                   <BrandIcon name="sprout" className={`h-4 ${p.empathizedByMe ? 'bg-on-primary' : 'bg-primary'}`} />
                   공감 {p.empathyCount}
                 </button>
-                <button onClick={() => setMenu(p)} aria-label="더 보기" className="ml-auto flex size-10 items-center justify-center text-[20px] text-muted">
+                {mine(p) && editing !== p.id && (
+                  <button onClick={() => startEdit(p)} className="ml-auto min-h-10 px-2 text-[14px] font-semibold text-muted underline underline-offset-4">
+                    수정
+                  </button>
+                )}
+                <button onClick={() => setMenu(p)} aria-label="더 보기" className={`${mine(p) && editing !== p.id ? '' : 'ml-auto '}flex size-10 items-center justify-center text-[20px] text-muted`}>
                   …
                 </button>
               </footer>
@@ -278,6 +349,27 @@ export default function Community() {
         cancelLabel="그만둘래"
         onConfirm={confirmMenu}
         onCancel={closeMenu}
+      />
+      {/* 자동 검열 안내: 무엇이 가려지는지 보여주고 고르게 */}
+      <ConfirmSheet
+        open={!!review}
+        title="이 부분은 가려서 올라가"
+        body={
+          review && (
+            <span className="mt-1 block">
+              다른 사람 번호나 개인정보, 욕설은 올릴 수 없어. ({review.flags.join(', ')})
+              <span className="mt-3 block rounded-lg bg-[#fafaf6] p-3 text-[15px] text-text">{review.masked}</span>
+            </span>
+          )
+        }
+        confirmLabel="가리고 올릴래"
+        cancelLabel="고칠래"
+        onConfirm={() => {
+          const r = review
+          setReview(null)
+          r?.go()
+        }}
+        onCancel={() => setReview(null)}
       />
       <HelpSheet open={help} onClose={() => setHelp(false)} body="이 마음은 여럿이 보는 곳보다, 지금 바로 얘기할 수 있는 곳에 먼저 꺼내줬으면 해." />
       <GentleSheet open={gentle} onClose={() => setGentle(false)} />

@@ -171,6 +171,8 @@ export interface Post {
   imageKind?: 'draw' | 'photo' | null
   isParticipant: boolean
   createdAt: string // ISO
+  /** 글쓴이가 고친 시각 (고친 적 없으면 없음) */
+  editedAt?: string | null
   empathyCount: number
   empathizedByMe: boolean
 }
