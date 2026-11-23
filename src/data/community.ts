@@ -60,6 +60,7 @@ interface FeedRow {
   image_kind: 'draw' | 'photo' | null
   is_participant: boolean
   created_at: string
+  edited_at?: string | null
   empathy_count: number
   empathized_by_me: boolean
 }
@@ -89,6 +90,7 @@ export async function listPosts(): Promise<Post[] | null> {
       imageKind: r.image_kind,
       isParticipant: r.is_participant,
       createdAt: r.created_at,
+      editedAt: r.edited_at ?? null,
       empathyCount: r.empathy_count ?? 0,
       empathizedByMe: !!r.empathized_by_me,
     }))
@@ -197,6 +199,28 @@ export async function toggleEmpathy(postId: string): Promise<void> {
     logEvent('post_empathy')
   } catch (e) {
     console.warn('[saeip] 공감 실패', e)
+  }
+}
+
+/** 내 글 고치기 (글만, 그림·사진은 그대로). 1~100자. 서버에선 트리거가 한 번 더 검열하고 edited_at 을 찍음. 성공하면 true */
+export async function updateMyPost(postId: string, text: string): Promise<boolean> {
+  const body = text.trim()
+  if (body.length < 1 || body.length > MAX_TEXT) return false
+  if (!supabase) {
+    const mine = read<Post[]>(LS_POSTS, [])
+    if (!mine.some((p) => p.id === postId)) return false
+    return write(LS_POSTS, mine.map((p) => (p.id === postId ? { ...p, text: body, editedAt: new Date().toISOString() } : p)))
+  }
+  try {
+    const me = await uid()
+    if (!me) throw new Error('no session')
+    const { error } = await supabase.from('posts').update({ text: body }).eq('id', postId).eq('author', me)
+    if (error) throw error
+    logEvent('post_edit')
+    return true
+  } catch (e) {
+    console.warn('[saeip] 글 고치기 실패', e)
+    return false
   }
 }
 
