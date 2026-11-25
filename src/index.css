@@ -25,7 +25,9 @@ body {
   font-family: var(--app-font-ui);
   font-size: 16px;
   line-height: 1.5;
-  overflow-x: hidden;
+  /* 옆으로 넘치는 것만 자름. hidden 은 크롬(삼성·카톡 안드로이드)에서 body 를 따로 스크롤되는 상자로 만들어
+     위에 붙는 머리(sticky)의 기준이 바뀌고 설문 띠 높이만큼 두 번 밀려 내용을 가렸음 → clip (지원 안 하는 옛 브라우저는 아래 @supports 로 hidden) */
+  overflow-x: clip;
   -webkit-tap-highlight-color: transparent;
   word-break: keep-all;
 }
@@ -38,6 +40,13 @@ body {
 textarea:focus-visible,
 input:not([type='checkbox'], [type='radio']):focus-visible {
   outline: none;
+}
+
+@supports not (overflow-x: clip) {
+  html,
+  body {
+    overflow-x: hidden;
+  }
 }
 
 /* 설문 띠(SurveyBar)가 떠 있으면 그 높이만큼 내용을 내리고, 위에 붙는 머리(sticky top-0)도 띠 바로 아래에 붙게 */

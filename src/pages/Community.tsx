@@ -183,7 +183,7 @@ export default function Community() {
 
   return (
     <div>
-      <PageHeader title="커뮤니티" />
+      <PageHeader title="커뮤니티" sticky={false} />
       <div className="flex flex-col gap-5 px-5 pb-10 pt-2">
         <Speech className="self-center [&_.sketch]:[--sketch-line:var(--app-primary)]">오늘 네 하루 한 조각, 여기 두고 가.</Speech>
 

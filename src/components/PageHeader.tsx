@@ -7,12 +7,14 @@ interface Props {
   /** 제목 아래 연필 메모 */
   sub?: ReactNode
   right?: ReactNode
+  /** 스크롤해도 위에 붙어 있을지. 커뮤니티·우체통은 위 토글이 붙어 있어서 겹치지 않게 끔 */
+  sticky?: boolean
 }
 
-export default function PageHeader({ title, back = false, sub, right }: Props) {
+export default function PageHeader({ title, back = false, sub, right, sticky = true }: Props) {
   const navigate = useNavigate()
   return (
-    <header className="sticky top-0 z-10 paper px-5 pb-2 pt-[max(env(safe-area-inset-top),12px)]">
+    <header className={`${sticky ? 'sticky top-0 z-10 ' : ''}paper px-5 pb-2 pt-[max(env(safe-area-inset-top),12px)]`}>
       <div className="flex min-h-12 items-center gap-1">
         {back && (
           <button
