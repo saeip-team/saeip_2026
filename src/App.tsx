@@ -5,6 +5,7 @@ import { bootstrap } from './data/bootstrap'
 import { clearNotice, getUser, introSeen, peekNotice, settleStaleGuide } from './data/store'
 import { logEvent } from './data/sync'
 import { unlock } from './lib/sound'
+import SurveyBar from './components/SurveyBar'
 import Admin from './pages/Admin'
 import Terms from './pages/Terms'
 import Together from './pages/Together'
@@ -115,6 +116,8 @@ export default function App() {
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
+      {/* 설문 기간: 모든 화면 맨 위 띠 (시작 화면이 걷힌 뒤에) */}
+      <SurveyBar hidden={splash} />
       {splash && <Splash onDone={hideSplash} />}
     </>
   )
