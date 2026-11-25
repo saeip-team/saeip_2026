@@ -45,11 +45,11 @@ export default function SurveyBar({ hidden = false }: { hidden?: boolean }) {
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => logEvent('survey_open', { from: 'bar' })}
-      className="fixed inset-x-0 top-0 z-[55] mx-auto flex w-full max-w-[430px] items-center gap-2 bg-primary px-4 pb-2 pt-[max(env(safe-area-inset-top),8px)] text-on-primary"
+      className="fixed inset-x-0 top-0 z-[55] mx-auto flex min-h-14 w-full max-w-[430px] items-center gap-2.5 bg-primary px-4 pb-3 pt-[max(env(safe-area-inset-top),12px)] text-on-primary shadow-md"
     >
-      <span className="min-w-0 flex-1 truncate text-[14px] font-bold">새 잎 써보고 설문 남겨줘 (3분)</span>
-      <span className="shrink-0 rounded-full bg-on-primary/20 px-2 py-0.5 text-[12px] font-semibold tabular-nums">내 번호 {code}</span>
-      <span aria-hidden className="shrink-0 text-[15px] font-bold">→</span>
+      <span className="min-w-0 flex-1 text-[17px] font-extrabold leading-tight">설문 조사하고 커피 받기 (3분)</span>
+      <span className="shrink-0 rounded-full bg-on-primary px-2.5 py-1 text-[13px] font-bold tabular-nums text-primary">내 번호 {code}</span>
+      <span aria-hidden className="shrink-0 text-[20px] font-bold leading-none">→</span>
     </a>
   )
 }
