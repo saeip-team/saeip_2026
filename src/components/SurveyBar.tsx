@@ -45,10 +45,16 @@ export default function SurveyBar({ hidden = false }: { hidden?: boolean }) {
       target="_blank"
       rel="noopener noreferrer"
       onClick={() => logEvent('survey_open', { from: 'bar' })}
-      className="fixed inset-x-0 top-0 z-[55] mx-auto flex min-h-14 w-full max-w-[430px] items-center gap-2.5 bg-primary px-4 pb-3 pt-[max(env(safe-area-inset-top),12px)] text-on-primary shadow-md"
+      className="fixed inset-x-0 top-0 z-[55] mx-auto flex min-h-14 w-full max-w-[430px] items-center gap-2 bg-primary px-4 pb-2.5 pt-[max(env(safe-area-inset-top),10px)] text-on-primary shadow-md"
     >
-      <span className="min-w-0 flex-1 text-[17px] font-extrabold leading-tight">설문 조사하고 커피 받기 (3분)</span>
-      <span className="shrink-0 rounded-full bg-on-primary px-2.5 py-1 text-[13px] font-bold tabular-nums text-primary">내 번호 {code}</span>
+      {/* 보통 폰에선 한 줄, 글씨를 아주 크게 해둔 폰에선 두 줄까지 (화면은 띠 높이를 따라 내려감) */}
+      <span className="line-clamp-2 min-w-0 flex-1 font-extrabold leading-tight" style={{ fontSize: 'clamp(14px, 4.4vw, 17px)' }}>
+        설문 조사하고 커피 받기 (3분)
+      </span>
+      <span className="flex shrink-0 flex-col items-center rounded-xl bg-on-primary px-2.5 py-1 leading-none text-primary">
+        <span className="text-[10px] font-semibold">내 번호</span>
+        <span className="mt-0.5 text-[14px] font-extrabold tabular-nums">{code}</span>
+      </span>
       <span aria-hidden className="shrink-0 text-[20px] font-bold leading-none">→</span>
     </a>
   )

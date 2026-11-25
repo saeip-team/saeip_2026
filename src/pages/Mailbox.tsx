@@ -77,7 +77,7 @@ export default function Mailbox() {
 
   return (
     <div>
-      <PageHeader title="우체통" />
+      <PageHeader title="우체통" sticky={false} />
       <div className="flex flex-col gap-8 px-5 pb-10 pt-2">
         {/* 그림 칸: 우체통 */}
         <section className="flex flex-col items-center">
