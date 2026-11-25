@@ -70,8 +70,8 @@ const wasSeen = (page: string) => {
 }
 
 const find = (target: string) => document.querySelector<HTMLElement>(`[data-help="${target}"]`)
-// ? 버튼 아래부터 보이게 (위쪽 여백)
-const TOP_GAP = 60
+// ? 버튼 아래부터 보이게 (위쪽 여백). 설문 띠가 있으면 그만큼 더 아래
+const topGap = () => (document.querySelector('[data-help-button]')?.getBoundingClientRect().bottom ?? 52) + 8
 // 아래 탭 윗선 (아이폰 홈 막대 자리까지 포함해서 실제 위치로)
 const tabTop = () => document.querySelector('nav.fixed')?.getBoundingClientRect().top ?? window.innerHeight - 72
 
@@ -118,10 +118,10 @@ export default function HelpTour() {
         return { top, bottom: top + r.height }
       }
       // 1) 설명 칸을 아래에 두고, 칸이 ? 버튼 바로 아래 오게
-      let y = Math.min(maxScroll, Math.max(0, window.scrollY + r.top - TOP_GAP))
+      let y = Math.min(maxScroll, Math.max(0, window.scrollY + r.top - topGap()))
       let pos = at(y)
       const bottomCardTop = tt - ch - 12
-      const topCardBottom = TOP_GAP + ch + 8
+      const topCardBottom = topGap() + ch
       let side: 'top' | 'bottom' = 'bottom'
       // 2) 더 못 내려가서 아래 설명 칸과 겹치면, 설명 칸을 위로 올리고 칸이 그 아래 오게 살짝 올림
       if (pos.bottom + 6 > bottomCardTop) {
@@ -212,7 +212,7 @@ export default function HelpTour() {
           onClick={cur ? end : start}
           aria-label={cur ? '설명 끝내기' : '이 페이지 설명 보기'}
           data-help-button
-          className="pointer-events-auto absolute right-2 top-[max(env(safe-area-inset-top),4px)] flex size-11 items-center justify-center"
+          className="pointer-events-auto absolute right-2 top-[max(calc(var(--survey-h,0px)+4px),env(safe-area-inset-top))] flex size-11 items-center justify-center"
         >
           <span className="relative flex size-8 items-center justify-center rounded-full bg-primary text-[18px] font-extrabold leading-none text-on-primary shadow-sm">
             {fresh && <span className="absolute inset-0 animate-ping rounded-full bg-primary/60" aria-hidden />}?
@@ -220,7 +220,7 @@ export default function HelpTour() {
         </button>
         {/* 이 페이지에 처음 왔을 때: ? 버튼 바로 아래 말풍선 */}
         {fresh && show && !cur && (
-          <div className="anim-fade-up pointer-events-auto absolute right-3 top-[calc(max(env(safe-area-inset-top),4px)+48px)] w-[230px]">
+          <div className="anim-fade-up pointer-events-auto absolute right-3 top-[calc(max(calc(var(--survey-h,0px)+4px),env(safe-area-inset-top))+48px)] w-[230px]">
             <span aria-hidden className="absolute -top-2 right-4 size-4 rotate-45 bg-bg" />
             <div className="relative rounded-2xl bg-bg px-4 py-3 shadow-lg">
               <p className="text-[15px] font-bold leading-snug">해당 페이지에 대한 설명을 보려면 이 버튼을 누르세요.</p>
