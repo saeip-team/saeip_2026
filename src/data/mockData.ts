@@ -23,7 +23,7 @@ export const MISSIONS: Mission[] = [
     title: '잎 하나 들여다보기',
     category: '식물',
     week: 1,
-    minutes: 5,
+    minutes: 1, // 타이머(60초)와 맞춤. 설문: "5분이라더니 1분 타이머"
     needsPlant: false,
     bestAt: 'night',
     programId: 'PG007',
@@ -139,7 +139,7 @@ export const MISSIONS: Mission[] = [
     title: '향으로 마음 환기하기',
     category: '감각',
     week: 1,
-    minutes: 3,
+    minutes: 2, // 타이머(120초)와 맞춤
     needsPlant: false,
     bestAt: 'night',
     programId: 'PG001',
@@ -152,7 +152,7 @@ export const MISSIONS: Mission[] = [
       {
         kind: 'timer',
         text: '향을 느껴봐',
-        seconds: 90,
+        seconds: 120,
         cues: ['첫 숨, 무슨 향이야?', '둘째 숨, 달라졌어?', '셋째 숨, 떠오르는 거 있어?'],
       },
     ],
