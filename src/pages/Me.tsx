@@ -231,7 +231,7 @@ export default function Me() {
   )
 }
 
-const KIND_ICON = { 다육: 'seed', 허브: 'sprout', 관엽: 'tree', 꽃: 'flower', 모르겠어: 'sprout' } as const
+const KIND_ICON = { 다육: 'seed', 허브: 'sprout', 관엽: 'tree', 꽃: 'flower', 나무: 'tree', 모르겠어: 'sprout' } as const
 
 /** 내 식물 등록: 이름·종류·데려온 날. 등록하면 돌봄 문구에 이름이 들어감 ("초록이 흙 한번 만져볼까?") */
 function MyPlantSection({ plant, onSave }: { plant: MyPlant | null; onSave: (p: MyPlant | null) => void }) {

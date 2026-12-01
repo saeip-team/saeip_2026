@@ -206,4 +206,4 @@ export const MOCK_LETTERS: { text: string; stamp: import('./types').Stamp; weath
 
 
 // 내 식물 종류 (온보딩, 나 탭에서 같이 씀)
-export const PLANT_KINDS: import('./types').PlantKind[] = ['다육', '허브', '관엽', '꽃', '모르겠어']
+export const PLANT_KINDS: import('./types').PlantKind[] = ['다육', '허브', '관엽', '꽃', '나무', '모르겠어']

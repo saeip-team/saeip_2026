@@ -13,7 +13,7 @@ export type Emotion = 1 | 2 | 3 | 4 | 5
 /** 1~5 리커트 응답 */
 export type Likert = 1 | 2 | 3 | 4 | 5
 
-export type PlantKind = '다육' | '허브' | '관엽' | '꽃' | '모르겠어'
+export type PlantKind = '다육' | '허브' | '관엽' | '꽃' | '나무' | '모르겠어'
 
 export interface MyPlant {
   name: string
