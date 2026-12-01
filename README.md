@@ -185,7 +185,7 @@ npm run lint     # 코드 검사 (oxlint)
 |:---:|---|---|---|
 | 전재민 | KAIST 전기 및 전자공학부 20학번 | **팀장 · 대외협력**<br>기관 협업, 사용자 조사, 프로젝트 관리 | [Email](mailto:jaeminjeon028@gmail.com)<br>[GitHub](https://github.com/jaeminjeon028-web) |
 | 윤종훈 | KAIST 전기 및 전자공학부 22학번  | **PM · 개발**<br>서비스 기획, 서버·DB, 배포, 사운드 | [Email](mailto:jonghun10001@gmail.com)<br>[GitHub](https://github.com/jonghun10001-ctrl) |
-| 최유리 | 소속 기입 | **UI/UX 디자인**<br>UI/UX, 캐릭터, 문구, 디자인 시스템 | [Email](mailto:3ylree@gmail.com)<br>[GitHub](https://github.com/3ylree-coder) |
+| 최유리 | KAIST 산업디자인학과 22학번 | **UI/UX 디자인**<br>UI/UX, 캐릭터, 문구, 디자인 시스템 | [Email](mailto:3ylree@gmail.com)<br>[GitHub](https://github.com/3ylree-coder) |
 | 천희영 |  KAIST 바이오 및 뇌공학과 22학번 | **프론트엔드 개발**<br>미션 추천, 사용 안내, 커뮤니티 | [Email](mailto:ehf031201@gmail.com)<br>[GitHub](https://github.com/cjsgmldud) |
 
 ### 멘토 (Kakao Mentors)
