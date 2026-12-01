@@ -1,4 +1,4 @@
-// 나: 참여자 번호·설문 · 자란 길 · 그동안 한 돌봄 · 내 식물 등록 · 끌리는 활동 · 글씨 크게 · 소리 · 그린테라피와 나누는 것(항목별) · 저장 상태
+// 나: 참여자 번호·설문 · 자란 길 · 그동안 한 돌봄 · 내 식물 등록 · 끌리는 활동 · 글씨 크게 · 소리 · 그린테라피에 보내는 기록(항목별) · 저장 상태
 // 동의(11/7 회의): 항목별 체크 5개. 끈 항목은 서버로 안 보냄(data/sync.ts), 바꿀 때마다 saveUser 가 consent_log 남김
 // 참여자 번호: 설문지에 적는 4자. 이전 버전 사용자는 화면 열 때 만들어 줌
 // TODO(개발): 동의 철회 시 이미 올라간 서버 데이터 처리, 닉네임 변경, 계정 연결
@@ -10,10 +10,10 @@ import Chip from '../components/Chip'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
 import PlantCharacter from '../components/PlantCharacter'
-import { type PatLine, patLine, rubLine } from '../data/voice'
+import { type PatLine, patLine, rubLine, untilNext } from '../data/voice'
 import PictureBox, { Caption } from '../components/diary/PictureBox'
 import { ACTIVITIES, CATEGORY_META, PLANT_KINDS } from '../data/mockData'
-import { STAGE_ICON, STAGE_THRESHOLDS } from '../data/plant'
+import { STAGE_ICON, STAGE_THRESHOLDS, pointsToNextStage } from '../data/plant'
 import Sticker from '../components/Sticker'
 import { currentMood, getMission, getPlant, getUser, listMissionLogs, newParticipantCode, resetAll, saveUser, todayKey, usedDays } from '../data/store'
 import { logEvent, onSyncChange, pendingCount } from '../data/sync'
@@ -22,9 +22,9 @@ import Button from '../components/Button'
 import KakaoShareButton from '../components/KakaoShareButton'
 import { appUrl } from '../lib/share'
 import { isCloud } from '../lib/supabase'
-import { surveyUrl } from '../lib/survey'
+import { surveyOpen, surveyUrl } from '../lib/survey'
 
-/** 그린테라피와 나누는 항목 (data/types.ts Consent) */
+/** 그린테라피에 보내는 항목 (data/types.ts Consent) */
 const CONSENT_ITEMS: { key: ConsentKey; label: string }[] = [
   { key: 'weather', label: '날씨(감정)와 감정 이름' },
   { key: 'scores', label: '의미도·마음 점수·마음 키 재기' },
@@ -79,6 +79,7 @@ export default function Me() {
 
   // 앱을 쓴 날 수 (날짜 차이가 아니라 실제로 연 날만 셈)
   const dday = usedDays()
+  const nextStage = STAGE_THRESHOLDS[STAGE_THRESHOLDS.findIndex((t) => t.stage === plant.stage) + 1]?.stage
   const logs = listMissionLogs()
   const savePlant = (p: MyPlant | null) => update({ ...user, plant: p, hasPlant: !!p })
   const survey = surveyUrl(user.participantCode ?? '')
@@ -112,17 +113,19 @@ export default function Me() {
           </Caption>
         </div>
 
-        {/* 참여자 번호: 설문지에 적어서 앱 기록과 설문을 사람 단위로 잇기 */}
-        <section>
-          <p className="t-meta">참여자 번호</p>
-          <p className="t-meta text-[30px] font-bold tracking-[0.2em] text-text">{user.participantCode}</p>
-          <p className="t-desc mt-1">설문지에 이 번호를 적어줘. 기기를 바꿔도 네 기록을 찾을 수 있어.</p>
-          {survey && (
-            <Button full className="mt-4" onClick={openSurvey}>
-              설문하러 가기 (3분)
-            </Button>
-          )}
-        </section>
+        {/* 참여자 번호: 설문지에 적어서 앱 기록과 설문을 사람 단위로 잇기. 설문이 끝나면(SURVEY_END) 통째로 숨김 */}
+        {surveyOpen() && (
+          <section>
+            <p className="t-meta">참여자 번호</p>
+            <p className="t-meta text-[30px] font-bold tracking-[0.2em] text-text">{user.participantCode}</p>
+            <p className="t-desc mt-1">설문지에 이 번호를 적어줘. 기기를 바꿔도 네 기록을 찾을 수 있어.</p>
+            {survey && (
+              <Button full className="mt-4" onClick={openSurvey}>
+                설문하러 가기 (3분)
+              </Button>
+            )}
+          </section>
+        )}
 
         {/* 워크숍 동료·친구 초대: 카톡으로 링크(워크숍 코드 포함). 열면 온보딩에 코드가 채워져 있음 */}
         <KakaoShareButton
@@ -150,6 +153,8 @@ export default function Me() {
               )
             })}
           </ol>
+          {/* 다음 단계까지 남은 날 (오늘 화면과 같은 말) */}
+          <p className="font-hand mt-3 text-center text-[17px] text-muted">{untilNext(pointsToNextStage(plant.points), nextStage)}</p>
           <p className="t-section mt-6">그동안 한 미션</p>
           {logs.length === 0 ? (
             <p className="t-desc mt-1 text-[15px]">미션 하나 할 때마다 여기 스티커 하나씩 붙여줄게.</p>
@@ -198,9 +203,10 @@ export default function Me() {
           </CheckBox>
         </div>
 
-        {/* 그린테라피와 나누는 것: 항목별로 언제든 켜고 끔 */}
+        {/* 그린테라피에 보내는 기록: 항목별로 언제든 켜고 끔. 누가·무엇을·왜를 온보딩 동의와 같은 말로 */}
         <section data-help="consent">
-          <h2 className="t-section">그린테라피랑 나누는 것</h2>
+          <h2 className="t-section">그린테라피에 보내는 기록</h2>
+          <p className="t-desc mt-1">체크한 항목을 그린테라피(새 잎을 같이 만든 마음돌봄 기관)에 보내. 마음돌봄 프로그램이 도움이 되는지 보고 더 잘 만드는 데 써. 다른 사용자한테는 안 보여.</p>
           <ul className="mt-2 flex flex-col">
             {CONSENT_ITEMS.map(({ key, label }) => (
               <li key={key} className="border-b-2 border-dashed border-line py-2.5">
@@ -224,6 +230,10 @@ export default function Me() {
             기록 전부 지우기
           </button>
           <BrandIcon name="logotype" className="mt-4 h-10 bg-cloud" label="Green Therapy" />
+          {/* 앱 밖 실제 마음돌봄 활동으로 잇기 (설문: 실제 마음돌봄 활동과의 연결) */}
+          <a href="https://www.greentherapy.kr/" target="_blank" rel="noopener noreferrer" className="text-muted underline underline-offset-4">
+            그린테라피 마음돌봄 프로그램 둘러보기
+          </a>
           {isCloud() && pending > 0 && <p className="t-meta">아직 못 보낸 기록 {pending}개 (연결되면 보내)</p>}
         </div>
       </div>
@@ -231,7 +241,7 @@ export default function Me() {
   )
 }
 
-const KIND_ICON = { 다육: 'seed', 허브: 'sprout', 관엽: 'tree', 꽃: 'flower', 모르겠어: 'sprout' } as const
+const KIND_ICON = { 다육: 'seed', 허브: 'sprout', 관엽: 'tree', 꽃: 'flower', 나무: 'tree', 모르겠어: 'sprout' } as const
 
 /** 내 식물 등록: 이름·종류·데려온 날. 등록하면 돌봄 문구에 이름이 들어감 ("초록이 흙 한번 만져볼까?") */
 function MyPlantSection({ plant, onSave }: { plant: MyPlant | null; onSave: (p: MyPlant | null) => void }) {

@@ -23,7 +23,7 @@ export const MISSIONS: Mission[] = [
     title: '잎 하나 들여다보기',
     category: '식물',
     week: 1,
-    minutes: 5,
+    minutes: 1, // 타이머(60초)와 맞춤. 설문: "5분이라더니 1분 타이머"
     needsPlant: false,
     bestAt: 'night',
     programId: 'PG007',
@@ -32,6 +32,7 @@ export const MISSIONS: Mission[] = [
     invite: '오늘은 잎 하나 가만히 들여다볼까?',
     reflect: '그 잎이랑 나랑\n닮은 데가 있다면?',
     draw: '아까 본 잎,\n생각나는 대로 따라 그려봐',
+    dailyTip: '내일 길 가다 잎 하나 보이면, 3초만 멈춰서 색이 몇 가지인지 세어봐.',
     guide: [
       { kind: 'breathe', text: '잎 보기 전에,\n숨부터', breaths: 2 },
       {
@@ -57,6 +58,7 @@ export const MISSIONS: Mission[] = [
     invite: '오늘은 10분만 같이 걸을까?',
     reflect: '걷고 나니\n어디가 좀 풀렸지?',
     draw: '걷다가 찾은\n초록 하나 그려줘',
+    dailyTip: '내일 집에 가는 길, 한 블록만 돌아서 걸어봐. 초록 하나 찾으면 성공.',
     guide: [
       // 걷기 전에 따로 확인하지 않고, 타이머가 가는 동안 걸으면서 하나씩 체크
       {
@@ -83,6 +85,7 @@ export const MISSIONS: Mission[] = [
     invite: '오늘은 {plant} 흙 한번 만져볼까?',
     reflect: '식물한테 해준 거 중에\n나한테도 필요한 건?',
     draw: '오늘 내 식물 얼굴\n그려줘',
+    dailyTip: '물 주기 전엔 늘 흙부터 만져봐. 손가락 한 마디면 돼.',
     guide: [
       { kind: 'breathe', text: '식물 앞에서\n숨 한 번', breaths: 1 },
       { kind: 'do', text: '손가락 한 마디만큼\n흙에 쏙', checklist: ['말랐으면 화분 밑으로 나올 때까지 물\n축축하면 오늘은 물 패스', '시든 잎 있으면 살살 정리', '새 잎 났나 찾아보기'] },
@@ -103,6 +106,7 @@ export const MISSIONS: Mission[] = [
     invite: '오늘 마음에 든 꽃잎 하나 간직해볼까?',
     reflect: '오늘 간직하고 싶은 순간은\n언제였지?',
     draw: '주운 꽃잎 모양\n따라 그려봐',
+    dailyTip: '정해둔 날에 책을 펴봐. 꽃잎 주운 날 마음도 같이 떠올려보자.',
     guide: [
       { kind: 'do', text: '마음이 머문\n꽃잎 하나 줍기', checklist: ['떨어진 거 위주로', '모양 마음에 드는 걸로', '왜 이게 눈에 띄었는지 생각해보기'] },
       { kind: 'do', text: '책 사이에 끼우기', checklist: ['종이 한 장 덧대기', '책 덮고 무거운 거 올리기', '며칠 뒤에 열어볼 날 정하기'] },
@@ -123,6 +127,7 @@ export const MISSIONS: Mission[] = [
     invite: '오늘은 햇빛을 5분만 쬐어볼까?',
     reflect: '지금 나한테 필요한 쉼은\n어떤 모양?',
     draw: '햇빛이 닿았던 곳에\n동그라미 쳐봐',
+    dailyTip: '내일 아침 커튼 열 때, 창가에서 숨 세 번만 쉬고 가.',
     guide: [
       { kind: 'breathe', text: '햇빛 쪽으로 앉아서,\n숨 세 번', breaths: 3 },
       {
@@ -139,7 +144,7 @@ export const MISSIONS: Mission[] = [
     title: '향으로 마음 환기하기',
     category: '감각',
     week: 1,
-    minutes: 3,
+    minutes: 2, // 타이머(120초)와 맞춤
     needsPlant: false,
     bestAt: 'night',
     programId: 'PG001',
@@ -148,11 +153,12 @@ export const MISSIONS: Mission[] = [
     invite: '오늘은 좋아하는 향 하나 맡아볼까?',
     reflect: '향 맡고 나서\n마음이 어디로 갔지?',
     draw: '그 향을\n색이나 선으로 그린다면?',
+    dailyTip: '답답할 때 오늘 맡은 그 향을 꺼내서 숨 세 번 들이마셔봐.',
     guide: [
       {
         kind: 'timer',
         text: '향을 느껴봐',
-        seconds: 90,
+        seconds: 120,
         cues: ['첫 숨, 무슨 향이야?', '둘째 숨, 달라졌어?', '셋째 숨, 떠오르는 거 있어?'],
       },
     ],
@@ -170,6 +176,7 @@ export const MISSIONS: Mission[] = [
     invite: '오늘은 누구랑 식물 얘기 해볼까?',
     reflect: '얘기하면서\n어떤 마음이 들었지?',
     draw: '그 사람이 좋아한다던\n식물 그려봐',
+    dailyTip: '그 사람이 말한 식물, 길에서 보이면 사진 찍어서 보내줘.',
     guide: [
       { kind: 'do', text: '딱 한 명한테\n물어보기', copyText: '갑자기 궁금해서! 요즘 좋아하는 식물이나 꽃 있어? 🌱', checklist: ['답 오면 왜 좋은지도 물어보기'] },
     ],
@@ -206,4 +213,4 @@ export const MOCK_LETTERS: { text: string; stamp: import('./types').Stamp; weath
 
 
 // 내 식물 종류 (온보딩, 나 탭에서 같이 씀)
-export const PLANT_KINDS: import('./types').PlantKind[] = ['다육', '허브', '관엽', '꽃', '모르겠어']
+export const PLANT_KINDS: import('./types').PlantKind[] = ['다육', '허브', '관엽', '꽃', '나무', '모르겠어']

@@ -55,7 +55,7 @@ const PAGES: Record<string, { title: string; steps: Step[] }> = {
     steps: [
       { target: 'me-plant', text: '내 새 잎과 함께한 날(D+)을 볼 수 있어.' },
       { target: 'settings', text: '글씨 크기와 소리를 바꿀 수 있어.\n오른쪽 위 사용법 버튼을 보일지도 여기서 고를 수 있어.' },
-      { target: 'consent', text: '그린테라피랑 나눌 기록을 항목별로 고를 수 있어.' },
+      { target: 'consent', text: '그린테라피에 보낼 기록을 항목별로 고를 수 있어.' },
     ],
   },
 }

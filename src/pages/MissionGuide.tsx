@@ -1,5 +1,6 @@
 // 미션 가이드: "해볼게요" 누른 뒤 한 장면씩 넘기며 진행
-//   (활동 전 날씨) → 미션별 장면(숨 고르기·타이머·할 일) → 돌아보기 → 표현하기 → 지금 날씨 → 의미도·마음(1~5)
+//   (활동 전 날씨) → 미션별 장면(숨 고르기·타이머·할 일) → 돌아보기 → 표현하기 → 지금 날씨 → 의미도·마음(1~5) → 마무리
+//   마무리(설문: "끝났는지, 다음에 뭘 하는지 모르겠다"): 오늘 한 것 · 새 잎 자란 정도 · 일상에서 이어가기 · (편지·카톡 권유) · 홈으로
 // 장면 위 라벨은 그린테라피 5단계 이름. 실제로 거친 단계는 MissionLog.steps 로 저장(운영자 "단계별 참여")
 // 앱을 나갔다 와도 같은 장면에서 이어짐(store.saveGuideProgress). 언제든 그만둘 수 있고 벌점 없음
 // TODO(개발): 사진·그림 원본 업로드(스토리지 연결), 그림 진행 중 저장
@@ -20,6 +21,8 @@ import BreathGuide from '../components/guide/BreathGuide'
 import DoStep from '../components/guide/DoStep'
 import GuideTimer, { type TimerValue } from '../components/guide/GuideTimer'
 import { CATEGORY_META } from '../data/mockData'
+import { STAGE_ICON, STAGE_THRESHOLDS, pointsToNextStage, stageFromPoints } from '../data/plant'
+import { untilNext } from '../data/voice'
 import {
   addCheckIn,
   addMissionLog,
@@ -77,9 +80,10 @@ export default function MissionGuide() {
   const [after, setAfter] = useState<Emotion | null>(null)
   const [askQuit, setAskQuit] = useState(false)
   const [saving, setSaving] = useState(false)
-  // 다 끝나면: 이 미션 우표로 편지 한 통 써보자고 권함 (오늘 아직 안 보냈을 때만)
-  // 그림을 남겼으면: 카톡으로 친구·워크숍 동료에게 보낼 수 있게 (편지를 이미 보낸 날도 이 화면을 보여줌)
-  const [invite, setInvite] = useState<{ stamp: Stamp; isNew: boolean; grown: { before: number; after: number }; letter: boolean; drawing: string | null } | null>(null)
+  // 다 끝나면 늘 마무리 화면: 오늘 한 것 + 이어가기 + 홈으로
+  //   편지: 이 미션 우표로 한 통 써보자고 권함 (오늘 아직 안 보냈을 때만)
+  //   그림을 남겼으면: 카톡으로 친구·워크숍 동료에게 보낼 수 있게
+  const [done, setDone] = useState<{ stamp: Stamp; isNew: boolean; grown: { before: number; after: number }; letter: boolean; drawing: string | null } | null>(null)
 
   const scenes: Scene[] = mission
     ? [
@@ -167,8 +171,7 @@ export default function MissionGuide() {
     const grown = { before: points, after: getPlant().points }
     const letter = !sentLetterToday()
     const then = () => {
-      if (!letter && !photo) return navigate('/', { replace: true, state: { grown } })
-      setInvite({ stamp, isNew, grown, letter, drawing: photo })
+      setDone({ stamp, isNew, grown, letter, drawing: photo })
       window.scrollTo(0, 0)
     }
     // "마음은 괜찮아?"가 2점 이하면: 기록은 저장하고, 도움 안내를 먼저 띄운 뒤 닫으면 원래 다음 화면으로
@@ -176,63 +179,100 @@ export default function MissionGuide() {
     then()
   }
 
-  if (invite) {
-    const home = () => navigate('/', { replace: true, state: { grown: invite.grown } })
+  if (done) {
+    // 홈으로 갈 때 grown 을 넘겨야 오늘 화면에서 자라는 모습(단계가 바뀌면 축하)을 보여줌
+    const home = () => navigate('/', { replace: true, state: { grown: done.grown } })
     const code = getUser()?.workshopCode
-    const shareDrawing = invite.drawing && (
+    const points = done.grown.after
+    const stage = stageFromPoints(points)
+    const nextStage = STAGE_THRESHOLDS[STAGE_THRESHOLDS.findIndex((t) => t.stage === stage) + 1]?.stage
+    const grewUp = stageFromPoints(done.grown.before) !== stage
+    const shareDrawing = done.drawing && (
       <KakaoShareButton
-        variant={invite.letter ? 'link' : 'kakao'}
-        className={invite.letter ? '' : 'w-full'}
+        variant={done.letter ? 'link' : 'kakao'}
+        className={done.letter ? '' : 'w-full'}
         make={async () => ({
           title: '새 잎 그림일기',
           text: `오늘 '${mission.title}' 해봤어.`,
           url: appUrl(code ? { code } : undefined),
-          image: await makeCard({ label: mission.title, text: reflection.trim() || `오늘 '${mission.title}' 해봤어.`, drawing: invite.drawing }),
+          image: await makeCard({ label: mission.title, text: reflection.trim() || `오늘 '${mission.title}' 해봤어.`, drawing: done.drawing }),
         })}
       >
-        {invite.letter ? `오늘 ${expressBy === 'photo' ? '사진' : '그림'}, 카톡으로 보여주기` : '카톡으로 보여주기'}
+        {done.letter ? `오늘 ${expressBy === 'photo' ? '사진' : '그림'}, 카톡으로 보여주기` : '카톡으로 보여주기'}
       </KakaoShareButton>
     )
     return (
       <div className="flex min-h-dvh flex-col">
-        <main className="anim-fade-up flex flex-1 flex-col items-center justify-center gap-8 px-5 pb-6 pt-[max(env(safe-area-inset-top),24px)]">
-          {invite.letter ? (
-            <>
-              <Speech className="max-w-[90%]">
-                {invite.isNew ? '새 우표 생겼다!\n' : ''}
-                이 우표 붙여서
-                {'\n'}편지 한 통 보내볼래?
-              </Speech>
-              <StampMark stamp={invite.stamp} className="anim-grow size-28 [&>*]:h-16 [&>*]:max-w-20" />
-              <p className="t-desc text-center text-[15px]">
-                오늘 네가 듣고 싶었던 말을
-                <br />
-                누군가한테 대신 해주는 거야.
-              </p>
-            </>
-          ) : (
-            <>
-              <Speech className="max-w-[90%]">{expressBy === 'photo' ? '좋은 사진이다!\n누구한테 보여줄래?' : '잘 그렸다!\n누구한테 보여줄래?'}</Speech>
-              <div className="sketch w-[80%] p-1.5 [--sketch-fill:#fff]">
-                <img src={invite.drawing ?? ''} alt={expressBy === 'photo' ? '오늘 찍은 사진' : '오늘 그린 그림'} className="w-full" />
-              </div>
-            </>
+        <main className="anim-fade-up flex flex-1 flex-col gap-6 px-5 pb-6 pt-[max(env(safe-area-inset-top),24px)]">
+          {/* 오늘 한 것: 끝났다는 것과 새 잎이 어디까지 자랐는지 */}
+          <section className="flex flex-col items-center text-center">
+            <h1 className="t-title text-[28px]">오늘 미션 완료!</h1>
+            <p className="t-desc mt-1">{mission.title}</p>
+            <ol className="mt-5 flex w-full items-end justify-between px-1" aria-label={`성장 단계: 지금 ${stage}`}>
+              {STAGE_THRESHOLDS.map((t, i) => {
+                const idx = STAGE_THRESHOLDS.findIndex((x) => x.stage === stage)
+                return (
+                  <li key={t.stage} className="flex flex-col items-center gap-1">
+                    <BrandIcon name={STAGE_ICON[t.stage]} className={`h-9 w-11 max-w-none ${i <= idx ? 'bg-primary' : 'bg-cloud'} ${i === idx ? 'anim-grow' : ''}`} />
+                    <span className={`text-[13px] ${i === idx ? 'font-bold underline underline-offset-4' : 'text-muted'}`}>{t.stage}</span>
+                  </li>
+                )
+              })}
+            </ol>
+            <p className="t-item mt-4">
+              지금까지 새 잎을 돌본 날 <span className="text-primary">{points}일</span>
+            </p>
+            {grewUp && <p className="t-q mt-1 text-primary">새 잎이 자랐어! 홈에서 만나봐.</p>}
+            <p className="font-hand mt-1 text-[17px] text-muted">{untilNext(pointsToNextStage(points), nextStage)}</p>
+          </section>
+
+          {/* 일상에서 이어가기: 앱 없이 내일 해볼 한 가지 */}
+          {mission.dailyTip && (
+            <section className="sketch sketch-alt px-4 py-4 [--sketch-line:#b9b2a6]">
+              <h2 className="t-q">일상에서 이어가기</h2>
+              <p className="t-body mt-1.5">{mission.dailyTip}</p>
+            </section>
           )}
+
+          {done.letter ? (
+            <section className="flex items-center gap-4 border-t-2 border-dashed border-line pt-5">
+              <StampMark stamp={done.stamp} className="anim-grow size-20 shrink-0 [&>*]:h-11 [&>*]:max-w-14" />
+              <div>
+                <p className="t-q whitespace-pre-line">{done.isNew ? '새 우표 생겼다!\n' : ''}이 우표 붙여서 편지 한 통 보내볼래?</p>
+                <p className="t-desc mt-1">오늘 네가 듣고 싶었던 말을 누군가한테 대신 해주는 거야.</p>
+              </div>
+            </section>
+          ) : (
+            done.drawing && (
+              <section className="flex flex-col items-center gap-4 border-t-2 border-dashed border-line pt-6">
+                <Speech className="max-w-[90%]">{expressBy === 'photo' ? '좋은 사진이다!\n누구한테 보여줄래?' : '잘 그렸다!\n누구한테 보여줄래?'}</Speech>
+                <div className="sketch w-[60%] p-1.5 [--sketch-fill:#fff]">
+                  <img src={done.drawing} alt={expressBy === 'photo' ? '오늘 찍은 사진' : '오늘 그린 그림'} className="w-full" />
+                </div>
+              </section>
+            )
+          )}
+          {/* 편지를 권하는 날엔 그림 카톡 공유를 글자 링크로 본문에 (아래 버튼 칸이 화면을 덜 가리게) */}
+          {done.letter && shareDrawing}
         </main>
-        <footer className="sticky bottom-0 flex flex-col gap-1 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
-          {invite.letter ? (
-            <>
-              <Button full onClick={() => navigate(`/mail/write?stamp=${invite.stamp}`, { replace: true, state: { grown: invite.grown } })}>
+        <footer className="sticky bottom-0 flex flex-col gap-2 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
+          {done.letter ? (
+            <div className="grid grid-cols-2 gap-3">
+              <Button full variant="ink" onClick={home}>
+                홈으로
+              </Button>
+              <Button full className="px-2" onClick={() => navigate(`/mail/write?stamp=${done.stamp}`, { replace: true, state: { grown: done.grown } })}>
                 편지 쓰러 가기
               </Button>
-              {shareDrawing}
-            </>
+            </div>
           ) : (
-            shareDrawing
+            <>
+              {shareDrawing}
+              <Button full variant={done.drawing ? 'ink' : 'primary'} onClick={home}>
+                홈으로
+              </Button>
+            </>
           )}
-          <button onClick={home} className="min-h-11 text-[14px] font-medium text-muted">
-            {invite.letter ? '다음에 할래' : '괜찮아, 그냥 둘래'}
-          </button>
         </footer>
       </div>
     )
