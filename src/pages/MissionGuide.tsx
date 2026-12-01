@@ -203,12 +203,12 @@ export default function MissionGuide() {
     )
     return (
       <div className="flex min-h-dvh flex-col">
-        <main className="anim-fade-up flex flex-1 flex-col gap-7 px-5 pb-6 pt-[max(env(safe-area-inset-top),28px)]">
+        <main className="anim-fade-up flex flex-1 flex-col gap-6 px-5 pb-6 pt-[max(env(safe-area-inset-top),24px)]">
           {/* 오늘 한 것: 끝났다는 것과 새 잎이 어디까지 자랐는지 */}
           <section className="flex flex-col items-center text-center">
             <h1 className="t-title text-[28px]">오늘 미션 완료!</h1>
             <p className="t-desc mt-1">{mission.title}</p>
-            <ol className="mt-6 flex w-full items-end justify-between px-1" aria-label={`성장 단계: 지금 ${stage}`}>
+            <ol className="mt-5 flex w-full items-end justify-between px-1" aria-label={`성장 단계: 지금 ${stage}`}>
               {STAGE_THRESHOLDS.map((t, i) => {
                 const idx = STAGE_THRESHOLDS.findIndex((x) => x.stage === stage)
                 return (
@@ -219,10 +219,11 @@ export default function MissionGuide() {
                 )
               })}
             </ol>
-            <p className="t-item mt-5">
+            <p className="t-item mt-4">
               지금까지 새 잎을 돌본 날 <span className="text-primary">{points}일</span>
             </p>
-            <p className="font-hand mt-1 text-[17px] text-muted">{grewUp ? '새 잎이 자랐어! 홈에서 만나봐.' : untilNext(pointsToNextStage(points), nextStage)}</p>
+            {grewUp && <p className="t-q mt-1 text-primary">새 잎이 자랐어! 홈에서 만나봐.</p>}
+            <p className="font-hand mt-1 text-[17px] text-muted">{untilNext(pointsToNextStage(points), nextStage)}</p>
           </section>
 
           {/* 일상에서 이어가기: 앱 없이 내일 해볼 한 가지 */}
@@ -234,7 +235,7 @@ export default function MissionGuide() {
           )}
 
           {done.letter ? (
-            <section className="flex items-center gap-4 border-t-2 border-dashed border-line pt-6">
+            <section className="flex items-center gap-4 border-t-2 border-dashed border-line pt-5">
               <StampMark stamp={done.stamp} className="anim-grow size-20 shrink-0 [&>*]:h-11 [&>*]:max-w-14" />
               <div>
                 <p className="t-q whitespace-pre-line">{done.isNew ? '새 우표 생겼다!\n' : ''}이 우표 붙여서 편지 한 통 보내볼래?</p>
@@ -251,17 +252,27 @@ export default function MissionGuide() {
               </section>
             )
           )}
+          {/* 편지를 권하는 날엔 그림 카톡 공유를 글자 링크로 본문에 (아래 버튼 칸이 화면을 덜 가리게) */}
+          {done.letter && shareDrawing}
         </main>
         <footer className="sticky bottom-0 flex flex-col gap-2 paper px-5 pb-[max(env(safe-area-inset-bottom),16px)] pt-3">
-          {done.letter && (
-            <Button full onClick={() => navigate(`/mail/write?stamp=${done.stamp}`, { replace: true, state: { grown: done.grown } })}>
-              편지 쓰러 가기
-            </Button>
+          {done.letter ? (
+            <div className="grid grid-cols-2 gap-3">
+              <Button full variant="ink" onClick={home}>
+                홈으로
+              </Button>
+              <Button full className="px-2" onClick={() => navigate(`/mail/write?stamp=${done.stamp}`, { replace: true, state: { grown: done.grown } })}>
+                편지 쓰러 가기
+              </Button>
+            </div>
+          ) : (
+            <>
+              {shareDrawing}
+              <Button full variant={done.drawing ? 'ink' : 'primary'} onClick={home}>
+                홈으로
+              </Button>
+            </>
           )}
-          {shareDrawing}
-          <Button full variant={done.letter || done.drawing ? 'ink' : 'primary'} onClick={home}>
-            홈으로
-          </Button>
         </footer>
       </div>
     )
