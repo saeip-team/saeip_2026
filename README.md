@@ -181,12 +181,12 @@ npm run lint     # 코드 검사 (oxlint)
 
 ### 팀 새 잎 (Team Saeip)
 
-| 이름 | 역할 | 담당 업무 | GitHub |
-|---|---|---|---|
-| 전재민 | 팀장 · 대외협력 | 그린테라피와의 협업 및 소통, 사용자 설문 설계·홍보·분석, 프로젝트 일정 및 회의 관리 | [@jaeminjeon028-web](https://github.com/jaeminjeon028-web) |
-| 윤종훈 | PM · 개발 | 서비스 기획, 사용자 흐름 설계, 서버 및 데이터베이스(Supabase), 서비스 배포, 사운드 구현 | [@jonghun10001-ctrl](https://github.com/jonghun10001-ctrl) |
-| 최유리 | UI/UX 디자인 | UI/UX 설계, 캐릭터 디자인, 서비스 문구, 디자인 시스템 구축 | [@3ylree-coder](https://github.com/3ylree-coder) |
-| 천희영 | 개발 | 프론트엔드 구현, 미션 추천, 사용 안내 및 커뮤니티 기능 개발 | [@cjsgmldud](https://github.com/cjsgmldud) |
+| 이름 | 소속 | 역할 및 담당 업무 | 연락처 |
+|:---:|---|---|---|
+| 전재민 | KAIST 전기및전자공학부 20학번 | **팀장 · 대외협력**<br>기관 협업, 사용자 조사, 프로젝트 관리 | [GitHub](https://github.com/jaeminjeon028-web) |
+| 윤종훈 | 소속 기입 | **PM · 개발**<br>서비스 기획, 서버·DB, 배포, 사운드 | [GitHub](https://github.com/jonghun10001-ctrl) |
+| 최유리 | 소속 기입 | **UI/UX 디자인**<br>UI/UX, 캐릭터, 문구, 디자인 시스템 | [GitHub](https://github.com/3ylree-coder) |
+| 천희영 | 소속 기입 | **프론트엔드 개발**<br>미션 추천, 사용 안내, 커뮤니티 | [GitHub](https://github.com/cjsgmldud) |
 
 ### 멘토 (Kakao Mentors)
 
