@@ -168,7 +168,7 @@ npm run lint     # 코드 검사 (oxlint)
 
 ## 5. 연관 자료
 
-- **최종 발표 자료:** (12/4 업로드 후 링크)
+- **최종 발표 자료:** https://www.figma.com/slides/BH09bIS6oSEbnUCGkouuYw
 - **펠로우 조직:** [그린테라피 공식 홈페이지](https://www.greentherapy.kr/) · [Instagram](https://www.instagram.com/green.therapy.kr/)
 - **테크포임팩트:** [캠퍼스 프로젝트](https://techforimpact.io/campus/project)
 - **설계 기록:** [DESIGN.md](DESIGN.md) (UI/UX 설계 과정), [UX-v3-notes.md](UX-v3-notes.md) (사용자 유형 및 시나리오 검토)
