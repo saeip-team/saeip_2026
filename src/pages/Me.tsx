@@ -22,7 +22,7 @@ import Button from '../components/Button'
 import KakaoShareButton from '../components/KakaoShareButton'
 import { appUrl } from '../lib/share'
 import { isCloud } from '../lib/supabase'
-import { surveyUrl } from '../lib/survey'
+import { surveyOpen, surveyUrl } from '../lib/survey'
 
 /** 그린테라피에 보내는 항목 (data/types.ts Consent) */
 const CONSENT_ITEMS: { key: ConsentKey; label: string }[] = [
@@ -113,17 +113,19 @@ export default function Me() {
           </Caption>
         </div>
 
-        {/* 참여자 번호: 설문지에 적어서 앱 기록과 설문을 사람 단위로 잇기 */}
-        <section>
-          <p className="t-meta">참여자 번호</p>
-          <p className="t-meta text-[30px] font-bold tracking-[0.2em] text-text">{user.participantCode}</p>
-          <p className="t-desc mt-1">설문지에 이 번호를 적어줘. 기기를 바꿔도 네 기록을 찾을 수 있어.</p>
-          {survey && (
-            <Button full className="mt-4" onClick={openSurvey}>
-              설문하러 가기 (3분)
-            </Button>
-          )}
-        </section>
+        {/* 참여자 번호: 설문지에 적어서 앱 기록과 설문을 사람 단위로 잇기. 설문이 끝나면(SURVEY_END) 통째로 숨김 */}
+        {surveyOpen() && (
+          <section>
+            <p className="t-meta">참여자 번호</p>
+            <p className="t-meta text-[30px] font-bold tracking-[0.2em] text-text">{user.participantCode}</p>
+            <p className="t-desc mt-1">설문지에 이 번호를 적어줘. 기기를 바꿔도 네 기록을 찾을 수 있어.</p>
+            {survey && (
+              <Button full className="mt-4" onClick={openSurvey}>
+                설문하러 가기 (3분)
+              </Button>
+            )}
+          </section>
+        )}
 
         {/* 워크숍 동료·친구 초대: 카톡으로 링크(워크숍 코드 포함). 열면 온보딩에 코드가 채워져 있음 */}
         <KakaoShareButton
