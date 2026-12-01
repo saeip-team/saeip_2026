@@ -121,5 +121,15 @@ npm run lint     # 코드 검사 (oxlint)
 | 천희영 | 개발 | 프론트엔드, 미션 추천, 사용법 안내, 커뮤니티 | [@cjsgmldud](https://github.com/cjsgmldud) |
 
 - **연락 채널**: 위 GitHub 계정 (팀 공용 연락처: 기입 예정)
-- **펠로우**: 그린테라피 최유진 대표 (식물 매개 마음돌봄 예비사회적기업)
-- **멘토**: 카카오 멘토 (성함 기입 예정)
+### 멘토 (Kakao Mentors)
+
+| 이름 | 소속 | 직무 | 역할 |
+|---|---|---|---|
+| 사이먼 (Simon) | 카카오맵 | 개발 | 메인 멘토, 기술 멘토링 |
+| 썸머 (Summer) | 카카오 | 기획 | 문제 정의 및 솔루션 기획 멘토링 |
+
+### 펠로우 (Fellow)
+
+- **최유진 대표** — 그린테라피 (식물 매개 마음돌봄 예비사회적기업)
+- [공식 홈페이지](https://www.greentherapy.kr/)
+- [Instagram](https://www.instagram.com/green.therapy.kr/)
