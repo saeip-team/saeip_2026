@@ -29,6 +29,12 @@ KAIST 테크포임팩트 2026 가을 · 펠로우 조직: [그린테라피](http
    맑음·쨍쨍)          시간대 반영)            감각·대화)         날씨 비교)          →나무→열매)
 ```
 
+| 마음 날씨 | 미션 고르기 | 미션 (타이머) | 끝 화면 |
+|---|---|---|---|
+| <img src="docs/screenshots/final/02_checkin.png" width="180"> | <img src="docs/screenshots/final/03_missions.png" width="180"> | <img src="docs/screenshots/final/05_guide_timer.png" width="180"> | <img src="docs/screenshots/final/06_finish.png" width="180"> |
+| **홈 (새 잎 성장)** | **내 기록** | **커뮤니티** | **프로필** |
+| <img src="docs/screenshots/final/01_home.png" width="180"> | <img src="docs/screenshots/final/07_journal.png" width="180"> | <img src="docs/screenshots/final/08_community.png" width="180"> | <img src="docs/screenshots/final/09_profile.png" width="180"> |
+
 | 화면 | 하는 일 |
 |---|---|
 | 홈 | 오늘의 그림일기 한 장. 새 잎 캐릭터가 말을 걸고, 다음 성장 단계까지 남은 날을 알려 줌 |
