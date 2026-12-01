@@ -18,7 +18,8 @@ export default function PageHeader({ title, back = false, sub, right, sticky = t
       <div className="flex min-h-12 items-center gap-1">
         {back && (
           <button
-            onClick={() => navigate(-1)}
+            // 앱 안에서 넘어온 기록이 없으면(링크로 바로 열었을 때 등) 앱 밖으로 나가지 않게 오늘 화면으로
+            onClick={() => (window.history.state?.idx === 0 ? navigate('/') : navigate(-1))}
             className="-ml-2 flex size-11 items-center justify-center text-[22px] leading-none"
             aria-label="뒤로"
           >
