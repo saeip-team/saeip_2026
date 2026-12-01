@@ -206,7 +206,7 @@ export default function Me() {
         {/* 그린테라피에 보내는 기록: 항목별로 언제든 켜고 끔. 누가·무엇을·왜를 온보딩 동의와 같은 말로 */}
         <section data-help="consent">
           <h2 className="t-section">그린테라피에 보내는 기록</h2>
-          <p className="t-desc mt-1">체크한 항목만 그린테라피(새 잎을 같이 만든 마음돌봄 기관)에 보내. 마음돌봄 프로그램이 도움이 되는지 보고 더 잘 만드는 데 써. 다른 사용자한테는 안 보여.</p>
+          <p className="t-desc mt-1">체크한 항목을 그린테라피(새 잎을 같이 만든 마음돌봄 기관)에 보내. 마음돌봄 프로그램이 도움이 되는지 보고 더 잘 만드는 데 써. 다른 사용자한테는 안 보여.</p>
           <ul className="mt-2 flex flex-col">
             {CONSENT_ITEMS.map(({ key, label }) => (
               <li key={key} className="border-b-2 border-dashed border-line py-2.5">
