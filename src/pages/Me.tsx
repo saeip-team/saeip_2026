@@ -10,10 +10,10 @@ import Chip from '../components/Chip'
 import PageHeader from '../components/PageHeader'
 import Speech from '../components/Speech'
 import PlantCharacter from '../components/PlantCharacter'
-import { type PatLine, patLine, rubLine } from '../data/voice'
+import { type PatLine, patLine, rubLine, untilNext } from '../data/voice'
 import PictureBox, { Caption } from '../components/diary/PictureBox'
 import { ACTIVITIES, CATEGORY_META, PLANT_KINDS } from '../data/mockData'
-import { STAGE_ICON, STAGE_THRESHOLDS } from '../data/plant'
+import { STAGE_ICON, STAGE_THRESHOLDS, pointsToNextStage } from '../data/plant'
 import Sticker from '../components/Sticker'
 import { currentMood, getMission, getPlant, getUser, listMissionLogs, newParticipantCode, resetAll, saveUser, todayKey, usedDays } from '../data/store'
 import { logEvent, onSyncChange, pendingCount } from '../data/sync'
@@ -79,6 +79,7 @@ export default function Me() {
 
   // 앱을 쓴 날 수 (날짜 차이가 아니라 실제로 연 날만 셈)
   const dday = usedDays()
+  const nextStage = STAGE_THRESHOLDS[STAGE_THRESHOLDS.findIndex((t) => t.stage === plant.stage) + 1]?.stage
   const logs = listMissionLogs()
   const savePlant = (p: MyPlant | null) => update({ ...user, plant: p, hasPlant: !!p })
   const survey = surveyUrl(user.participantCode ?? '')
@@ -150,6 +151,8 @@ export default function Me() {
               )
             })}
           </ol>
+          {/* 다음 단계까지 남은 날 (오늘 화면과 같은 말) */}
+          <p className="font-hand mt-3 text-center text-[17px] text-muted">{untilNext(pointsToNextStage(plant.points), nextStage)}</p>
           <p className="t-section mt-6">그동안 한 미션</p>
           {logs.length === 0 ? (
             <p className="t-desc mt-1 text-[15px]">미션 하나 할 때마다 여기 스티커 하나씩 붙여줄게.</p>
@@ -225,6 +228,10 @@ export default function Me() {
             기록 전부 지우기
           </button>
           <BrandIcon name="logotype" className="mt-4 h-10 bg-cloud" label="Green Therapy" />
+          {/* 앱 밖 실제 마음돌봄 활동으로 잇기 (설문: 실제 마음돌봄 활동과의 연결) */}
+          <a href="https://www.greentherapy.kr/" target="_blank" rel="noopener noreferrer" className="text-muted underline underline-offset-4">
+            그린테라피 마음돌봄 프로그램 둘러보기
+          </a>
           {isCloud() && pending > 0 && <p className="t-meta">아직 못 보낸 기록 {pending}개 (연결되면 보내)</p>}
         </div>
       </div>
