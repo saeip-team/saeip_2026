@@ -107,6 +107,8 @@ export interface Mission {
   reflect: string
   /** 그림 칸에서 뭘 그릴지 (뜬금없지 않게 미션과 이어지는 한 마디) */
   draw?: string
+  /** 일상에서 이어가기: 앱 없이 내일 해볼 한 가지 (미션 끝 화면. 설문: 실제 마음돌봄 활동과의 연결) */
+  dailyTip?: string
   /** 연결된 그린테라피 프로그램 (PG ID) */
   programId?: string
 }
