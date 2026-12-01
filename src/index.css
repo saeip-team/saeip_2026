@@ -89,14 +89,13 @@ h1, h2, .whitespace-pre-line { text-wrap: balance; }
 
 /* ---------- 일기장 종이 ----------
    공책 종이: 종이 결(노이즈) + 옅은 공책 줄. 그림 칸(PictureBox)은 흰 속지를 붙인 것처럼 줄을 가림
-   화면에 고정해서 위에 겹치는 머리·바닥 띠와 이음새가 안 보이게 */
+   background-attachment: fixed 는 뺌 (안드로이드에서 스크롤·화면 전환이 버벅임. 설문). 머리·바닥 띠는 각자 자기 위치에서 줄이 시작됨 */
 .paper,
 body {
   background-color: var(--app-bg);
   background-image:
     url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.36 0 0 0 0 0.31 0 0 0 0 0.22 0 0 0 0.11 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>"),
     repeating-linear-gradient(transparent 0 37px, rgba(96, 128, 160, 0.13) 37px 38px);
-  background-attachment: fixed;
 }
 
 /* 그림일기 그림 칸: 줄 없는 무지 종이 (흰색과 베이지 사이, 종이 결만). 오늘 화면 위쪽 */
