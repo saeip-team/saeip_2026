@@ -1,4 +1,4 @@
-// 나: 참여자 번호·설문 · 자란 길 · 그동안 한 돌봄 · 내 식물 등록 · 끌리는 활동 · 글씨 크게 · 소리 · 그린테라피와 나누는 것(항목별) · 저장 상태
+// 나: 참여자 번호·설문 · 자란 길 · 그동안 한 돌봄 · 내 식물 등록 · 끌리는 활동 · 글씨 크게 · 소리 · 그린테라피에 보내는 기록(항목별) · 저장 상태
 // 동의(11/7 회의): 항목별 체크 5개. 끈 항목은 서버로 안 보냄(data/sync.ts), 바꿀 때마다 saveUser 가 consent_log 남김
 // 참여자 번호: 설문지에 적는 4자. 이전 버전 사용자는 화면 열 때 만들어 줌
 // TODO(개발): 동의 철회 시 이미 올라간 서버 데이터 처리, 닉네임 변경, 계정 연결
@@ -24,7 +24,7 @@ import { appUrl } from '../lib/share'
 import { isCloud } from '../lib/supabase'
 import { surveyUrl } from '../lib/survey'
 
-/** 그린테라피와 나누는 항목 (data/types.ts Consent) */
+/** 그린테라피에 보내는 항목 (data/types.ts Consent) */
 const CONSENT_ITEMS: { key: ConsentKey; label: string }[] = [
   { key: 'weather', label: '날씨(감정)와 감정 이름' },
   { key: 'scores', label: '의미도·마음 점수·마음 키 재기' },
@@ -198,9 +198,10 @@ export default function Me() {
           </CheckBox>
         </div>
 
-        {/* 그린테라피와 나누는 것: 항목별로 언제든 켜고 끔 */}
+        {/* 그린테라피에 보내는 기록: 항목별로 언제든 켜고 끔. 누가·무엇을·왜를 온보딩 동의와 같은 말로 */}
         <section data-help="consent">
-          <h2 className="t-section">그린테라피랑 나누는 것</h2>
+          <h2 className="t-section">그린테라피에 보내는 기록</h2>
+          <p className="t-desc mt-1">체크한 항목만 그린테라피(새 잎을 같이 만든 마음돌봄 기관)에 보내. 마음돌봄 프로그램이 도움이 되는지 보고 더 잘 만드는 데 써. 다른 사용자한테는 안 보여.</p>
           <ul className="mt-2 flex flex-col">
             {CONSENT_ITEMS.map(({ key, label }) => (
               <li key={key} className="border-b-2 border-dashed border-line py-2.5">

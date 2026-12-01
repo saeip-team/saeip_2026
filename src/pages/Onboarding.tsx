@@ -243,21 +243,34 @@ export default function Onboarding() {
 
         {step === 3 && (
           <>
-            <h2 className="t-q">같이 한 워크숍</h2>
-            <p className="t-desc mt-1">워크숍에서 받은 코드를 적어줘.</p>
-            <input
-              value={workshopCode}
-              onChange={(e) => setWorkshopCode(e.target.value.toUpperCase())}
-              placeholder="GT-2026-10"
-              aria-label="워크숍 코드"
-              className="blank mt-5 py-2 text-[22px] font-bold tracking-wide placeholder:font-normal placeholder:text-[#9a948b]"
-            />
+            {/* 워크숍 코드는 따로 칸에 (설문: 코드 바로 아래 동의 질문과 섞여 무슨 말인지 헷갈렸음) */}
+            <section className="sketch sketch-alt flex flex-col px-4 py-4 [--sketch-line:#b9b2a6]">
+              <h2 className="t-q">같이 한 워크숍</h2>
+              <p className="t-desc mt-1">워크숍에서 받은 코드를 적어줘.</p>
+              <input
+                value={workshopCode}
+                onChange={(e) => setWorkshopCode(e.target.value.toUpperCase())}
+                placeholder="GT-2026-10"
+                aria-label="워크숍 코드"
+                className="blank mt-4 py-2 text-[22px] font-bold tracking-wide placeholder:font-normal placeholder:text-[#9a948b]"
+              />
+              <p className="t-help mt-2">워크숍 안 했으면 비워둬도 돼.</p>
+            </section>
 
-            <p className="t-help mt-2">워크숍 안 했으면 비워둬도 돼.</p>
-
-            {/* 동의: 미리 체크하지 않고 직접 고르게. 고르면 바로 시작 */}
-            <h1 className="t-title mt-auto pt-10">그린테라피랑 기록 나눌래?</h1>
-            <p className="t-desc mt-2">마음 돌봄 혁신을 위해 써. 너의 마음 돌봄 피드백에도 사용될 예정이야. '프로필'에서 언제든 날씨, 점수, 글, 그림, 사진 중 뭘 나눌지를 바꿀 수 있어.</p>
+            {/* 동의: 미리 체크하지 않고 직접 고르게. 고르면 바로 시작
+                누가(그린테라피) 무엇을(날씨·점수·글·그림·사진) 왜(프로그램 확인·개선) 받는지 풀어 씀. 보내는 항목은 data/sync.ts 기준
+                닉네임·워크숍 코드·연 날·미션 기록(내용 뺀 것)·편지는 동의와 상관없이 서버로 가서 그것도 한 줄로 알림 */}
+            <h1 className="t-title mt-auto pt-10">
+              내 기록을 그린테라피에
+              <br />
+              보내도 될까?
+            </h1>
+            <p className="t-desc mt-2">
+              그린테라피는 새 잎을 같이 만든 마음돌봄 기관이야. 네가 적은 마음 날씨, 점수, 글, 그림, 사진을 받아서 마음돌봄 프로그램이 도움이 되는지 보고 더 잘 만드는 데 써.
+              나중에 너한테 줄 마음돌봄 피드백에도 쓸 수 있어.
+            </p>
+            <p className="t-desc mt-2">다른 사용자한테는 안 보여. 안 보내도 앱은 똑같이 쓸 수 있고, 뭘 보낼지는 '프로필'에서 언제든 바꿀 수 있어.</p>
+            <p className="t-help mt-2">닉네임, 워크숍 코드, 앱을 연 날, 어떤 미션을 언제 했는지, 쓴 편지는 앱이 돌아가는 데 필요해서 고르는 것과 상관없이 서버에 저장돼.</p>
             <Link to="/terms" className="t-meta mt-2 self-start underline underline-offset-4">
               자세한 안내
             </Link>
