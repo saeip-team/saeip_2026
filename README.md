@@ -168,25 +168,26 @@ npm run lint     # 코드 검사 (oxlint)
 
 ## 5. 연관 자료
 
-- 최종 발표 자료: (12/4 업로드 후 링크)
-- 펠로우 조직 그린테라피: https://www.greentherapy.kr/ · 인스타그램 https://www.instagram.com/green.therapy.kr/
-- 테크포임팩트 캠퍼스 프로젝트: https://techforimpact.io/campus/project
-- 설계 기록: [`DESIGN.md`](DESIGN.md) (화면별 설계 이유와 바뀐 과정), [`UX-v3-notes.md`](UX-v3-notes.md) (사용자 유형·시나리오 점검)
-- 효과음·배경음 출처: [`public/sounds/CREDITS.md`](public/sounds/CREDITS.md) (모두 OpenGameArt CC0)
-- 마음 상태 문항: 그린테라피 참여자 변화 측정 도구를 바탕으로 구성
+- **최종 발표 자료:** (12/4 업로드 후 링크)
+- **펠로우 조직:** [그린테라피 공식 홈페이지](https://www.greentherapy.kr/) · [Instagram](https://www.instagram.com/green.therapy.kr/)
+- **테크포임팩트:** [캠퍼스 프로젝트](https://techforimpact.io/campus/project)
+- **설계 기록:** [DESIGN.md](DESIGN.md) (UI/UX 설계 과정), [UX-v3-notes.md](UX-v3-notes.md) (사용자 유형 및 시나리오 검토)
+- **효과음 및 배경음 출처:** [CREDITS.md](public/sounds/CREDITS.md) (OpenGameArt, CC0)
+- **마음 상태 문항:** 그린테라피 참여자 변화 측정 도구를 바탕으로 구성
 
-> `src/assets/brand/`의 새 잎 캐릭터·날씨·로고 아이콘은 **그린테라피의 자산**입니다. 이 프로젝트 밖에서 재사용하거나 재배포할 수 없습니다.
+> `src/assets/brand/`에 포함된 새 잎 캐릭터, 날씨 및 로고 아이콘은 **그린테라피의 자산**입니다. 본 프로젝트 외의 목적으로 재사용하거나 재배포할 수 없습니다.
 
 ## 6. 팀 소개
 
-| 이름 | 역할 | 맡은 일 | GitHub |
-|---|---|---|---|
-| 전재민 | 팀장 · 대외 | 그린테라피 소통 창구, 사용자 설문 설계·홍보, 일정·회의 운영 | [@jaeminjeon028-web](https://github.com/jaeminjeon028-web) |
-| 윤종훈 | PM · 개발 | 기획·사용자 흐름 설계, 서버·데이터(Supabase), 배포, 사운드 | [@jonghun10001-ctrl](https://github.com/jonghun10001-ctrl) |
-| 최유리 | 디자인 | UI·캐릭터·문구, 디자인 시스템 | [@3ylree-coder](https://github.com/3ylree-coder) |
-| 천희영 | 개발 | 프론트엔드, 미션 추천, 사용법 안내, 커뮤니티 | [@cjsgmldud](https://github.com/cjsgmldud) |
+### 팀 새 잎 (Team Saeip)
 
-- **연락 채널**: 위 GitHub 계정 (팀 공용 연락처: 기입 예정)
+| 이름 | 역할 | 담당 업무 | GitHub |
+|---|---|---|---|
+| 전재민 | 팀장 · 대외협력 | 그린테라피와의 협업 및 소통, 사용자 설문 설계·홍보·분석, 프로젝트 일정 및 회의 관리 | [@jaeminjeon028-web](https://github.com/jaeminjeon028-web) |
+| 윤종훈 | PM · 개발 | 서비스 기획, 사용자 흐름 설계, 서버 및 데이터베이스(Supabase), 서비스 배포, 사운드 구현 | [@jonghun10001-ctrl](https://github.com/jonghun10001-ctrl) |
+| 최유리 | UI/UX 디자인 | UI/UX 설계, 캐릭터 디자인, 서비스 문구, 디자인 시스템 구축 | [@3ylree-coder](https://github.com/3ylree-coder) |
+| 천희영 | 개발 | 프론트엔드 구현, 미션 추천, 사용 안내 및 커뮤니티 기능 개발 | [@cjsgmldud](https://github.com/cjsgmldud) |
+
 ### 멘토 (Kakao Mentors)
 
 | 이름 | 소속 | 직무 | 역할 |
@@ -196,6 +197,4 @@ npm run lint     # 코드 검사 (oxlint)
 
 ### 펠로우 (Fellow)
 
-- **최유진 대표** — 그린테라피 (식물 매개 마음돌봄 예비사회적기업)
-- [공식 홈페이지](https://www.greentherapy.kr/)
-- [Instagram](https://www.instagram.com/green.therapy.kr/)
+- **최유진 대표** — 그린테라피
