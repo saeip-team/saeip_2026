@@ -7,7 +7,7 @@ KAIST 테크포임팩트 2026 가을 · 펠로우 조직: [그린테라피](http
 
 - **앱 바로 써 보기**: https://saeip-app.vercel.app (폰에서 열고 브라우저 메뉴의 "홈 화면에 추가"를 누르면 앱처럼 쓸 수 있음. 로그인 없이 시작)
 - **최종 발표 자료**: (12/4 업로드 후 링크)
-- **데모 영상**: [발표용 1분 18초](docs/demo/saeip_demo_short.mp4) · [전체 2분 25초](docs/demo/saeip_demo_full.mp4) (아래 [4. 데모 영상](#4-데모-영상)에 미리보기)
+- **데모 영상**: [발표용 1분 18초](https://drive.google.com/file/d/1z0_nHVP5pS4cP6mlGPME6tDRfgjcj7AI/view) · [전체 2분 25초](https://drive.google.com/file/d/1cpDvULfFGsX89Ximf3DKZrPKKU6L_nXb/view) (아래 [4. 데모 영상](#4-데모-영상)에 미리보기)
 
 ---
 
@@ -100,11 +100,11 @@ npm run lint     # 코드 검사 (oxlint)
 
 <img src="docs/demo/saeip_demo_preview.gif" width="220" align="right" alt="새 잎 데모 미리보기 (2배속)">
 
-- **[발표용 데모 (1분 18초)](docs/demo/saeip_demo_short.mp4)**
+- **[발표용 데모 (1분 18초)](https://drive.google.com/file/d/1z0_nHVP5pS4cP6mlGPME6tDRfgjcj7AI/view)**
   - 오늘 마음 날씨 → 나에게 맞는 미션 추천과 `?` 사용법 안내 → 1분 마음돌봄 미션 → 오늘 한 것 · 일상에서 이어가기 → 새 잎이 자람 → 내 기록 달력 → 커뮤니티 공감 · 익명 편지
-- **[전체 데모 (2분 25초)](docs/demo/saeip_demo_full.mp4)**
+- **[전체 데모 (2분 25초)](https://drive.google.com/file/d/1cpDvULfFGsX89Ximf3DKZrPKKU6L_nXb/view)**
   - 첫 화면과 온보딩(내 식물, 워크숍 코드, 기록 공유 동의)부터 프로필까지
-- 오른쪽 그림은 발표용 데모를 2배속으로 줄인 미리보기입니다. 영상은 링크를 누른 뒤 "View raw"로 내려받아 볼 수 있습니다.
+- 링크를 누르면 구글 드라이브에서 바로 재생됩니다. 오른쪽 그림은 발표용 데모를 2배속으로 줄인 미리보기이고, 같은 영상 파일이 저장소 [`docs/demo/`](docs/demo/)에도 있습니다.
 - 영상은 서버에 연결하지 않은 로컬 실행으로 녹화해 커뮤니티 글과 편지는 예시 데이터이고, 미션 타이머는 영상에서 줄였습니다.
 
 <br clear="right">
