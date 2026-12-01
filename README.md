@@ -9,7 +9,7 @@ KAIST 테크포임팩트 2026 가을 · 펠로우 조직: [그린테라피](http
 - **앱 바로 사용하기**: https://saeip-app.vercel.app
   - 별도의 앱 설치나 로그인 없이 이용할 수 있습니다.
   - 모바일 브라우저에서 '홈 화면에 추가'를 선택하면 앱처럼 사용할 수 있습니다.
-- **최종 발표 자료**: (12/4 업로드 후 링크)
+- **최종 발표 자료**: https://www.figma.com/slides/BH09bIS6oSEbnUCGkouuYw
 - **데모 영상**: [발표용 1분 18초](docs/demo/saeip_demo_short.mp4) · [전체 2분 25초](docs/demo/saeip_demo_full.mp4) (아래 [4. 데모 영상](#4-데모-영상)에서 미리보기)
 
 ---
